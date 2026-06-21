@@ -13,8 +13,9 @@ import com.example.demo.certificate.exception.TemplateNotFoundException;
 import com.example.demo.certificate.repository.CertificateTemplateRepository;
 import com.example.demo.certificate.service.CertificateService;
 import jakarta.validation.Valid;
-import java.util.List;
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -55,17 +56,18 @@ public class CertificateController {
     public String searchCertificates(
         @RequestParam(required = false) String certificateNumber,
         @RequestParam(required = false) String serialNumber,
-        @RequestParam(required = false) LocalDate issueDate,
+        @RequestParam(required = false) String issueDate,
         @RequestParam(required = false) String status,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size,
         Model model
     ) {
+        LocalDate parsedIssueDate = parseIssueDate(issueDate);
         CertificateSearchRequest searchRequest = CertificateSearchRequest.builder()
             .certificateNumber(certificateNumber)
             .serialNumber(serialNumber)
-            .issueDateFrom(issueDate)
-            .issueDateTo(issueDate)
+            .issueDateFrom(parsedIssueDate)
+            .issueDateTo(parsedIssueDate)
             .status(status)
             .page(page)
             .pageSize(size)
@@ -177,6 +179,17 @@ public class CertificateController {
         model.addAttribute("errorMessage", message);
         populateSharedFormModel(model);
         return viewName;
+    }
+
+    private LocalDate parseIssueDate(String issueDate) {
+        if (issueDate == null || issueDate.isBlank()) {
+            return null;
+        }
+        try {
+            return LocalDate.parse(issueDate);
+        } catch (DateTimeParseException ex) {
+            return null;
+        }
     }
 
     private CertificateUpdateRequest toUpdateRequest(CertificateResponse certificate) {

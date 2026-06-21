@@ -189,7 +189,14 @@ public class CertificateServiceImpl implements CertificateService {
     @Transactional(readOnly = true)
     public List<CertificateResponse> searchCertificates(CertificateSearchRequest searchRequest) {
         CertificateSearchRequest request = searchRequest == null ? new CertificateSearchRequest() : searchRequest;
-        List<Certificate> filtered = certificateRepository.findAll().stream()
+        List<Certificate> filtered = certificateRepository.searchCertificates(
+                normalize(request.getCertificateNumber()),
+                normalize(request.getSerialNumber()),
+                resolveStatusFilter(request.getStatus()),
+                request.getIssueDateFrom(),
+                request.getIssueDateTo(),
+                normalize(request.getAuthorizedSignatory())
+            ).stream()
             .filter(certificate -> matchesSearchCriteria(certificate, request))
             .sorted(buildComparator(request))
             .collect(Collectors.toList());
@@ -453,6 +460,17 @@ public class CertificateServiceImpl implements CertificateService {
     private boolean containsIgnoreCase(String value, String fragment) {
         return value != null && fragment != null
             && value.toLowerCase(Locale.ROOT).contains(fragment.toLowerCase(Locale.ROOT));
+    }
+
+    private String normalize(String value) {
+        return StringUtils.hasText(value) ? value.trim() : null;
+    }
+
+    private CertificateStatus resolveStatusFilter(String statusValue) {
+        if (!StringUtils.hasText(statusValue)) {
+            return null;
+        }
+        return resolveStatus(statusValue);
     }
 
     private CertificateResponse toResponse(Certificate certificate) {

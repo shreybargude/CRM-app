@@ -1,11 +1,13 @@
 package com.example.demo.certificate.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -66,7 +68,27 @@ class CertificateControllerTest {
             .andExpect(view().name("certificates/list"))
             .andExpect(model().attributeExists("certificates", "templates", "statuses"));
 
-        verify(certificateService).searchCertificates(any(CertificateSearchRequest.class));
+        var searchRequestCaptor = org.mockito.ArgumentCaptor.forClass(CertificateSearchRequest.class);
+        verify(certificateService).searchCertificates(searchRequestCaptor.capture());
+        CertificateSearchRequest searchRequest = searchRequestCaptor.getValue();
+        assertThat(searchRequest.getCertificateNumber()).isEqualTo("DMT/HV1/2026/001");
+        assertThat(searchRequest.getSerialNumber()).isEqualTo("SN-001");
+        assertThat(searchRequest.getIssueDateFrom()).isEqualTo(LocalDate.of(2026, 6, 21));
+        assertThat(searchRequest.getIssueDateTo()).isEqualTo(LocalDate.of(2026, 6, 21));
+        assertThat(searchRequest.getStatus()).isEqualTo("DRAFT");
+    }
+
+    @Test
+    void searchCertificatesShowsEmptyStateWhenNoMatchesFound() throws Exception {
+        given(certificateService.searchCertificates(any(CertificateSearchRequest.class)))
+            .willReturn(List.of());
+        given(certificateTemplateRepository.findAllOrderByTemplateCode()).willReturn(List.of(sampleTemplate()));
+
+        mockMvc.perform(get("/certificates/search")
+                .param("certificateNumber", "MISSING"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("certificates/list"))
+            .andExpect(content().string(org.hamcrest.Matchers.containsString("No certificates found.")));
     }
 
     @Test

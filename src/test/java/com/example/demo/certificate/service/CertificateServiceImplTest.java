@@ -124,13 +124,15 @@ class CertificateServiceImplTest {
         draft.setCertificateNumber("DMT/HV1/2026/002");
         draft.setStatus(CertificateStatus.DRAFT);
 
-        given(certificateRepository.findAll()).willReturn(List.of(approved, draft));
+        given(certificateRepository.searchCertificates(any(), any(), any(), any(), any(), any()))
+            .willReturn(List.of(approved, draft));
 
         List<?> results = service.searchCertificates(CertificateSearchRequest.builder()
             .certificateNumber("001")
             .build());
 
         assertThat(results).hasSize(1);
+        verify(certificateRepository).searchCertificates(any(), any(), any(), any(), any(), any());
     }
 
     private CertificateTemplate sampleTemplate() {
