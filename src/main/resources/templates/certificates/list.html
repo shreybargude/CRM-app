@@ -12,10 +12,20 @@
 
 <p><a th:href="@{/certificates/new}">New Certificate</a></p>
 
-<form th:action="@{/certificates}" method="get">
+<form th:action="@{/certificates/search}" method="get">
+    <label>Certificate Number <input type="text" name="certificateNumber" th:value="${certificateNumber}"></label>
+    <label>Serial Number <input type="text" name="serialNumber" th:value="${serialNumber}"></label>
+    <label>Issue Date <input type="date" name="issueDate" th:value="${issueDate}"></label>
+    <label>Status
+        <select name="status">
+            <option value="">Any</option>
+            <option th:each="statusOption : ${statuses}" th:value="${statusOption}" th:text="${statusOption}"
+                    th:selected="${status != null and status == statusOption}"></option>
+        </select>
+    </label>
     <label>Page <input type="number" name="page" min="0" th:value="${page}"></label>
     <label>Size <input type="number" name="size" min="1" th:value="${size}"></label>
-    <button type="submit">Refresh</button>
+    <button type="submit">Search</button>
 </form>
 
 <table th:if="${!#lists.isEmpty(certificates)}">

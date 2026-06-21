@@ -2,6 +2,7 @@ package com.example.demo.certificate.controller;
 
 import com.example.demo.certificate.dto.CertificateCreateRequest;
 import com.example.demo.certificate.dto.CertificateResponse;
+import com.example.demo.certificate.dto.CertificateSearchRequest;
 import com.example.demo.certificate.dto.CertificateUpdateRequest;
 import com.example.demo.certificate.entity.CertificateStatus;
 import com.example.demo.certificate.exception.CertificateException;
@@ -13,6 +14,7 @@ import com.example.demo.certificate.repository.CertificateTemplateRepository;
 import com.example.demo.certificate.service.CertificateService;
 import jakarta.validation.Valid;
 import java.util.List;
+import java.time.LocalDate;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -45,11 +47,35 @@ public class CertificateController {
         @RequestParam(defaultValue = "20") int size,
         Model model
     ) {
-        model.addAttribute("certificates", certificateService.listCertificates(page, size));
-        model.addAttribute("page", page);
-        model.addAttribute("size", size);
-        model.addAttribute("templates", certificateTemplateRepository.findAllOrderByTemplateCode());
-        model.addAttribute("statuses", CertificateStatus.values());
+        populateListModel(model, certificateService.listCertificates(page, size), page, size);
+        return "certificates/list";
+    }
+
+    @GetMapping("/search")
+    public String searchCertificates(
+        @RequestParam(required = false) String certificateNumber,
+        @RequestParam(required = false) String serialNumber,
+        @RequestParam(required = false) LocalDate issueDate,
+        @RequestParam(required = false) String status,
+        @RequestParam(defaultValue = "0") int page,
+        @RequestParam(defaultValue = "20") int size,
+        Model model
+    ) {
+        CertificateSearchRequest searchRequest = CertificateSearchRequest.builder()
+            .certificateNumber(certificateNumber)
+            .serialNumber(serialNumber)
+            .issueDateFrom(issueDate)
+            .issueDateTo(issueDate)
+            .status(status)
+            .page(page)
+            .pageSize(size)
+            .build();
+
+        populateListModel(model, certificateService.searchCertificates(searchRequest), page, size);
+        model.addAttribute("certificateNumber", certificateNumber);
+        model.addAttribute("serialNumber", serialNumber);
+        model.addAttribute("issueDate", issueDate);
+        model.addAttribute("status", status);
         return "certificates/list";
     }
 
@@ -137,6 +163,13 @@ public class CertificateController {
     private void populateSharedFormModel(Model model) {
         model.addAttribute("templates", certificateTemplateRepository.findAllOrderByTemplateCode());
         model.addAttribute("statuses", CertificateStatus.values());
+    }
+
+    private void populateListModel(Model model, List<CertificateResponse> certificates, int page, int size) {
+        model.addAttribute("certificates", certificates);
+        model.addAttribute("page", page);
+        model.addAttribute("size", size);
+        populateSharedFormModel(model);
     }
 
     private String handleFormError(String viewName, Model model, CertificateCreateRequest request, String message) {

@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.demo.certificate.dto.CertificateCreateRequest;
 import com.example.demo.certificate.dto.CertificateResponse;
+import com.example.demo.certificate.dto.CertificateSearchRequest;
 import com.example.demo.certificate.dto.CertificateUpdateRequest;
 import com.example.demo.certificate.entity.CertificateTemplate;
 import com.example.demo.certificate.repository.CertificateTemplateRepository;
@@ -48,6 +49,24 @@ class CertificateControllerTest {
             .andExpect(status().isOk())
             .andExpect(view().name("certificates/list"))
             .andExpect(model().attributeExists("certificates", "templates", "statuses"));
+    }
+
+    @Test
+    void searchCertificatesRendersFilteredListView() throws Exception {
+        given(certificateService.searchCertificates(any(CertificateSearchRequest.class)))
+            .willReturn(List.of(sampleResponse(2L)));
+        given(certificateTemplateRepository.findAllOrderByTemplateCode()).willReturn(List.of(sampleTemplate()));
+
+        mockMvc.perform(get("/certificates/search")
+                .param("certificateNumber", "DMT/HV1/2026/001")
+                .param("serialNumber", "SN-001")
+                .param("issueDate", "2026-06-21")
+                .param("status", "DRAFT"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("certificates/list"))
+            .andExpect(model().attributeExists("certificates", "templates", "statuses"));
+
+        verify(certificateService).searchCertificates(any(CertificateSearchRequest.class));
     }
 
     @Test

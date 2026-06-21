@@ -9,7 +9,7 @@
 
 ## Setup
 
-1. Use the default local preview profile with H2:
+1. Use the default local preview profile with in-memory H2:
 
 ```properties
 spring.profiles.default=dev
@@ -48,4 +48,4 @@ mvn spring-boot:run -Dspring-boot.run.profiles=prod
 - Search returns the correct certificate record.
 - PDF generation completes in under 5 seconds and produces a document formatted for A4 printing.
 - Download and print actions open the expected browser download and print flows.
-- Local preview works without MySQL by using H2.
+- Local preview works without MySQL by using in-memory H2.
