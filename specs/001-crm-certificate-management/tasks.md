@@ -48,12 +48,12 @@
 
 ## Final Phase — Polish & Cross-cutting concerns
 
-- [ ] T026 Implement audit logging: record create, update, generate/download/print PDF actions in `AuditEvent` (file: service and repository)
-- [ ] T027 [P] Add UI and API input validation tests and performance check for PDF generation under 5s (file: tests/perf)
-- [ ] T028 Add documentation and quickstart notes in `specs/001-crm-certificate-management/quickstart.md` and update README (file: docs)
-- [ ] T029 [P] Add migration to populate initial certificate templates (file: migration)
-- [ ] T030 Create sample data and demo script `specs/001-crm-certificate-management/quickstart.md` (file: quickstart)
-- [ ] T031 Implement certificate verification endpoint `GET /verify/{certificateNumber}`
+- [X] T026 Implement audit logging: record create, update, generate/download/print PDF actions in `AuditEvent` (file: service and repository)
+- [X] T027 [P] Add UI and API input validation tests and performance check for PDF generation under 5s (file: tests/perf)
+- [X] T028 Add documentation and quickstart notes in `specs/001-crm-certificate-management/quickstart.md` and update README (file: docs)
+- [X] T029 [P] Add migration to populate initial certificate templates (file: migration)
+- [X] T030 Create sample data and demo script `specs/001-crm-certificate-management/quickstart.md` (file: quickstart)
+- [X] T031 Implement certificate verification endpoint `GET /verify/{certificateNumber}`
 
 ## Dependencies
 

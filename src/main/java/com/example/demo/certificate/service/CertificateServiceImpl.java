@@ -40,13 +40,16 @@ public class CertificateServiceImpl implements CertificateService {
 
     private final CertificateRepository certificateRepository;
     private final CertificateTemplateRepository certificateTemplateRepository;
+    private final AuditService auditService;
 
     public CertificateServiceImpl(
         CertificateRepository certificateRepository,
-        CertificateTemplateRepository certificateTemplateRepository
+        CertificateTemplateRepository certificateTemplateRepository,
+        AuditService auditService
     ) {
         this.certificateRepository = certificateRepository;
         this.certificateTemplateRepository = certificateTemplateRepository;
+        this.auditService = auditService;
     }
 
     @Override
@@ -83,7 +86,14 @@ public class CertificateServiceImpl implements CertificateService {
             }
         }
 
-        return toResponse(certificateRepository.save(certificate));
+        Certificate saved = certificateRepository.save(certificate);
+        auditService.logAuditEvent(
+            saved.getId(),
+            "CREATE",
+            AuditServiceImpl.SYSTEM_ACTOR,
+            "Created certificate " + saved.getCertificateNumber()
+        );
+        return toResponse(saved);
     }
 
     @Override
@@ -158,7 +168,14 @@ public class CertificateServiceImpl implements CertificateService {
             }
         }
 
-        return toResponse(certificateRepository.save(certificate));
+        Certificate saved = certificateRepository.save(certificate);
+        auditService.logAuditEvent(
+            saved.getId(),
+            "UPDATE",
+            AuditServiceImpl.SYSTEM_ACTOR,
+            "Updated certificate " + saved.getCertificateNumber()
+        );
+        return toResponse(saved);
     }
 
     @Override
@@ -261,7 +278,14 @@ public class CertificateServiceImpl implements CertificateService {
             .orElseThrow(() -> new CertificateNotFoundException(id));
         certificate.setStatus(CertificateStatus.ARCHIVED);
         certificate.setIsActive(Boolean.FALSE);
-        return toResponse(certificateRepository.save(certificate));
+        Certificate saved = certificateRepository.save(certificate);
+        auditService.logAuditEvent(
+            saved.getId(),
+            "ARCHIVE",
+            AuditServiceImpl.SYSTEM_ACTOR,
+            "Archived certificate " + saved.getCertificateNumber()
+        );
+        return toResponse(saved);
     }
 
     private CertificateTemplate resolveTemplate(Long templateId) {

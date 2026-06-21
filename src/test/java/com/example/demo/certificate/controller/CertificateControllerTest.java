@@ -22,6 +22,7 @@ import com.example.demo.certificate.dto.CertificateSearchRequest;
 import com.example.demo.certificate.dto.CertificateUpdateRequest;
 import com.example.demo.certificate.entity.CertificateTemplate;
 import com.example.demo.certificate.repository.CertificateTemplateRepository;
+import com.example.demo.certificate.service.AuditService;
 import com.example.demo.certificate.service.CertificateService;
 import com.example.demo.certificate.service.ReportService;
 import java.math.BigDecimal;
@@ -51,6 +52,9 @@ class CertificateControllerTest {
 
     @MockBean
     private ReportService reportService;
+
+    @MockBean
+    private AuditService auditService;
 
     @Test
     void listCertificatesRendersListView() throws Exception {
@@ -137,6 +141,19 @@ class CertificateControllerTest {
     }
 
     @Test
+    void createCertificateShowsValidationErrorsForMissingFields() throws Exception {
+        given(certificateTemplateRepository.findAllOrderByTemplateCode()).willReturn(List.of(sampleTemplate()));
+
+        mockMvc.perform(post("/certificates")
+                .param("certificateNumber", "")
+                .param("serialNumber", ""))
+            .andExpect(status().isOk())
+            .andExpect(view().name("certificates/create"))
+            .andExpect(model().hasErrors())
+            .andExpect(model().attributeExists("templates", "statuses"));
+    }
+
+    @Test
     void viewCertificateRendersViewPage() throws Exception {
         given(certificateService.getCertificateById(1L)).willReturn(Optional.of(sampleResponse(1L)));
 
@@ -168,6 +185,8 @@ class CertificateControllerTest {
             .andExpect(content().contentType(MediaType.APPLICATION_PDF))
             .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("attachment")))
             .andExpect(content().bytes(samplePdfBytes()));
+
+        verify(auditService).logAuditEvent(eq(1L), eq("DOWNLOAD_PDF"), eq("system"), any(String.class));
     }
 
     @Test
@@ -180,6 +199,8 @@ class CertificateControllerTest {
             .andExpect(content().contentType(MediaType.APPLICATION_PDF))
             .andExpect(header().string("X-Print-Mode", "true"))
             .andExpect(content().bytes(samplePdfBytes()));
+
+        verify(auditService).logAuditEvent(eq(1L), eq("PRINT_PDF"), eq("system"), any(String.class));
     }
 
     @Test

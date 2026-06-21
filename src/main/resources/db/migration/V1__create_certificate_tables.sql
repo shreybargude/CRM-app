@@ -3,15 +3,16 @@
 
 CREATE TABLE IF NOT EXISTS certificate_templates (
   id BIGINT NOT NULL AUTO_INCREMENT,
-  code VARCHAR(100) NOT NULL,
-  name VARCHAR(255) NOT NULL,
+  template_code VARCHAR(100) NOT NULL,
+  template_name VARCHAR(255) NOT NULL,
+  active TINYINT(1) NOT NULL DEFAULT 1,
   jrxml MEDIUMTEXT,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   created_by VARCHAR(255),
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   updated_by VARCHAR(255),
   PRIMARY KEY (id),
-  UNIQUE KEY uq_certificate_template_code (code)
+  UNIQUE KEY uq_certificate_template_code (template_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS certificates (
@@ -26,7 +27,7 @@ CREATE TABLE IF NOT EXISTS certificates (
   status VARCHAR(50) NOT NULL DEFAULT 'DRAFT',
   authorized_signatory_name VARCHAR(255) NOT NULL,
   authorized_signatory_title VARCHAR(255),
-  signature_image_path VARCHAR(1024),
+  authorized_signatory_signature_path VARCHAR(1024),
   template_id BIGINT NOT NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   created_by VARCHAR(255),
@@ -50,9 +51,10 @@ CREATE TABLE IF NOT EXISTS certificate_files (
   file_name VARCHAR(1024) NOT NULL,
   content_type VARCHAR(255) NOT NULL,
   file_size BIGINT,
-  storage_path VARCHAR(2048),
+  file_path VARCHAR(2048),
   file_version INT NOT NULL DEFAULT 1,
   generated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  file_blob LONGBLOB,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   created_by VARCHAR(255),
   PRIMARY KEY (id),

@@ -35,11 +35,14 @@ class CertificateServiceImplTest {
     @Mock
     private CertificateTemplateRepository certificateTemplateRepository;
 
+    @Mock
+    private AuditService auditService;
+
     private CertificateServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new CertificateServiceImpl(certificateRepository, certificateTemplateRepository);
+        service = new CertificateServiceImpl(certificateRepository, certificateTemplateRepository, auditService);
     }
 
     @Test
@@ -76,6 +79,7 @@ class CertificateServiceImplTest {
         verify(certificateRepository).save(captor.capture());
         assertThat(captor.getValue().getCertificateTemplate().getId()).isEqualTo(1L);
         assertThat(captor.getValue().getStatus()).isEqualTo(CertificateStatus.DRAFT);
+        verify(auditService).logAuditEvent(7L, "CREATE", "system", "Created certificate DMT/HV1/2026/001");
     }
 
     @Test
@@ -112,6 +116,7 @@ class CertificateServiceImplTest {
 
         assertThat(response.getCertificateStatus()).isEqualTo("ARCHIVED");
         assertThat(response.getIsActive()).isFalse();
+        verify(auditService).logAuditEvent(1L, "UPDATE", "system", "Updated certificate DMT/HV1/2026/001");
     }
 
     @Test

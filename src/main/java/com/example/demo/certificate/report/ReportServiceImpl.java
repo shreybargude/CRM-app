@@ -10,6 +10,8 @@ import com.example.demo.certificate.exception.PdfGenerationException;
 import com.example.demo.certificate.exception.StorageException;
 import com.example.demo.certificate.repository.CertificateFileRepository;
 import com.example.demo.certificate.repository.CertificateRepository;
+import com.example.demo.certificate.service.AuditService;
+import com.example.demo.certificate.service.AuditServiceImpl;
 import com.example.demo.certificate.service.ReportService;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -43,15 +45,18 @@ public class ReportServiceImpl implements ReportService {
 
     private final CertificateRepository certificateRepository;
     private final CertificateFileRepository certificateFileRepository;
+    private final AuditService auditService;
 
     private volatile JasperReport cachedReport;
 
     public ReportServiceImpl(
         CertificateRepository certificateRepository,
-        CertificateFileRepository certificateFileRepository
+        CertificateFileRepository certificateFileRepository,
+        AuditService auditService
     ) {
         this.certificateRepository = certificateRepository;
         this.certificateFileRepository = certificateFileRepository;
+        this.auditService = auditService;
     }
 
     @Override
@@ -101,7 +106,14 @@ public class ReportServiceImpl implements ReportService {
             .createdBy("system")
             .build();
 
-        return toResponse(certificateFileRepository.save(certificateFile));
+        CertificateFile saved = certificateFileRepository.save(certificateFile);
+        auditService.logAuditEvent(
+            certificateId,
+            "GENERATE_PDF",
+            AuditServiceImpl.SYSTEM_ACTOR,
+            "Generated PDF version " + nextVersion + " for certificate " + certificate.getCertificateNumber()
+        );
+        return toResponse(saved);
     }
 
     @Override

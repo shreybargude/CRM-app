@@ -11,6 +11,8 @@ import com.example.demo.certificate.exception.DuplicateCertificateException;
 import com.example.demo.certificate.exception.InvalidCertificateException;
 import com.example.demo.certificate.exception.TemplateNotFoundException;
 import com.example.demo.certificate.repository.CertificateTemplateRepository;
+import com.example.demo.certificate.service.AuditService;
+import com.example.demo.certificate.service.AuditServiceImpl;
 import com.example.demo.certificate.service.CertificateService;
 import com.example.demo.certificate.service.ReportService;
 import jakarta.validation.Valid;
@@ -40,15 +42,18 @@ public class CertificateController {
     private final CertificateService certificateService;
     private final CertificateTemplateRepository certificateTemplateRepository;
     private final ReportService reportService;
+    private final AuditService auditService;
 
     public CertificateController(
         CertificateService certificateService,
         CertificateTemplateRepository certificateTemplateRepository,
-        ReportService reportService
+        ReportService reportService,
+        AuditService auditService
     ) {
         this.certificateService = certificateService;
         this.certificateTemplateRepository = certificateTemplateRepository;
         this.reportService = reportService;
+        this.auditService = auditService;
     }
 
     @GetMapping
@@ -227,6 +232,12 @@ public class CertificateController {
 
     private ResponseEntity<byte[]> buildPdfResponse(Long id, boolean attachment, boolean printMode) {
         byte[] pdfBytes = resolvePdfBytes(id);
+        auditService.logAuditEvent(
+            id,
+            printMode ? "PRINT_PDF" : (attachment ? "DOWNLOAD_PDF" : "PREVIEW_PDF"),
+            AuditServiceImpl.SYSTEM_ACTOR,
+            "Served PDF for certificate " + id
+        );
         String fileName = reportService.getLatestPdfFile(id)
             .map(file -> file.getFileName())
             .orElseGet(() -> buildDefaultPdfFileName(id));
