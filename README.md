@@ -4,17 +4,10 @@ Spring Boot CRM module for creating, searching, verifying, and generating PDF ce
 
 ## Run
 
-Use Maven to run locally with the default dev profile:
+Launch the app from PowerShell with the cached test classpath:
 
-```bash
-mvn spring-boot:run
-```
-
-Or build and run the jar:
-
-```bash
-mvn -DskipTests package
-java -jar target/demo-0.0.1-SNAPSHOT.jar
+```powershell
+.\scripts\run-dev.ps1
 ```
 
 ## Useful URLs
