@@ -5,29 +5,36 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
+import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import com.example.demo.certificate.dto.CertificateCreateRequest;
+import com.example.demo.certificate.dto.CertificateFileResponse;
 import com.example.demo.certificate.dto.CertificateResponse;
 import com.example.demo.certificate.dto.CertificateSearchRequest;
 import com.example.demo.certificate.dto.CertificateUpdateRequest;
 import com.example.demo.certificate.entity.CertificateTemplate;
 import com.example.demo.certificate.repository.CertificateTemplateRepository;
 import com.example.demo.certificate.service.CertificateService;
+import com.example.demo.certificate.service.ReportService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(CertificateController.class)
@@ -41,6 +48,9 @@ class CertificateControllerTest {
 
     @MockBean
     private CertificateTemplateRepository certificateTemplateRepository;
+
+    @MockBean
+    private ReportService reportService;
 
     @Test
     void listCertificatesRendersListView() throws Exception {
@@ -137,6 +147,53 @@ class CertificateControllerTest {
     }
 
     @Test
+    void previewPdfReturnsPdfBytes() throws Exception {
+        given(reportService.getPdfFile(1L, null)).willReturn(Optional.of(samplePdfBytes()));
+        given(reportService.getLatestPdfFile(1L)).willReturn(Optional.of(sampleFileResponse(1L, 1)));
+
+        mockMvc.perform(get("/certificates/1/pdf"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+            .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("inline")))
+            .andExpect(content().bytes(samplePdfBytes()));
+    }
+
+    @Test
+    void downloadPdfReturnsAttachment() throws Exception {
+        given(reportService.getPdfFile(1L, null)).willReturn(Optional.of(samplePdfBytes()));
+        given(reportService.getLatestPdfFile(1L)).willReturn(Optional.of(sampleFileResponse(1L, 1)));
+
+        mockMvc.perform(get("/certificates/1/pdf/download"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+            .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("attachment")))
+            .andExpect(content().bytes(samplePdfBytes()));
+    }
+
+    @Test
+    void printPdfReturnsInlinePdfWithPrintModeHeader() throws Exception {
+        given(reportService.getPdfFile(1L, null)).willReturn(Optional.of(samplePdfBytes()));
+        given(reportService.getLatestPdfFile(1L)).willReturn(Optional.of(sampleFileResponse(1L, 1)));
+
+        mockMvc.perform(get("/certificates/1/pdf/print"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+            .andExpect(header().string("X-Print-Mode", "true"))
+            .andExpect(content().bytes(samplePdfBytes()));
+    }
+
+    @Test
+    void listPdfFilesRendersHistoryView() throws Exception {
+        given(certificateService.getCertificateById(1L)).willReturn(Optional.of(sampleResponse(1L)));
+        given(reportService.getPdfVersionHistory(1L)).willReturn(List.of(sampleFileResponse(1L, 2), sampleFileResponse(1L, 1)));
+
+        mockMvc.perform(get("/certificates/1/files"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("certificates/files"))
+            .andExpect(model().attributeExists("certificate", "files"));
+    }
+
+    @Test
     void editFormRendersEditPage() throws Exception {
         given(certificateService.getCertificateById(1L)).willReturn(Optional.of(sampleResponse(1L)));
         given(certificateTemplateRepository.findAllOrderByTemplateCode()).willReturn(List.of(sampleTemplate()));
@@ -197,5 +254,26 @@ class CertificateControllerTest {
             .templateName("HV1")
             .active(true)
             .build();
+    }
+
+    private CertificateFileResponse sampleFileResponse(Long certificateId, int version) {
+        return CertificateFileResponse.builder()
+            .id((long) version)
+            .fileName("DMT_HV1_2026_001-v" + version + ".pdf")
+            .contentType("application/pdf")
+            .fileSize(2048L)
+            .filePath("certificates/" + certificateId + "/v" + version + ".pdf")
+            .fileVersion(version)
+            .generatedAt(LocalDateTime.of(2026, 6, 22, 1, 45))
+            .certificateId(certificateId)
+            .certificateNumber("DMT/HV1/2026/001")
+            .downloadUrl("/certificates/" + certificateId + "/files/" + version + "/download")
+            .previewUrl("/certificates/" + certificateId + "/files/" + version + "/preview")
+            .printUrl("/certificates/" + certificateId + "/files/" + version + "/print")
+            .build();
+    }
+
+    private byte[] samplePdfBytes() {
+        return new byte[] {37, 80, 68, 70, 45, 49, 46, 52};
     }
 }

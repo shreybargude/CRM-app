@@ -12,10 +12,16 @@ import com.example.demo.certificate.exception.InvalidCertificateException;
 import com.example.demo.certificate.exception.TemplateNotFoundException;
 import com.example.demo.certificate.repository.CertificateTemplateRepository;
 import com.example.demo.certificate.service.CertificateService;
+import com.example.demo.certificate.service.ReportService;
 import jakarta.validation.Valid;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-import java.util.List;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -33,13 +39,16 @@ public class CertificateController {
 
     private final CertificateService certificateService;
     private final CertificateTemplateRepository certificateTemplateRepository;
+    private final ReportService reportService;
 
     public CertificateController(
         CertificateService certificateService,
-        CertificateTemplateRepository certificateTemplateRepository
+        CertificateTemplateRepository certificateTemplateRepository,
+        ReportService reportService
     ) {
         this.certificateService = certificateService;
         this.certificateTemplateRepository = certificateTemplateRepository;
+        this.reportService = reportService;
     }
 
     @GetMapping
@@ -120,6 +129,30 @@ public class CertificateController {
         return "certificates/view";
     }
 
+    @GetMapping("/{id}/files")
+    public String listPdfFiles(@PathVariable Long id, Model model) {
+        CertificateResponse certificate = certificateService.getCertificateById(id)
+            .orElseThrow(() -> new CertificateNotFoundException(id));
+        model.addAttribute("certificate", certificate);
+        model.addAttribute("files", reportService.getPdfVersionHistory(id));
+        return "certificates/files";
+    }
+
+    @GetMapping("/{id}/pdf")
+    public ResponseEntity<byte[]> previewPdf(@PathVariable Long id) {
+        return buildPdfResponse(id, false, false);
+    }
+
+    @GetMapping("/{id}/pdf/download")
+    public ResponseEntity<byte[]> downloadPdf(@PathVariable Long id) {
+        return buildPdfResponse(id, true, false);
+    }
+
+    @GetMapping("/{id}/pdf/print")
+    public ResponseEntity<byte[]> printPdf(@PathVariable Long id) {
+        return buildPdfResponse(id, false, true);
+    }
+
     @GetMapping("/{id}/edit")
     public String showEditForm(@PathVariable Long id, Model model) {
         CertificateResponse certificate = certificateService.getCertificateById(id)
@@ -190,6 +223,38 @@ public class CertificateController {
         } catch (DateTimeParseException ex) {
             return null;
         }
+    }
+
+    private ResponseEntity<byte[]> buildPdfResponse(Long id, boolean attachment, boolean printMode) {
+        byte[] pdfBytes = resolvePdfBytes(id);
+        String fileName = reportService.getLatestPdfFile(id)
+            .map(file -> file.getFileName())
+            .orElseGet(() -> buildDefaultPdfFileName(id));
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_PDF);
+        headers.setContentLength(pdfBytes.length);
+        headers.setContentDisposition((attachment ? ContentDisposition.attachment() : ContentDisposition.inline())
+            .filename(fileName, StandardCharsets.UTF_8)
+            .build());
+        headers.add("X-Print-Mode", Boolean.toString(printMode));
+
+        return ResponseEntity.ok()
+            .headers(headers)
+            .body(pdfBytes);
+    }
+
+    private byte[] resolvePdfBytes(Long certificateId) {
+        return reportService.getPdfFile(certificateId, null)
+            .orElseGet(() -> {
+                reportService.generateAndSavePdf(certificateId);
+                return reportService.getPdfFile(certificateId, null)
+                    .orElseThrow(() -> new CertificateNotFoundException(certificateId));
+            });
+    }
+
+    private String buildDefaultPdfFileName(Long certificateId) {
+        return "certificate-" + certificateId + ".pdf";
     }
 
     private CertificateUpdateRequest toUpdateRequest(CertificateResponse certificate) {

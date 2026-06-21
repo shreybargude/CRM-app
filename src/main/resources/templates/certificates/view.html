@@ -21,6 +21,36 @@
 <p>
     <a th:href="@{/certificates}">Back to List</a>
     <a th:href="@{/certificates/{id}/edit(id=${certificate.id})}">Edit</a>
+    <a th:href="@{/certificates/{id}/pdf(id=${certificate.id})}">Preview PDF</a>
+    <a th:href="@{/certificates/{id}/pdf/download(id=${certificate.id})}">Download PDF</a>
+    <a th:href="@{/certificates/{id}/pdf/print(id=${certificate.id})}">Print PDF</a>
+    <a th:href="@{/certificates/{id}/files(id=${certificate.id})}">PDF Versions</a>
 </p>
+
+<section th:if="${!#lists.isEmpty(certificate.files)}">
+    <h2>Generated PDF Versions</h2>
+    <table>
+        <thead>
+        <tr>
+            <th>Version</th>
+            <th>File Name</th>
+            <th>Generated At</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="file : ${certificate.files}">
+            <td th:text="${file.fileVersion}"></td>
+            <td th:text="${file.fileName}"></td>
+            <td th:text="${file.generatedAt}"></td>
+            <td>
+                <a th:href="${file.previewUrl}">Preview</a>
+                <a th:href="${file.downloadUrl}">Download</a>
+                <a th:href="${file.printUrl}">Print</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</section>
 </body>
 </html>

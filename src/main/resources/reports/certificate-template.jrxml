@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="certificate-template"
+              pageWidth="595"
+              pageHeight="842"
+              columnWidth="515"
+              leftMargin="40"
+              rightMargin="40"
+              topMargin="30"
+              bottomMargin="30"
+              uuid="d2d4bdab-2b2c-4db5-bf0d-8a4c1f0d1b71">
+    <parameter name="certificateNumber" class="java.lang.String"/>
+    <parameter name="serialNumber" class="java.lang.String"/>
+    <parameter name="issueDate" class="java.lang.String"/>
+    <parameter name="assignedValue" class="java.lang.String"/>
+    <parameter name="uncertainty" class="java.lang.String"/>
+    <parameter name="diameter" class="java.lang.String"/>
+    <parameter name="thickness" class="java.lang.String"/>
+    <parameter name="status" class="java.lang.String"/>
+    <parameter name="templateCode" class="java.lang.String"/>
+    <parameter name="signatoryName" class="java.lang.String"/>
+    <parameter name="signatoryTitle" class="java.lang.String"/>
+    <parameter name="signaturePath" class="java.lang.String"/>
+    <parameter name="measurementsText" class="java.lang.String"/>
+    <parameter name="generatedAt" class="java.lang.String"/>
+    <title>
+        <band height="70">
+            <staticText>
+                <reportElement x="0" y="0" width="515" height="24" uuid="11111111-1111-1111-1111-111111111111"/>
+                <textElement textAlignment="Center">
+                    <font size="18" isBold="true"/>
+                </textElement>
+                <text><![CDATA[Certified Reference Material Certificate]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="0" y="30" width="515" height="18" uuid="22222222-2222-2222-2222-222222222222"/>
+                <textElement textAlignment="Center">
+                    <font size="10"/>
+                </textElement>
+                <textFieldExpression><![CDATA["Generated at: " + $P{generatedAt}]]></textFieldExpression>
+            </textField>
+        </band>
+    </title>
+    <detail>
+        <band height="690">
+            <staticText>
+                <reportElement x="0" y="0" width="150" height="18" uuid="33333333-3333-3333-3333-333333333333"/>
+                <text><![CDATA[Certificate Number]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="0" width="355" height="18" uuid="44444444-4444-4444-4444-444444444444"/>
+                <textFieldExpression><![CDATA[$P{certificateNumber}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="24" width="150" height="18" uuid="55555555-5555-5555-5555-555555555555"/>
+                <text><![CDATA[Serial Number]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="24" width="355" height="18" uuid="66666666-6666-6666-6666-666666666666"/>
+                <textFieldExpression><![CDATA[$P{serialNumber}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="48" width="150" height="18" uuid="77777777-7777-7777-7777-777777777777"/>
+                <text><![CDATA[Issue Date]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="48" width="355" height="18" uuid="88888888-8888-8888-8888-888888888888"/>
+                <textFieldExpression><![CDATA[$P{issueDate}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="72" width="150" height="18" uuid="99999999-9999-9999-9999-999999999999"/>
+                <text><![CDATA[Assigned Value]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="72" width="355" height="18" uuid="aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa"/>
+                <textFieldExpression><![CDATA[$P{assignedValue}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="96" width="150" height="18" uuid="bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb"/>
+                <text><![CDATA[Uncertainty]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="96" width="355" height="18" uuid="cccccccc-cccc-cccc-cccc-cccccccccccc"/>
+                <textFieldExpression><![CDATA[$P{uncertainty}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="120" width="150" height="18" uuid="dddddddd-dddd-dddd-dddd-dddddddddddd"/>
+                <text><![CDATA[Diameter]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="120" width="355" height="18" uuid="eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee"/>
+                <textFieldExpression><![CDATA[$P{diameter}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="144" width="150" height="18" uuid="f1111111-1111-1111-1111-111111111111"/>
+                <text><![CDATA[Thickness]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="144" width="355" height="18" uuid="f2222222-2222-2222-2222-222222222222"/>
+                <textFieldExpression><![CDATA[$P{thickness}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="168" width="150" height="18" uuid="f3333333-3333-3333-3333-333333333333"/>
+                <text><![CDATA[Template Code]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="168" width="355" height="18" uuid="f4444444-4444-4444-4444-444444444444"/>
+                <textFieldExpression><![CDATA[$P{templateCode}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="192" width="150" height="18" uuid="f5555555-5555-5555-5555-555555555555"/>
+                <text><![CDATA[Status]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="192" width="355" height="18" uuid="f6666666-6666-6666-6666-666666666666"/>
+                <textFieldExpression><![CDATA[$P{status}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="230" width="515" height="18" uuid="f7777777-7777-7777-7777-777777777777"/>
+                <textElement>
+                    <font size="12" isBold="true"/>
+                </textElement>
+                <text><![CDATA[Authorized Signatory]]></text>
+            </staticText>
+
+            <staticText>
+                <reportElement x="0" y="254" width="150" height="18" uuid="f8888888-8888-8888-8888-888888888888"/>
+                <text><![CDATA[Name]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="254" width="355" height="18" uuid="f9999999-9999-9999-9999-999999999999"/>
+                <textFieldExpression><![CDATA[$P{signatoryName}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="278" width="150" height="18" uuid="fa111111-1111-1111-1111-111111111111"/>
+                <text><![CDATA[Title]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="278" width="355" height="18" uuid="fb222222-2222-2222-2222-222222222222"/>
+                <textFieldExpression><![CDATA[$P{signatoryTitle}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="302" width="150" height="18" uuid="fc333333-3333-3333-3333-333333333333"/>
+                <text><![CDATA[Signature Path]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="160" y="302" width="355" height="18" uuid="fd444444-4444-4444-4444-444444444444"/>
+                <textFieldExpression><![CDATA[$P{signaturePath}]]></textFieldExpression>
+            </textField>
+
+            <staticText>
+                <reportElement x="0" y="338" width="515" height="18" uuid="fe555555-5555-5555-5555-555555555555"/>
+                <textElement>
+                    <font size="12" isBold="true"/>
+                </textElement>
+                <text><![CDATA[Repeatability Measurements]]></text>
+            </staticText>
+
+            <textField isStretchWithOverflow="true">
+                <reportElement x="0" y="362" width="515" height="120" uuid="fe666666-6666-6666-6666-666666666666"/>
+                <textElement>
+                    <font size="10"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{measurementsText}]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+</jasperReport>
