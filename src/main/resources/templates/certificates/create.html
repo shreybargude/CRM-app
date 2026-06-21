@@ -20,21 +20,27 @@
     </p>
     <p>
         <label>Issue Date <input type="date" th:field="*{issueDate}"></label>
+        <span th:if="${#fields.hasErrors('issueDate')}" th:errors="*{issueDate}"></span>
     </p>
     <p>
         <label>Assigned Value <input type="number" step="0.000001" th:field="*{assignedValue}"></label>
+        <span th:if="${#fields.hasErrors('assignedValue')}" th:errors="*{assignedValue}"></span>
     </p>
     <p>
         <label>Uncertainty <input type="number" step="0.000001" th:field="*{uncertainty}"></label>
+        <span th:if="${#fields.hasErrors('uncertainty')}" th:errors="*{uncertainty}"></span>
     </p>
     <p>
         <label>Diameter <input type="number" step="0.000001" th:field="*{diameter}"></label>
+        <span th:if="${#fields.hasErrors('diameter')}" th:errors="*{diameter}"></span>
     </p>
     <p>
         <label>Thickness <input type="number" step="0.000001" th:field="*{thickness}"></label>
+        <span th:if="${#fields.hasErrors('thickness')}" th:errors="*{thickness}"></span>
     </p>
     <p>
         <label>Authorized Signatory Name <input type="text" th:field="*{authorizedSignatoryName}"></label>
+        <span th:if="${#fields.hasErrors('authorizedSignatoryName')}" th:errors="*{authorizedSignatoryName}"></span>
     </p>
     <p>
         <label>Authorized Signatory Title <input type="text" th:field="*{authorizedSignatoryTitle}"></label>
@@ -49,6 +55,7 @@
                 <option th:each="template : ${templates}" th:value="${template.id}" th:text="${template.templateCode + ' - ' + template.templateName}"></option>
             </select>
         </label>
+        <span th:if="${#fields.hasErrors('templateId')}" th:errors="*{templateId}"></span>
     </p>
     <button type="submit">Create</button>
 </form>

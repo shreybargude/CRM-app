@@ -26,6 +26,8 @@ public interface CertificateService {
      */
     CertificateResponse createCertificate(CertificateCreateRequest request);
 
+    CertificateResponse createCertificate(CertificateCreateRequest request, String actor);
+
     /**
      * Retrieve a certificate by ID.
      * FR-002: View/edit certificate details
@@ -59,8 +61,10 @@ public interface CertificateService {
      * @param request the update request (selective updates)
      * @return the updated certificate as DTO
      * @throws IllegalArgumentException if certificate not found or update violates constraints
-     */
+    */
     CertificateResponse updateCertificate(Long id, CertificateUpdateRequest request);
+
+    CertificateResponse updateCertificate(Long id, CertificateUpdateRequest request, String actor);
 
     /**
      * Delete a certificate.
@@ -70,6 +74,8 @@ public interface CertificateService {
      * @throws IllegalArgumentException if certificate not found
      */
     void deleteCertificate(Long id);
+
+    void deleteCertificate(Long id, String actor);
 
     /**
      * List all certificates with pagination.
@@ -106,6 +112,8 @@ public interface CertificateService {
      */
     CertificateResponse revokeCertificate(Long id);
 
+    CertificateResponse revokeCertificate(Long id, String actor);
+
     /**
      * Archive a certificate.
      *
@@ -113,6 +121,8 @@ public interface CertificateService {
      * @return the archived certificate as DTO
      */
     CertificateResponse archiveCertificate(Long id);
+
+    CertificateResponse archiveCertificate(Long id, String actor);
 
     /**
      * Get the raw entity for internal service use (not exposed via API).

@@ -2,10 +2,13 @@ package com.example.demo.certificate.controller;
 
 import com.example.demo.certificate.dto.CertificateResponse;
 import com.example.demo.certificate.dto.VerificationResponse;
+import com.example.demo.certificate.service.AuditActions;
+import com.example.demo.certificate.service.AuditService;
 import com.example.demo.certificate.service.CertificateService;
 import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.security.Principal;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -15,16 +18,25 @@ import org.springframework.web.bind.annotation.RestController;
 public class VerificationController {
 
     private final CertificateService certificateService;
+    private final AuditService auditService;
 
-    public VerificationController(CertificateService certificateService) {
+    public VerificationController(CertificateService certificateService, AuditService auditService) {
         this.certificateService = certificateService;
+        this.auditService = auditService;
     }
 
     @GetMapping("/verify/{certificateNumber}")
-    public ResponseEntity<VerificationResponse> verifyCertificate(@PathVariable String certificateNumber) {
+    public ResponseEntity<VerificationResponse> verifyCertificate(@PathVariable String certificateNumber, Principal principal) {
         return certificateService.getCertificateByCertificateNumber(certificateNumber)
-            .map(certificate -> ResponseEntity.ok(buildFoundResponse(certificate)))
-            .orElseGet(() -> ResponseEntity.status(404).body(buildMissingResponse(certificateNumber)));
+            .map(certificate -> {
+                ResponseEntity<VerificationResponse> response = ResponseEntity.ok(buildFoundResponse(certificate));
+                auditService.logAuditEvent(certificate.getId(), AuditActions.VERIFY, resolveActor(principal), "Verified certificate " + certificateNumber);
+                return response;
+            })
+            .orElseGet(() -> {
+                auditService.logAuditEvent(null, AuditActions.VERIFY, resolveActor(principal), "Verification failed for missing certificate " + certificateNumber);
+                return ResponseEntity.status(404).body(buildMissingResponse(certificateNumber));
+            });
     }
 
     private VerificationResponse buildFoundResponse(CertificateResponse certificate) {
@@ -56,5 +68,9 @@ public class VerificationController {
             .httpStatus(404)
             .metadata(Map.of("validityStatus", "NOT_FOUND"))
             .build();
+    }
+
+    private String resolveActor(Principal principal) {
+        return principal == null ? AuditActions.SYSTEM_ACTOR : principal.getName();
     }
 }

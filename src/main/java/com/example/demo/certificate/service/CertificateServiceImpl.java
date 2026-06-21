@@ -18,6 +18,7 @@ import com.example.demo.certificate.exception.InvalidCertificateException;
 import com.example.demo.certificate.exception.TemplateNotFoundException;
 import com.example.demo.certificate.repository.CertificateRepository;
 import com.example.demo.certificate.repository.CertificateTemplateRepository;
+import com.example.demo.certificate.repository.CertificateSpecifications;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -26,8 +27,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -54,6 +58,11 @@ public class CertificateServiceImpl implements CertificateService {
 
     @Override
     public CertificateResponse createCertificate(CertificateCreateRequest request) {
+        return createCertificate(request, AuditActions.SYSTEM_ACTOR);
+    }
+
+    @Override
+    public CertificateResponse createCertificate(CertificateCreateRequest request, String actor) {
         validateCreateRequest(request);
 
         if (certificateRepository.findByCertificateNumber(request.getCertificateNumber()).isPresent()) {
@@ -89,8 +98,8 @@ public class CertificateServiceImpl implements CertificateService {
         Certificate saved = certificateRepository.save(certificate);
         auditService.logAuditEvent(
             saved.getId(),
-            "CREATE",
-            AuditServiceImpl.SYSTEM_ACTOR,
+            AuditActions.CREATE,
+            resolveActor(actor),
             "Created certificate " + saved.getCertificateNumber()
         );
         return toResponse(saved);
@@ -116,6 +125,11 @@ public class CertificateServiceImpl implements CertificateService {
 
     @Override
     public CertificateResponse updateCertificate(Long id, CertificateUpdateRequest request) {
+        return updateCertificate(id, request, AuditActions.SYSTEM_ACTOR);
+    }
+
+    @Override
+    public CertificateResponse updateCertificate(Long id, CertificateUpdateRequest request, String actor) {
         if (request == null) {
             throw new InvalidCertificateException("Update request is required");
         }
@@ -123,7 +137,7 @@ public class CertificateServiceImpl implements CertificateService {
         Certificate certificate = certificateRepository.findById(id)
             .orElseThrow(() -> new CertificateNotFoundException(id));
 
-        validateUpdateRequest(request);
+        validateUpdateRequest(certificate, request);
 
         if (request.getIssueDate() != null) {
             certificate.setIssueDate(request.getIssueDate());
@@ -171,8 +185,8 @@ public class CertificateServiceImpl implements CertificateService {
         Certificate saved = certificateRepository.save(certificate);
         auditService.logAuditEvent(
             saved.getId(),
-            "UPDATE",
-            AuditServiceImpl.SYSTEM_ACTOR,
+            AuditActions.UPDATE,
+            resolveActor(actor),
             "Updated certificate " + saved.getCertificateNumber()
         );
         return toResponse(saved);
@@ -180,7 +194,12 @@ public class CertificateServiceImpl implements CertificateService {
 
     @Override
     public void deleteCertificate(Long id) {
-        archiveInternal(id);
+        deleteCertificate(id, AuditActions.SYSTEM_ACTOR);
+    }
+
+    @Override
+    public void deleteCertificate(Long id, String actor) {
+        archiveInternal(id, actor, AuditActions.ARCHIVE);
     }
 
     @Override
@@ -206,25 +225,14 @@ public class CertificateServiceImpl implements CertificateService {
     @Transactional(readOnly = true)
     public List<CertificateResponse> searchCertificates(CertificateSearchRequest searchRequest) {
         CertificateSearchRequest request = searchRequest == null ? new CertificateSearchRequest() : searchRequest;
-        List<Certificate> filtered = certificateRepository.searchCertificates(
-                normalize(request.getCertificateNumber()),
-                normalize(request.getSerialNumber()),
-                resolveStatusFilter(request.getStatus()),
-                request.getIssueDateFrom(),
-                request.getIssueDateTo(),
-                normalize(request.getAuthorizedSignatory())
-            ).stream()
-            .filter(certificate -> matchesSearchCriteria(certificate, request))
-            .sorted(buildComparator(request))
-            .collect(Collectors.toList());
-
         int page = request.getPage() == null || request.getPage() < 0 ? 0 : request.getPage();
         int pageSize = request.getPageSize() == null || request.getPageSize() < 1
             ? DEFAULT_PAGE_SIZE
             : request.getPageSize();
-        int fromIndex = Math.min(page * pageSize, filtered.size());
-        int toIndex = Math.min(fromIndex + pageSize, filtered.size());
-        return filtered.subList(fromIndex, toIndex).stream().map(this::toResponse).toList();
+        Pageable pageable = PageRequest.of(page, pageSize, buildSort(request));
+        Specification<Certificate> specification = CertificateSpecifications.bySearchRequest(request);
+        Page<Certificate> resultPage = certificateRepository.findAll(specification, pageable);
+        return resultPage.getContent().stream().map(this::toResponse).toList();
     }
 
     @Override
@@ -237,12 +245,22 @@ public class CertificateServiceImpl implements CertificateService {
 
     @Override
     public CertificateResponse revokeCertificate(Long id) {
-        return archiveInternal(id);
+        return revokeCertificate(id, AuditActions.SYSTEM_ACTOR);
+    }
+
+    @Override
+    public CertificateResponse revokeCertificate(Long id, String actor) {
+        return archiveInternal(id, actor, AuditActions.REVOKE);
     }
 
     @Override
     public CertificateResponse archiveCertificate(Long id) {
-        return archiveInternal(id);
+        return archiveCertificate(id, AuditActions.SYSTEM_ACTOR);
+    }
+
+    @Override
+    public CertificateResponse archiveCertificate(Long id, String actor) {
+        return archiveInternal(id, actor, AuditActions.ARCHIVE);
     }
 
     @Override
@@ -273,7 +291,7 @@ public class CertificateServiceImpl implements CertificateService {
             .orElse(false);
     }
 
-    private CertificateResponse archiveInternal(Long id) {
+    private CertificateResponse archiveInternal(Long id, String actor, String action) {
         Certificate certificate = certificateRepository.findById(id)
             .orElseThrow(() -> new CertificateNotFoundException(id));
         certificate.setStatus(CertificateStatus.ARCHIVED);
@@ -281,9 +299,9 @@ public class CertificateServiceImpl implements CertificateService {
         Certificate saved = certificateRepository.save(certificate);
         auditService.logAuditEvent(
             saved.getId(),
-            "ARCHIVE",
-            AuditServiceImpl.SYSTEM_ACTOR,
-            "Archived certificate " + saved.getCertificateNumber()
+            action,
+            resolveActor(actor),
+            (AuditActions.REVOKE.equals(action) ? "Revoked" : "Archived") + " certificate " + saved.getCertificateNumber()
         );
         return toResponse(saved);
     }
@@ -334,7 +352,7 @@ public class CertificateServiceImpl implements CertificateService {
         }
     }
 
-    private void validateUpdateRequest(CertificateUpdateRequest request) {
+    private void validateUpdateRequest(Certificate certificate, CertificateUpdateRequest request) {
         List<String> violations = new ArrayList<>();
         if (request.getIssueDate() != null && request.getIssueDate().isAfter(LocalDate.now().plusDays(1))) {
             violations.add("issueDate: Issue date looks invalid");
@@ -354,8 +372,37 @@ public class CertificateServiceImpl implements CertificateService {
         if (request.getMeasurements() != null) {
             validateMeasurements(request.getMeasurements(), violations);
         }
+        validateStatusTransition(certificate, request, violations);
         if (!violations.isEmpty()) {
             throw new InvalidCertificateException("Certificate update is invalid", violations);
+        }
+    }
+
+    private void validateStatusTransition(Certificate certificate, CertificateUpdateRequest request, List<String> violations) {
+        CertificateStatus currentStatus = certificate.getStatus();
+        CertificateStatus requestedStatus = request.getStatus() == null ? null : resolveStatus(request.getStatus());
+
+        if (currentStatus == CertificateStatus.ARCHIVED) {
+            if (requestedStatus != null && requestedStatus != CertificateStatus.ARCHIVED) {
+                violations.add("status: Archived certificates cannot change status");
+            }
+            if (Boolean.TRUE.equals(request.getIsActive())) {
+                violations.add("isActive: Archived certificates cannot be reactivated");
+            }
+            return;
+        }
+
+        if (requestedStatus == null || requestedStatus == currentStatus) {
+            return;
+        }
+
+        boolean allowed =
+            (currentStatus == CertificateStatus.DRAFT && (requestedStatus == CertificateStatus.APPROVED || requestedStatus == CertificateStatus.ARCHIVED))
+                || (currentStatus == CertificateStatus.APPROVED && (requestedStatus == CertificateStatus.PDF_GENERATED || requestedStatus == CertificateStatus.ARCHIVED))
+                || (currentStatus == CertificateStatus.PDF_GENERATED && requestedStatus == CertificateStatus.ARCHIVED);
+
+        if (!allowed) {
+            violations.add("status: Invalid status transition from " + currentStatus + " to " + requestedStatus);
         }
     }
 
@@ -437,64 +484,38 @@ public class CertificateServiceImpl implements CertificateService {
         return true;
     }
 
-    private Comparator<Certificate> buildComparator(CertificateSearchRequest request) {
-        String sortBy = request.getSortBy() == null ? "" : request.getSortBy().trim().toLowerCase(Locale.ROOT);
-        boolean ascending = !"desc".equalsIgnoreCase(request.getSortOrder());
+    private Sort buildSort(CertificateSearchRequest request) {
+        String sortBy = request.getSortBy() == null ? "issueDateDesc" : request.getSortBy().trim();
+        String sortOrder = request.getSortOrder() == null ? "DESC" : request.getSortOrder().trim();
 
-        Comparator<Certificate> comparator;
-        switch (sortBy) {
-            case "certificatenumberasc":
-            case "certificatenumberdesc":
-            case "certificatenumber":
-                comparator = Comparator.comparing(Certificate::getCertificateNumber, String.CASE_INSENSITIVE_ORDER);
-                ascending = sortBy.endsWith("asc");
-                break;
-            case "serialnumberasc":
-            case "serialnumberdesc":
-                comparator = Comparator.comparing(Certificate::getSerialNumber, String.CASE_INSENSITIVE_ORDER);
-                ascending = sortBy.endsWith("asc");
-                break;
-            case "assignedvalueasc":
-            case "assignedvaluedesc":
-                comparator = Comparator.comparing(Certificate::getAssignedValue);
-                ascending = sortBy.endsWith("asc");
-                break;
-            case "updatedatasc":
-            case "updatedatdesc":
-                comparator = Comparator.comparing(Certificate::getUpdatedAt, Comparator.nullsLast(Comparator.naturalOrder()));
-                ascending = sortBy.endsWith("asc");
-                break;
-            case "createdatasc":
-            case "createdatdesc":
-                comparator = Comparator.comparing(Certificate::getCreatedAt, Comparator.nullsLast(Comparator.naturalOrder()));
-                ascending = sortBy.endsWith("asc");
-                break;
-            default:
-                comparator = Comparator.comparing(Certificate::getIssueDate)
-                    .thenComparing(Certificate::getCertificateNumber, String.CASE_INSENSITIVE_ORDER);
-                ascending = false;
-        }
-
-        if (!ascending) {
-            comparator = comparator.reversed();
-        }
-        return comparator;
+        return switch (sortBy.toLowerCase(Locale.ROOT)) {
+            case "certificatenumberasc" -> Sort.by(Sort.Order.asc("certificateNumber"));
+            case "certificatenumberdesc" -> Sort.by(Sort.Order.desc("certificateNumber"));
+            case "serialnumberasc" -> Sort.by(Sort.Order.asc("serialNumber"));
+            case "serialnumberdesc" -> Sort.by(Sort.Order.desc("serialNumber"));
+            case "assignedvalueasc" -> Sort.by(Sort.Order.asc("assignedValue"));
+            case "assignedvaluedesc" -> Sort.by(Sort.Order.desc("assignedValue"));
+            case "updatedatasc" -> Sort.by(Sort.Order.asc("updatedAt"));
+            case "updatedatdesc" -> Sort.by(Sort.Order.desc("updatedAt"));
+            case "createdatasc" -> Sort.by(Sort.Order.asc("createdAt"));
+            case "createdatdesc" -> Sort.by(Sort.Order.desc("createdAt"));
+            default -> {
+                Sort.Order primary = "ASC".equalsIgnoreCase(sortOrder)
+                    ? Sort.Order.asc("issueDate")
+                    : Sort.Order.desc("issueDate");
+                yield Sort.by(primary, Sort.Order.asc("certificateNumber"));
+            }
+        };
     }
 
-    private boolean containsIgnoreCase(String value, String fragment) {
-        return value != null && fragment != null
-            && value.toLowerCase(Locale.ROOT).contains(fragment.toLowerCase(Locale.ROOT));
+    private String resolveActor(String actor) {
+        return StringUtils.hasText(actor) ? actor : AuditActions.SYSTEM_ACTOR;
     }
 
-    private String normalize(String value) {
-        return StringUtils.hasText(value) ? value.trim() : null;
-    }
-
-    private CertificateStatus resolveStatusFilter(String statusValue) {
-        if (!StringUtils.hasText(statusValue)) {
-            return null;
-        }
-        return resolveStatus(statusValue);
+    private boolean containsIgnoreCase(String value, String searchText) {
+        return StringUtils.hasText(value)
+            && StringUtils.hasText(searchText)
+            && value.toLowerCase(Locale.ROOT).contains(searchText.trim().toLowerCase(Locale.ROOT));
     }
 
     private CertificateResponse toResponse(Certificate certificate) {

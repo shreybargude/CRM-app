@@ -11,12 +11,14 @@ import com.example.demo.certificate.exception.DuplicateCertificateException;
 import com.example.demo.certificate.exception.InvalidCertificateException;
 import com.example.demo.certificate.exception.TemplateNotFoundException;
 import com.example.demo.certificate.repository.CertificateTemplateRepository;
+import com.example.demo.certificate.service.AuditActions;
 import com.example.demo.certificate.service.AuditService;
-import com.example.demo.certificate.service.AuditServiceImpl;
 import com.example.demo.certificate.service.CertificateService;
 import com.example.demo.certificate.service.ReportService;
 import jakarta.validation.Valid;
 import java.nio.charset.StandardCharsets;
+import java.security.Principal;
+import java.math.BigDecimal;
 import java.util.List;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
@@ -60,9 +62,11 @@ public class CertificateController {
     public String listCertificates(
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size,
+        Principal principal,
         Model model
     ) {
         populateListModel(model, certificateService.listCertificates(page, size), page, size);
+        auditService.logAuditEvent(null, AuditActions.VIEW, resolveActor(principal), "Viewed certificate list");
         return "certificates/list";
     }
 
@@ -71,36 +75,58 @@ public class CertificateController {
         @RequestParam(required = false) String certificateNumber,
         @RequestParam(required = false) String serialNumber,
         @RequestParam(required = false) String issueDate,
+        @RequestParam(required = false) String assignedValue,
+        @RequestParam(required = false) String authorizedSignatoryName,
         @RequestParam(required = false) String status,
+        @RequestParam(defaultValue = "issueDateDesc") String sortBy,
+        @RequestParam(defaultValue = "DESC") String sortOrder,
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size,
+        Principal principal,
         Model model
     ) {
         LocalDate parsedIssueDate = parseIssueDate(issueDate);
         CertificateSearchRequest searchRequest = CertificateSearchRequest.builder()
             .certificateNumber(certificateNumber)
             .serialNumber(serialNumber)
+            .issueDate(parsedIssueDate)
             .issueDateFrom(parsedIssueDate)
             .issueDateTo(parsedIssueDate)
+            .assignedValue(parseDecimal(assignedValue))
             .status(status)
+            .authorizedSignatoryName(authorizedSignatoryName)
             .page(page)
             .pageSize(size)
+            .sortBy(sortBy)
+            .sortOrder(sortOrder)
             .build();
 
         populateListModel(model, certificateService.searchCertificates(searchRequest), page, size);
         model.addAttribute("certificateNumber", certificateNumber);
         model.addAttribute("serialNumber", serialNumber);
         model.addAttribute("issueDate", issueDate);
+        model.addAttribute("assignedValue", assignedValue);
+        model.addAttribute("authorizedSignatoryName", authorizedSignatoryName);
         model.addAttribute("status", status);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortOrder", sortOrder);
+        auditService.logAuditEvent(null, AuditActions.SEARCH, resolveActor(principal),
+            "Searched certificates with filters: certificateNumber=" + certificateNumber
+                + ", serialNumber=" + serialNumber
+                + ", issueDate=" + issueDate
+                + ", assignedValue=" + assignedValue
+                + ", authorizedSignatoryName=" + authorizedSignatoryName
+                + ", status=" + status);
         return "certificates/list";
     }
 
-    @GetMapping("/new")
-    public String showCreateForm(Model model) {
+    @GetMapping({"/new", "/create"})
+    public String showCreateForm(Principal principal, Model model) {
         if (!model.containsAttribute("certificateCreateRequest")) {
             model.addAttribute("certificateCreateRequest", new CertificateCreateRequest());
         }
         populateSharedFormModel(model);
+        auditService.logAuditEvent(null, AuditActions.VIEW, resolveActor(principal), "Viewed certificate create form");
         return "certificates/create";
     }
 
@@ -108,6 +134,7 @@ public class CertificateController {
     public String createCertificate(
         @Valid @ModelAttribute("certificateCreateRequest") CertificateCreateRequest request,
         BindingResult bindingResult,
+        Principal principal,
         Model model,
         RedirectAttributes redirectAttributes
     ) {
@@ -116,7 +143,7 @@ public class CertificateController {
             return "certificates/create";
         }
         try {
-            CertificateResponse created = certificateService.createCertificate(request);
+            CertificateResponse created = certificateService.createCertificate(request, resolveActor(principal));
             redirectAttributes.addFlashAttribute("successMessage", "Certificate created successfully.");
             return "redirect:/certificates/" + created.getId();
         } catch (InvalidCertificateException | DuplicateCertificateException | TemplateNotFoundException ex) {
@@ -127,39 +154,56 @@ public class CertificateController {
     }
 
     @GetMapping("/{id}")
-    public String viewCertificate(@PathVariable Long id, Model model) {
+    public String viewCertificate(@PathVariable Long id, Principal principal, Model model) {
         CertificateResponse certificate = certificateService.getCertificateById(id)
             .orElseThrow(() -> new CertificateNotFoundException(id));
         model.addAttribute("certificate", certificate);
+        auditService.logAuditEvent(id, AuditActions.VIEW, resolveActor(principal), "Viewed certificate details");
         return "certificates/view";
     }
 
     @GetMapping("/{id}/files")
-    public String listPdfFiles(@PathVariable Long id, Model model) {
+    public String listPdfFiles(@PathVariable Long id, Principal principal, Model model) {
         CertificateResponse certificate = certificateService.getCertificateById(id)
             .orElseThrow(() -> new CertificateNotFoundException(id));
         model.addAttribute("certificate", certificate);
         model.addAttribute("files", reportService.getPdfVersionHistory(id));
+        auditService.logAuditEvent(id, AuditActions.VIEW, resolveActor(principal), "Viewed PDF version history");
         return "certificates/files";
     }
 
     @GetMapping("/{id}/pdf")
-    public ResponseEntity<byte[]> previewPdf(@PathVariable Long id) {
-        return buildPdfResponse(id, false, false);
+    public ResponseEntity<byte[]> previewPdf(@PathVariable Long id, Principal principal) {
+        return buildPdfResponse(id, null, false, false, principal);
     }
 
     @GetMapping("/{id}/pdf/download")
-    public ResponseEntity<byte[]> downloadPdf(@PathVariable Long id) {
-        return buildPdfResponse(id, true, false);
+    public ResponseEntity<byte[]> downloadPdf(@PathVariable Long id, Principal principal) {
+        return buildPdfResponse(id, null, true, false, principal);
     }
 
     @GetMapping("/{id}/pdf/print")
-    public ResponseEntity<byte[]> printPdf(@PathVariable Long id) {
-        return buildPdfResponse(id, false, true);
+    public ResponseEntity<byte[]> printPdf(@PathVariable Long id, Principal principal) {
+        return buildPdfResponse(id, null, false, true, principal);
+    }
+
+    @GetMapping("/{id}/files/{version}/preview")
+    public ResponseEntity<byte[]> previewPdfVersion(@PathVariable Long id, @PathVariable Integer version, Principal principal) {
+        return buildPdfResponse(id, version, false, false, principal);
+    }
+
+    @GetMapping("/{id}/files/{version}/download")
+    public ResponseEntity<byte[]> downloadPdfVersion(@PathVariable Long id, @PathVariable Integer version, Principal principal) {
+        return buildPdfResponse(id, version, true, false, principal);
+    }
+
+    @GetMapping("/{id}/files/{version}/print")
+    public ResponseEntity<byte[]> printPdfVersion(@PathVariable Long id, @PathVariable Integer version, Principal principal) {
+        return buildPdfResponse(id, version, false, true, principal);
     }
 
     @GetMapping("/{id}/edit")
-    public String showEditForm(@PathVariable Long id, Model model) {
+    public String showEditForm(@PathVariable Long id, Principal principal, Model model) {
         CertificateResponse certificate = certificateService.getCertificateById(id)
             .orElseThrow(() -> new CertificateNotFoundException(id));
         if (!model.containsAttribute("certificateUpdateRequest")) {
@@ -167,6 +211,7 @@ public class CertificateController {
         }
         model.addAttribute("certificate", certificate);
         populateSharedFormModel(model);
+        auditService.logAuditEvent(id, AuditActions.VIEW, resolveActor(principal), "Viewed certificate edit form");
         return "certificates/edit";
     }
 
@@ -174,11 +219,21 @@ public class CertificateController {
     public String updateCertificate(
         @PathVariable Long id,
         @Valid @ModelAttribute("certificateUpdateRequest") CertificateUpdateRequest request,
+        BindingResult bindingResult,
+        Principal principal,
         Model model,
         RedirectAttributes redirectAttributes
     ) {
+        if (bindingResult.hasErrors()) {
+            CertificateResponse certificate = certificateService.getCertificateById(id)
+                .orElseThrow(() -> new CertificateNotFoundException(id));
+            model.addAttribute("certificate", certificate);
+            populateSharedFormModel(model);
+            model.addAttribute("errorMessage", "Please fix the validation errors and try again.");
+            return "certificates/edit";
+        }
         try {
-            CertificateResponse updated = certificateService.updateCertificate(id, request);
+            CertificateResponse updated = certificateService.updateCertificate(id, request, resolveActor(principal));
             redirectAttributes.addFlashAttribute("successMessage", "Certificate updated successfully.");
             return "redirect:/certificates/" + updated.getId();
         } catch (InvalidCertificateException | DuplicateCertificateException | TemplateNotFoundException ex) {
@@ -209,6 +264,10 @@ public class CertificateController {
         model.addAttribute("certificates", certificates);
         model.addAttribute("page", page);
         model.addAttribute("size", size);
+        model.addAttribute("sortBy", "issueDateDesc");
+        model.addAttribute("sortOrder", "DESC");
+        model.addAttribute("hasPreviousPage", page > 0);
+        model.addAttribute("hasNextPage", certificates.size() == size);
         populateSharedFormModel(model);
     }
 
@@ -230,17 +289,28 @@ public class CertificateController {
         }
     }
 
-    private ResponseEntity<byte[]> buildPdfResponse(Long id, boolean attachment, boolean printMode) {
-        byte[] pdfBytes = resolvePdfBytes(id);
+    private BigDecimal parseDecimal(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return new BigDecimal(value.trim());
+        } catch (NumberFormatException ex) {
+            return null;
+        }
+    }
+
+    private ResponseEntity<byte[]> buildPdfResponse(Long id, Integer version, boolean attachment, boolean printMode, Principal principal) {
+        String actor = resolveActor(principal);
+        byte[] pdfBytes = resolvePdfBytes(id, version, actor);
+        String action = printMode ? AuditActions.PDF_PRINTED : (attachment ? AuditActions.PDF_DOWNLOADED : AuditActions.PDF_PREVIEWED);
         auditService.logAuditEvent(
             id,
-            printMode ? "PRINT_PDF" : (attachment ? "DOWNLOAD_PDF" : "PREVIEW_PDF"),
-            AuditServiceImpl.SYSTEM_ACTOR,
-            "Served PDF for certificate " + id
+            action,
+            actor,
+            "Served PDF" + (version == null ? "" : " version " + version) + " for certificate " + id
         );
-        String fileName = reportService.getLatestPdfFile(id)
-            .map(file -> file.getFileName())
-            .orElseGet(() -> buildDefaultPdfFileName(id));
+        String fileName = resolvePdfFileName(id, version);
 
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_PDF);
@@ -255,10 +325,14 @@ public class CertificateController {
             .body(pdfBytes);
     }
 
-    private byte[] resolvePdfBytes(Long certificateId) {
+    private byte[] resolvePdfBytes(Long certificateId, Integer version, String actor) {
+        if (version != null) {
+            return reportService.getPdfFile(certificateId, version)
+                .orElseThrow(() -> new CertificateNotFoundException(certificateId));
+        }
         return reportService.getPdfFile(certificateId, null)
             .orElseGet(() -> {
-                reportService.generateAndSavePdf(certificateId);
+                reportService.generateAndSavePdf(certificateId, actor);
                 return reportService.getPdfFile(certificateId, null)
                     .orElseThrow(() -> new CertificateNotFoundException(certificateId));
             });
@@ -266,6 +340,19 @@ public class CertificateController {
 
     private String buildDefaultPdfFileName(Long certificateId) {
         return "certificate-" + certificateId + ".pdf";
+    }
+
+    private String resolvePdfFileName(Long certificateId, Integer version) {
+        if (version == null) {
+            return reportService.getLatestPdfFile(certificateId)
+                .map(file -> file.getFileName())
+                .orElseGet(() -> buildDefaultPdfFileName(certificateId));
+        }
+        return reportService.getPdfVersionHistory(certificateId).stream()
+            .filter(file -> version.equals(file.getFileVersion()))
+            .map(file -> file.getFileName())
+            .findFirst()
+            .orElseGet(() -> buildDefaultPdfFileName(certificateId));
     }
 
     private CertificateUpdateRequest toUpdateRequest(CertificateResponse certificate) {
@@ -281,5 +368,9 @@ public class CertificateController {
             .isActive(certificate.getIsActive())
             .status(certificate.getCertificateStatus())
             .build();
+    }
+
+    private String resolveActor(Principal principal) {
+        return principal == null ? AuditActions.SYSTEM_ACTOR : principal.getName();
     }
 }

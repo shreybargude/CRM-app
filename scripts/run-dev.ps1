@@ -1,32 +1,24 @@
 param()
 
 $repoRoot = Split-Path -Parent $PSScriptRoot
-$reportsDir = Join-Path $repoRoot 'target\surefire-reports'
-
-$latestReport = Get-ChildItem -Path $reportsDir -Filter 'TEST-*.xml' -ErrorAction SilentlyContinue |
-    Sort-Object LastWriteTime -Descending |
+$bundledJdk = Get-ChildItem -Path (Join-Path $repoRoot 'tools\jdk21') -Directory -ErrorAction SilentlyContinue |
+    Where-Object { Test-Path (Join-Path $_.FullName 'bin\java.exe') } |
+    Sort-Object Name -Descending |
     Select-Object -First 1
 
-if (-not $latestReport) {
-    throw "No surefire report found. Run `mvn test` once so the launcher can reuse the known-good runtime classpath."
+if ($bundledJdk) {
+    $env:JAVA_HOME = $bundledJdk.FullName
 }
 
-[xml]$reportXml = Get-Content -LiteralPath $latestReport.FullName
-$classpathProperty = $reportXml.testsuite.properties.property |
-    Where-Object { $_.name -eq 'surefire.test.class.path' } |
-    Select-Object -First 1
-
-if (-not $classpathProperty) {
-    throw "Could not read surefire.test.class.path from $($latestReport.Name)."
+if (-not $env:JAVA_HOME -or -not (Test-Path (Join-Path $env:JAVA_HOME 'bin\java.exe'))) {
+    throw "Java 21 was not found. Place a JDK under tools\jdk21 or set JAVA_HOME to a Java 21 installation."
 }
 
-$javaExe = if ($env:JAVA_HOME) {
-    Join-Path $env:JAVA_HOME 'bin\java.exe'
-} else {
-    'java'
-}
+$env:Path = "$(Join-Path $env:JAVA_HOME 'bin');$env:Path"
 
-& $javaExe `
-    -cp $classpathProperty.value `
-    com.example.demo.CertificateManagementApplication `
-    --spring.profiles.active=dev
+Push-Location $repoRoot
+try {
+    & mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
+} finally {
+    Pop-Location
+}

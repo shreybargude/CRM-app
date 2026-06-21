@@ -10,8 +10,8 @@ import com.example.demo.certificate.exception.PdfGenerationException;
 import com.example.demo.certificate.exception.StorageException;
 import com.example.demo.certificate.repository.CertificateFileRepository;
 import com.example.demo.certificate.repository.CertificateRepository;
+import com.example.demo.certificate.service.AuditActions;
 import com.example.demo.certificate.service.AuditService;
-import com.example.demo.certificate.service.AuditServiceImpl;
 import com.example.demo.certificate.service.ReportService;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -86,6 +86,11 @@ public class ReportServiceImpl implements ReportService {
 
     @Override
     public CertificateFileResponse generateAndSavePdf(Long certificateId) {
+        return generateAndSavePdf(certificateId, AuditActions.SYSTEM_ACTOR);
+    }
+
+    @Override
+    public CertificateFileResponse generateAndSavePdf(Long certificateId, String actor) {
         Certificate certificate = certificateRepository.findById(certificateId)
             .orElseThrow(() -> new CertificateNotFoundException(certificateId));
 
@@ -109,8 +114,8 @@ public class ReportServiceImpl implements ReportService {
         CertificateFile saved = certificateFileRepository.save(certificateFile);
         auditService.logAuditEvent(
             certificateId,
-            "GENERATE_PDF",
-            AuditServiceImpl.SYSTEM_ACTOR,
+            AuditActions.PDF_GENERATED,
+            resolveActor(actor),
             "Generated PDF version " + nextVersion + " for certificate " + certificate.getCertificateNumber()
         );
         return toResponse(saved);
@@ -306,5 +311,9 @@ public class ReportServiceImpl implements ReportService {
     private String buildFailureMessage(Certificate certificate) {
         return "Unable to generate PDF for certificate "
             + (certificate == null ? "unknown" : certificate.getId());
+    }
+
+    private String resolveActor(String actor) {
+        return (actor == null || actor.isBlank()) ? AuditActions.SYSTEM_ACTOR : actor;
     }
 }

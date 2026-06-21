@@ -51,7 +51,7 @@ class ReportServiceImplTest {
 
         assertThat(response.getFileName()).isEqualTo("DMT-HV1-2026-001-v1.pdf");
         assertThat(response.getFileSize()).isPositive();
-        verify(auditService).logAuditEvent(1L, "GENERATE_PDF", "system",
+        verify(auditService).logAuditEvent(1L, "PDF_GENERATED", "system",
             "Generated PDF version 1 for certificate DMT-HV1-2026-001");
     }
 

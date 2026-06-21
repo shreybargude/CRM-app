@@ -25,11 +25,15 @@ public class CertificateSearchRequest {
     private String serialNumber;
 
     // Date range filtering
+    private LocalDate issueDate;
+
     private LocalDate issueDateFrom;
 
     private LocalDate issueDateTo;
 
     // Value range filtering
+    private BigDecimal assignedValue;
+
     private BigDecimal assignedValueMin;
 
     private BigDecimal assignedValueMax;
@@ -38,6 +42,8 @@ public class CertificateSearchRequest {
     private String status;
 
     // Signatory filter
+    private String authorizedSignatoryName;
+
     private String authorizedSignatory;
 
     // Template filter

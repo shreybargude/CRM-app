@@ -45,6 +45,8 @@ public interface ReportService {
      */
     CertificateFileResponse generateAndSavePdf(Long certificateId);
 
+    CertificateFileResponse generateAndSavePdf(Long certificateId, String actor);
+
     /**
      * Retrieve a PDF file by certificate and version.
      *

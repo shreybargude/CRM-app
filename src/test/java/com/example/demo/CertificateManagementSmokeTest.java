@@ -43,6 +43,7 @@ class CertificateManagementSmokeTest {
 
     @Test
     void certificateLifecycleWorksOverHttp() {
+        TestRestTemplate authedRestTemplate = restTemplate.withBasicAuth("operator", "operator123");
         CertificateTemplate template = certificateTemplateRepository.findAllOrderByTemplateCode()
             .stream()
             .findFirst()
@@ -52,7 +53,7 @@ class CertificateManagementSmokeTest {
         String certificateNumber = "SMOKE-" + UUID.randomUUID();
         String serialNumber = "SERIAL-" + UUID.randomUUID();
 
-        ResponseEntity<String> rootResponse = restTemplate.getForEntity(url("/"), String.class);
+        ResponseEntity<String> rootResponse = authedRestTemplate.getForEntity(url("/"), String.class);
         if (rootResponse.getStatusCode().is3xxRedirection()) {
             assertThat(rootResponse.getHeaders().getLocation()).isNotNull();
             assertThat(rootResponse.getHeaders().getLocation().getPath()).isEqualTo("/certificates");
@@ -61,11 +62,11 @@ class CertificateManagementSmokeTest {
             assertThat(rootResponse.getBody()).contains("Certificates");
         }
 
-        ResponseEntity<String> listResponse = restTemplate.getForEntity(url("/certificates"), String.class);
+        ResponseEntity<String> listResponse = authedRestTemplate.getForEntity(url("/certificates"), String.class);
         assertThat(listResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(listResponse.getBody()).contains("Certificates");
 
-        ResponseEntity<String> createResponse = restTemplate.exchange(
+        ResponseEntity<String> createResponse = authedRestTemplate.exchange(
             url("/certificates"),
             HttpMethod.POST,
             new HttpEntity<>(buildCreateForm(template.getId(), certificateNumber, serialNumber, issueDate), formHeaders()),
@@ -84,12 +85,12 @@ class CertificateManagementSmokeTest {
 
         String createdPath = "/certificates/" + certificateId;
 
-        ResponseEntity<String> detailResponse = restTemplate.getForEntity(url(createdPath), String.class);
+        ResponseEntity<String> detailResponse = authedRestTemplate.getForEntity(url(createdPath), String.class);
         assertThat(detailResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(detailResponse.getBody()).contains(certificateNumber);
         assertThat(detailResponse.getBody()).contains(serialNumber);
 
-        ResponseEntity<String> updateResponse = restTemplate.exchange(
+        ResponseEntity<String> updateResponse = authedRestTemplate.exchange(
             url("/certificates/{id}/edit", certificateId),
             HttpMethod.POST,
             new HttpEntity<>(buildUpdateForm(issueDate, true), formHeaders()),
@@ -98,15 +99,15 @@ class CertificateManagementSmokeTest {
         assertThat(updateResponse.getStatusCode().is2xxSuccessful() || updateResponse.getStatusCode().is3xxRedirection())
             .isTrue();
 
-        ResponseEntity<String> verifyResponse = restTemplate.getForEntity(
+        ResponseEntity<String> verifyResponse = authedRestTemplate.getForEntity(
             url("/verify/{certificateNumber}", certificateNumber),
             String.class
         );
         assertThat(verifyResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(JsonPath.read(verifyResponse.getBody(), "$.success")).isEqualTo(true);
-        assertThat(JsonPath.read(verifyResponse.getBody(), "$.code")).isEqualTo("CERTIFICATE_VALID");
+        assertThat((Boolean) JsonPath.read(verifyResponse.getBody(), "$.success")).isTrue();
+        assertThat((String) JsonPath.read(verifyResponse.getBody(), "$.code")).isEqualTo("CERTIFICATE_VALID");
 
-        ResponseEntity<byte[]> pdfResponse = restTemplate.exchange(
+        ResponseEntity<byte[]> pdfResponse = authedRestTemplate.exchange(
             url("/certificates/{id}/pdf", certificateId),
             HttpMethod.GET,
             HttpEntity.EMPTY,
@@ -121,9 +122,9 @@ class CertificateManagementSmokeTest {
         assertThat(pdfResponse.getBody()[2]).isEqualTo((byte) 0x44);
         assertThat(pdfResponse.getBody()[3]).isEqualTo((byte) 0x46);
 
-        ResponseEntity<String> filesResponse = restTemplate.getForEntity(url("/certificates/{id}/files", certificateId), String.class);
+        ResponseEntity<String> filesResponse = authedRestTemplate.getForEntity(url("/certificates/{id}/files", certificateId), String.class);
         assertThat(filesResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(filesResponse.getBody()).contains("Generated PDF Versions");
+        assertThat(filesResponse.getBody()).contains("PDF Versions for");
     }
 
     private MultiValueMap<String, String> buildCreateForm(

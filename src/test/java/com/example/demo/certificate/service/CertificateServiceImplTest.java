@@ -25,6 +25,9 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 
 @ExtendWith(MockitoExtension.class)
 class CertificateServiceImplTest {
@@ -129,15 +132,21 @@ class CertificateServiceImplTest {
         draft.setCertificateNumber("DMT/HV1/2026/002");
         draft.setStatus(CertificateStatus.DRAFT);
 
-        given(certificateRepository.searchCertificates(any(), any(), any(), any(), any(), any()))
-            .willReturn(List.of(approved, draft));
+        given(certificateRepository.findAll(
+            org.mockito.ArgumentMatchers.<Specification<Certificate>>any(),
+            org.mockito.ArgumentMatchers.any(Pageable.class)
+        ))
+            .willReturn(new PageImpl<>(List.of(approved)));
 
         List<?> results = service.searchCertificates(CertificateSearchRequest.builder()
             .certificateNumber("001")
             .build());
 
         assertThat(results).hasSize(1);
-        verify(certificateRepository).searchCertificates(any(), any(), any(), any(), any(), any());
+        verify(certificateRepository).findAll(
+            org.mockito.ArgumentMatchers.<Specification<Certificate>>any(),
+            org.mockito.ArgumentMatchers.any(Pageable.class)
+        );
     }
 
     private CertificateTemplate sampleTemplate() {

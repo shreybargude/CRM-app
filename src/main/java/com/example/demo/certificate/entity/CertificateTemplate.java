@@ -30,6 +30,10 @@ public class CertificateTemplate {
     @Column(name = "template_name", nullable = false, length = 255)
     private String templateName;
 
+    @Lob
+    @Column(name = "jrxml", columnDefinition = "MEDIUMTEXT")
+    private String jrxml;
+
     @Column(name = "active", nullable = false)
     @Builder.Default
     private Boolean active = true;

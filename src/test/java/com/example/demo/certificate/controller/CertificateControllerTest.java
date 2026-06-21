@@ -3,6 +3,7 @@ package com.example.demo.certificate.controller;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 import static org.hamcrest.Matchers.containsString;
@@ -22,6 +23,7 @@ import com.example.demo.certificate.dto.CertificateSearchRequest;
 import com.example.demo.certificate.dto.CertificateUpdateRequest;
 import com.example.demo.certificate.entity.CertificateTemplate;
 import com.example.demo.certificate.repository.CertificateTemplateRepository;
+import com.example.demo.config.SecurityConfig;
 import com.example.demo.certificate.service.AuditService;
 import com.example.demo.certificate.service.CertificateService;
 import com.example.demo.certificate.service.ReportService;
@@ -32,13 +34,17 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.context.support.WithMockUser;
 
 @WebMvcTest(CertificateController.class)
+@Import(SecurityConfig.class)
+@WithMockUser(username = "operator", roles = {"OPERATOR"})
 class CertificateControllerTest {
 
     @Autowired
@@ -77,6 +83,8 @@ class CertificateControllerTest {
                 .param("certificateNumber", "DMT/HV1/2026/001")
                 .param("serialNumber", "SN-001")
                 .param("issueDate", "2026-06-21")
+                .param("assignedValue", "12.500000")
+                .param("authorizedSignatoryName", "Dr. Ada")
                 .param("status", "DRAFT"))
             .andExpect(status().isOk())
             .andExpect(view().name("certificates/list"))
@@ -87,8 +95,11 @@ class CertificateControllerTest {
         CertificateSearchRequest searchRequest = searchRequestCaptor.getValue();
         assertThat(searchRequest.getCertificateNumber()).isEqualTo("DMT/HV1/2026/001");
         assertThat(searchRequest.getSerialNumber()).isEqualTo("SN-001");
+        assertThat(searchRequest.getIssueDate()).isEqualTo(LocalDate.of(2026, 6, 21));
         assertThat(searchRequest.getIssueDateFrom()).isEqualTo(LocalDate.of(2026, 6, 21));
         assertThat(searchRequest.getIssueDateTo()).isEqualTo(LocalDate.of(2026, 6, 21));
+        assertThat(searchRequest.getAssignedValue()).isEqualTo(new BigDecimal("12.500000"));
+        assertThat(searchRequest.getAuthorizedSignatoryName()).isEqualTo("Dr. Ada");
         assertThat(searchRequest.getStatus()).isEqualTo("DRAFT");
     }
 
@@ -103,6 +114,8 @@ class CertificateControllerTest {
             .andExpect(status().isOk())
             .andExpect(view().name("certificates/list"))
             .andExpect(content().string(org.hamcrest.Matchers.containsString("No certificates found.")));
+
+        verify(auditService).logAuditEvent(isNull(), eq("SEARCH"), eq("operator"), any(String.class));
     }
 
     @Test
@@ -116,8 +129,18 @@ class CertificateControllerTest {
     }
 
     @Test
+    void showCreateFormSupportsCreateAlias() throws Exception {
+        given(certificateTemplateRepository.findAllOrderByTemplateCode()).willReturn(List.of(sampleTemplate()));
+
+        mockMvc.perform(get("/certificates/create"))
+            .andExpect(status().isOk())
+            .andExpect(view().name("certificates/create"))
+            .andExpect(model().attributeExists("certificateCreateRequest", "templates", "statuses"));
+    }
+
+    @Test
     void createCertificateRedirectsOnSuccess() throws Exception {
-        given(certificateService.createCertificate(any(CertificateCreateRequest.class)))
+        given(certificateService.createCertificate(any(CertificateCreateRequest.class), eq("operator")))
             .willReturn(sampleResponse(10L));
         given(certificateTemplateRepository.findAllOrderByTemplateCode()).willReturn(List.of(sampleTemplate()));
 
@@ -137,7 +160,7 @@ class CertificateControllerTest {
             .andExpect(view().name("redirect:/certificates/10"))
             .andExpect(flash().attributeExists("successMessage"));
 
-        verify(certificateService).createCertificate(any(CertificateCreateRequest.class));
+        verify(certificateService).createCertificate(any(CertificateCreateRequest.class), eq("operator"));
     }
 
     @Test
@@ -161,6 +184,8 @@ class CertificateControllerTest {
             .andExpect(status().isOk())
             .andExpect(view().name("certificates/view"))
             .andExpect(model().attributeExists("certificate"));
+
+        verify(auditService).logAuditEvent(eq(1L), eq("VIEW"), eq("operator"), any(String.class));
     }
 
     @Test
@@ -173,6 +198,8 @@ class CertificateControllerTest {
             .andExpect(content().contentType(MediaType.APPLICATION_PDF))
             .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("inline")))
             .andExpect(content().bytes(samplePdfBytes()));
+
+        verify(auditService).logAuditEvent(eq(1L), eq("PDF_PREVIEWED"), eq("operator"), any(String.class));
     }
 
     @Test
@@ -186,7 +213,7 @@ class CertificateControllerTest {
             .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("attachment")))
             .andExpect(content().bytes(samplePdfBytes()));
 
-        verify(auditService).logAuditEvent(eq(1L), eq("DOWNLOAD_PDF"), eq("system"), any(String.class));
+        verify(auditService).logAuditEvent(eq(1L), eq("PDF_DOWNLOADED"), eq("operator"), any(String.class));
     }
 
     @Test
@@ -200,7 +227,21 @@ class CertificateControllerTest {
             .andExpect(header().string("X-Print-Mode", "true"))
             .andExpect(content().bytes(samplePdfBytes()));
 
-        verify(auditService).logAuditEvent(eq(1L), eq("PRINT_PDF"), eq("system"), any(String.class));
+        verify(auditService).logAuditEvent(eq(1L), eq("PDF_PRINTED"), eq("operator"), any(String.class));
+    }
+
+    @Test
+    void versionedPdfDownloadReturnsAttachment() throws Exception {
+        given(reportService.getPdfFile(1L, 1)).willReturn(Optional.of(samplePdfBytes()));
+        given(reportService.getPdfVersionHistory(1L)).willReturn(List.of(sampleFileResponse(1L, 1)));
+
+        mockMvc.perform(get("/certificates/1/files/1/download"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+            .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("attachment")))
+            .andExpect(content().bytes(samplePdfBytes()));
+
+        verify(auditService).logAuditEvent(eq(1L), eq("PDF_DOWNLOADED"), eq("operator"), any(String.class));
     }
 
     @Test
@@ -212,6 +253,8 @@ class CertificateControllerTest {
             .andExpect(status().isOk())
             .andExpect(view().name("certificates/files"))
             .andExpect(model().attributeExists("certificate", "files"));
+
+        verify(auditService).logAuditEvent(eq(1L), eq("VIEW"), eq("operator"), any(String.class));
     }
 
     @Test
@@ -223,12 +266,14 @@ class CertificateControllerTest {
             .andExpect(status().isOk())
             .andExpect(view().name("certificates/edit"))
             .andExpect(model().attributeExists("certificate", "certificateUpdateRequest", "templates", "statuses"));
+
+        verify(auditService).logAuditEvent(eq(1L), eq("VIEW"), eq("operator"), any(String.class));
     }
 
     @Test
     void updateCertificateRedirectsOnSuccess() throws Exception {
         given(certificateService.getCertificateById(1L)).willReturn(Optional.of(sampleResponse(1L)));
-        given(certificateService.updateCertificate(eq(1L), any(CertificateUpdateRequest.class)))
+        given(certificateService.updateCertificate(eq(1L), any(CertificateUpdateRequest.class), eq("operator")))
             .willReturn(sampleResponse(1L));
         given(certificateTemplateRepository.findAllOrderByTemplateCode()).willReturn(List.of(sampleTemplate()));
 
@@ -246,7 +291,7 @@ class CertificateControllerTest {
             .andExpect(view().name("redirect:/certificates/1"))
             .andExpect(flash().attributeExists("successMessage"));
 
-        verify(certificateService).updateCertificate(eq(1L), any(CertificateUpdateRequest.class));
+        verify(certificateService).updateCertificate(eq(1L), any(CertificateUpdateRequest.class), eq("operator"));
     }
 
     private CertificateResponse sampleResponse(Long id) {
