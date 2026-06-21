@@ -78,6 +78,20 @@ A laboratory operator needs to generate, download, and print certificate PDFs so
 - **FR-008**: The system MUST log certificate create, edit, and PDF generation actions in an audit-friendly event trail.
 - **FR-009**: The system MUST prevent saving a certificate when required fields are missing or invalid.
 - **FR-010**: The system MUST show clear validation errors for invalid numeric values or missing required fields.
+- **FR-011**:  The system MUST support certificate templates.
+
+Certificate Template:
+- HV1
+- HV5
+- HV10
+- Future CRM templates
+- **FR-012**: The system MUST maintain certificate revisions.
+
+Example:
+DMT/HV1/2026/001 - Rev 0
+DMT/HV1/2026/001 - Rev 1
+- **FR-013**: The system MUST store generated PDF files and allow re-download without regeneration.
+- **FR-014**: The system SHOULD support automatic certificate numbering.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -103,3 +117,28 @@ A laboratory operator needs to generate, download, and print certificate PDFs so
 - The scope does not include external accreditation workflow integration, electronic signature verification, or mobile-specific layout optimization.
 - PDF generation may use the project’s existing report toolchain but must remain audit-friendly and A4-ready.
 - Certificate history and audit events are stored as part of the current CRM data model or a compatible audit table.
+
+## Certificate Fields
+
+- Certificate Number
+- Serial Number
+- Date of Issue
+- Assigned Value
+- Uncertainty
+- Diameter
+- Thickness
+- Signatory Name
+- Designation
+- Signature Image
+
+## Repeatability Measurements
+
+- Location
+- Diagonal Reading
+- Hardness Value
+
+## Outputs
+
+- PDF Download
+- Print Certificate
+- Certificate Search
