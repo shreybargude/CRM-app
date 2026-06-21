@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Certificate Details</title>
+</head>
+<body>
+<h1 th:text="${certificate.certificateNumber}">Certificate</h1>
+
+<p><strong>Serial Number:</strong> <span th:text="${certificate.serialNumber}"></span></p>
+<p><strong>Issue Date:</strong> <span th:text="${certificate.issueDate}"></span></p>
+<p><strong>Assigned Value:</strong> <span th:text="${certificate.assignedValue}"></span></p>
+<p><strong>Uncertainty:</strong> <span th:text="${certificate.uncertainty}"></span></p>
+<p><strong>Diameter:</strong> <span th:text="${certificate.diameter}"></span></p>
+<p><strong>Thickness:</strong> <span th:text="${certificate.thickness}"></span></p>
+<p><strong>Status:</strong> <span th:text="${certificate.certificateStatus}"></span></p>
+<p><strong>Template:</strong> <span th:text="${certificate.templateCode}"></span></p>
+<p><strong>Authorized Signatory:</strong> <span th:text="${certificate.authorizedSignatoryName}"></span></p>
+<p><strong>Signatory Title:</strong> <span th:text="${certificate.authorizedSignatoryTitle}"></span></p>
+
+<p>
+    <a th:href="@{/certificates}">Back to List</a>
+    <a th:href="@{/certificates/{id}/edit(id=${certificate.id})}">Edit</a>
+</p>
+</body>
+</html>

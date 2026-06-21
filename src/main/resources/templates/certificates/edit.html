@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Certificate</title>
+</head>
+<body>
+<h1>Edit Certificate</h1>
+
+<div>
+    <strong th:text="${certificate.certificateNumber}"></strong>
+    <span th:text="${certificate.serialNumber}"></span>
+</div>
+
+<div th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+<form th:action="@{/certificates/{id}/edit(id=${certificate.id})}" th:object="${certificateUpdateRequest}" method="post">
+    <p><label>Issue Date <input type="date" th:field="*{issueDate}"></label></p>
+    <p><label>Assigned Value <input type="number" step="0.000001" th:field="*{assignedValue}"></label></p>
+    <p><label>Uncertainty <input type="number" step="0.000001" th:field="*{uncertainty}"></label></p>
+    <p><label>Diameter <input type="number" step="0.000001" th:field="*{diameter}"></label></p>
+    <p><label>Thickness <input type="number" step="0.000001" th:field="*{thickness}"></label></p>
+    <p><label>Authorized Signatory Name <input type="text" th:field="*{authorizedSignatoryName}"></label></p>
+    <p><label>Authorized Signatory Title <input type="text" th:field="*{authorizedSignatoryTitle}"></label></p>
+    <p><label>Signature Path <input type="text" th:field="*{authorizedSignatorySignaturePath}"></label></p>
+    <p>
+        <label>Status
+            <select th:field="*{status}">
+                <option value="">Select status</option>
+                <option th:each="statusOption : ${statuses}" th:value="${statusOption}" th:text="${statusOption}"></option>
+            </select>
+        </label>
+    </p>
+    <button type="submit">Save Changes</button>
+</form>
+
+<p><a th:href="@{/certificates/{id}(id=${certificate.id})}">Back to Details</a></p>
+</body>
+</html>

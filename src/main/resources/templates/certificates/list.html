@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Certificates</title>
+</head>
+<body>
+<h1>Certificates</h1>
+
+<div th:if="${successMessage}" th:text="${successMessage}"></div>
+<div th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+<p><a th:href="@{/certificates/new}">New Certificate</a></p>
+
+<form th:action="@{/certificates}" method="get">
+    <label>Page <input type="number" name="page" min="0" th:value="${page}"></label>
+    <label>Size <input type="number" name="size" min="1" th:value="${size}"></label>
+    <button type="submit">Refresh</button>
+</form>
+
+<table th:if="${!#lists.isEmpty(certificates)}">
+    <thead>
+    <tr>
+        <th>Certificate Number</th>
+        <th>Serial Number</th>
+        <th>Issue Date</th>
+        <th>Assigned Value</th>
+        <th>Status</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="certificate : ${certificates}">
+        <td th:text="${certificate.certificateNumber}"></td>
+        <td th:text="${certificate.serialNumber}"></td>
+        <td th:text="${certificate.issueDate}"></td>
+        <td th:text="${certificate.assignedValue}"></td>
+        <td th:text="${certificate.certificateStatus}"></td>
+        <td>
+            <a th:href="@{/certificates/{id}(id=${certificate.id})}">View</a>
+            <a th:href="@{/certificates/{id}/edit(id=${certificate.id})}">Edit</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<p th:if="${#lists.isEmpty(certificates)}">No certificates found.</p>
+</body>
+</html>

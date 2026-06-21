@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Certificate</title>
+</head>
+<body>
+<h1>Create Certificate</h1>
+
+<div th:if="${errorMessage}" th:text="${errorMessage}"></div>
+
+<form th:action="@{/certificates}" th:object="${certificateCreateRequest}" method="post">
+    <p>
+        <label>Certificate Number <input type="text" th:field="*{certificateNumber}"></label>
+        <span th:if="${#fields.hasErrors('certificateNumber')}" th:errors="*{certificateNumber}"></span>
+    </p>
+    <p>
+        <label>Serial Number <input type="text" th:field="*{serialNumber}"></label>
+        <span th:if="${#fields.hasErrors('serialNumber')}" th:errors="*{serialNumber}"></span>
+    </p>
+    <p>
+        <label>Issue Date <input type="date" th:field="*{issueDate}"></label>
+    </p>
+    <p>
+        <label>Assigned Value <input type="number" step="0.000001" th:field="*{assignedValue}"></label>
+    </p>
+    <p>
+        <label>Uncertainty <input type="number" step="0.000001" th:field="*{uncertainty}"></label>
+    </p>
+    <p>
+        <label>Diameter <input type="number" step="0.000001" th:field="*{diameter}"></label>
+    </p>
+    <p>
+        <label>Thickness <input type="number" step="0.000001" th:field="*{thickness}"></label>
+    </p>
+    <p>
+        <label>Authorized Signatory Name <input type="text" th:field="*{authorizedSignatoryName}"></label>
+    </p>
+    <p>
+        <label>Authorized Signatory Title <input type="text" th:field="*{authorizedSignatoryTitle}"></label>
+    </p>
+    <p>
+        <label>Signature Path <input type="text" th:field="*{authorizedSignatorySignaturePath}"></label>
+    </p>
+    <p>
+        <label>Template
+            <select th:field="*{templateId}">
+                <option value="">Select template</option>
+                <option th:each="template : ${templates}" th:value="${template.id}" th:text="${template.templateCode + ' - ' + template.templateName}"></option>
+            </select>
+        </label>
+    </p>
+    <button type="submit">Create</button>
+</form>
+
+<p><a th:href="@{/certificates}">Back to List</a></p>
+</body>
+</html>

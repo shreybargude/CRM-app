@@ -140,7 +140,11 @@ public class CertificateServiceImpl implements CertificateService {
             certificate.setAuthorizedSignatorySignaturePath(request.getAuthorizedSignatorySignaturePath());
         }
         if (request.getStatus() != null) {
-            certificate.setStatus(resolveStatus(request.getStatus()));
+            CertificateStatus resolvedStatus = resolveStatus(request.getStatus());
+            certificate.setStatus(resolvedStatus);
+            if (resolvedStatus == CertificateStatus.ARCHIVED) {
+                certificate.setIsActive(Boolean.FALSE);
+            }
         }
         if (request.getIsActive() != null) {
             certificate.setIsActive(request.getIsActive());
