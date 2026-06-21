@@ -112,7 +112,8 @@ DMT/HV1/2026/001 - Rev 1
 
 ## Assumptions
 
-- The implementation will be built on the existing Java 21 / Spring Boot 3 / MySQL / Thymeleaf / JasperReports stack described in the project context.
+- The implementation will be built on the existing Java 21 / Spring Boot 3 / Thymeleaf / JasperReports stack described in the project context.
+- Local preview may use H2, while production uses MySQL.
 - Laboratory operators are authenticated users with permission to manage certificates within the CRM.
 - The scope does not include external accreditation workflow integration, electronic signature verification, or mobile-specific layout optimization.
 - PDF generation may use the project’s existing report toolchain but must remain audit-friendly and A4-ready.

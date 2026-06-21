@@ -12,9 +12,9 @@ Add a certificate management feature to the existing Spring Boot CRM application
 
 **Language/Version**: Java 21
 
-**Primary Dependencies**: Spring Boot 3, Spring Web, Spring Data JPA, Thymeleaf, JasperReports, MySQL JDBC driver, Spring Security or existing authentication integration, Spring Boot Test, JUnit 5
+**Primary Dependencies**: Spring Boot 3, Spring Web, Spring Data JPA, Thymeleaf, JasperReports, H2 for local preview, MySQL JDBC driver for production, Spring Security or existing authentication integration, Spring Boot Test, JUnit 5
 
-**Storage**: MySQL relational database with dedicated tables for certificates, repeatability measurements, certificate_templates, certificate_files and audit events
+**Storage**: H2 for local preview and MySQL relational database for production, with dedicated tables for certificates, repeatability measurements, certificate_templates, certificate_files and audit events
 
 **Testing**: JUnit 5 with Spring Boot Test for unit and integration coverage; Mockito for service tests; optional Testcontainers for MySQL integration tests
 
