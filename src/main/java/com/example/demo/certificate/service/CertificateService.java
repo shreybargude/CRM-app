@@ -64,7 +64,7 @@ public interface CertificateService {
 
     /**
      * Delete a certificate.
-     * Marks as inactive rather than hard delete for audit trail preservation.
+     * Archives the certificate rather than hard deleting it.
      *
      * @param id the certificate ID
      * @throws IllegalArgumentException if certificate not found
@@ -91,7 +91,7 @@ public interface CertificateService {
 
     /**
      * Find certificates by status.
-     * Used for filtering draft/active/revoked certificates.
+     * Used for filtering draft/approved/pdf-generated/archived certificates.
      *
      * @param status the certificate status
      * @return list of certificates with given status
@@ -99,15 +99,15 @@ public interface CertificateService {
     List<CertificateResponse> getCertificatesByStatus(CertificateStatus status);
 
     /**
-     * Revoke a certificate (change status to REVOKED).
+     * Transition a certificate status.
      *
      * @param id the certificate ID
-     * @return the revoked certificate as DTO
+     * @return the transitioned certificate as DTO
      */
     CertificateResponse revokeCertificate(Long id);
 
     /**
-     * Archive a certificate (mark as inactive).
+     * Archive a certificate.
      *
      * @param id the certificate ID
      * @return the archived certificate as DTO

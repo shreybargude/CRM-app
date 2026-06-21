@@ -1,6 +1,5 @@
 package com.example.demo.certificate.service;
 
-import com.example.demo.certificate.entity.AuditAction;
 import com.example.demo.certificate.entity.AuditEvent;
 
 import java.time.LocalDateTime;
@@ -20,7 +19,7 @@ public interface AuditService {
      * @param actor the user/system performing the action
      * @param details additional details (JSON or text)
      */
-    void logAuditEvent(Long certificateId, AuditAction action, String actor, String details);
+    void logAuditEvent(Long certificateId, String action, String actor, String details);
 
     /**
      * Get audit trail for a certificate.
@@ -45,7 +44,7 @@ public interface AuditService {
      * @param action the action to filter by
      * @return list of audit events for that action
      */
-    List<AuditEvent> getAuditEventsByAction(AuditAction action);
+    List<AuditEvent> getAuditEventsByAction(String action);
 
     /**
      * Get audit events by actor (user).
@@ -69,7 +68,7 @@ public interface AuditService {
      * @param action the action to count
      * @return count of events for that action
      */
-    long countByAction(AuditAction action);
+    long countByAction(String action);
 
     /**
      * Get the last modification event for a certificate.

@@ -28,16 +28,15 @@ public class AuditEvent {
     @JoinColumn(name = "certificate_id")
     private Certificate certificate;
 
-    @Enumerated(EnumType.STRING)
     @Column(name = "action", nullable = false, length = 50)
-    private AuditAction action;
+    private String action;
 
     @Column(name = "actor", nullable = false, length = 255)
     private String actor;
 
     @CreationTimestamp
     @Column(name = "event_time", nullable = false, updatable = false)
-    private LocalDateTime eventTime;
+    private LocalDateTime timestamp;
 
     @Lob
     @Column(name = "details")

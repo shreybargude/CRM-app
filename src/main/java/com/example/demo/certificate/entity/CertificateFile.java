@@ -45,8 +45,8 @@ public class CertificateFile {
     @Column(name = "file_size")
     private Long fileSize;
 
-    @Column(name = "storage_path", length = 2048)
-    private String storagePath;
+    @Column(name = "file_path", length = 2048)
+    private String filePath;
 
     @Column(name = "file_version", nullable = false)
     private Integer fileVersion;

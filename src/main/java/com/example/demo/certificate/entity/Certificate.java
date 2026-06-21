@@ -72,8 +72,8 @@ public class Certificate {
     @Column(name = "authorized_signatory_title", length = 255)
     private String authorizedSignatoryTitle;
 
-    @Column(name = "signature_image_path", length = 1024)
-    private String signatureImagePath;
+    @Column(name = "authorized_signatory_signature_path", length = 1024)
+    private String authorizedSignatorySignaturePath;
 
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY)

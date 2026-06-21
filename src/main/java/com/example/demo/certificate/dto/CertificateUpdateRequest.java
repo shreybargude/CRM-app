@@ -35,9 +35,9 @@ public class CertificateUpdateRequest {
 
     private String authorizedSignatoryTitle;
 
-    private String signatureImagePath;
+    private String authorizedSignatorySignaturePath;
 
-    // Status can be updated (e.g., DRAFT -> ACTIVE -> REVOKED)
+    // Status can be updated to match the certificate lifecycle.
     private String status;
 
     private Boolean isActive;

@@ -9,7 +9,10 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 @Entity
-@Table(name = "certificate_templates", uniqueConstraints = {@UniqueConstraint(columnNames = "code")})
+@Table(
+    name = "certificate_templates",
+    uniqueConstraints = {@UniqueConstraint(columnNames = "template_code")}
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -21,17 +24,17 @@ public class CertificateTemplate {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "code", nullable = false, length = 100)
-    private String code;
+    @Column(name = "template_code", nullable = false, length = 100)
+    private String templateCode;
 
-    @Column(name = "name", nullable = false, length = 255)
-    private String name;
+    @Column(name = "template_name", nullable = false, length = 255)
+    private String templateName;
 
-    @Lob
-    @Column(name = "jrxml", columnDefinition = "MEDIUMTEXT")
-    private String jrxml;
+    @Column(name = "active", nullable = false)
+    @Builder.Default
+    private Boolean active = true;
 
-    @OneToMany(mappedBy = "template", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "certificateTemplate", fetch = FetchType.LAZY)
     @Builder.Default
     private List<Certificate> certificates = new ArrayList<>();
 

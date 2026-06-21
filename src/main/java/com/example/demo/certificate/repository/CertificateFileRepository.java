@@ -22,8 +22,7 @@ public interface CertificateFileRepository extends JpaRepository<CertificateFile
     /**
      * Find latest/current file version for a certificate
      */
-    @Query("SELECT f FROM CertificateFile f WHERE f.certificate.id = :certificateId ORDER BY f.fileVersion DESC LIMIT 1")
-    Optional<CertificateFile> findLatestVersionByCertificateId(@Param("certificateId") Long certificateId);
+    Optional<CertificateFile> findFirstByCertificate_IdOrderByFileVersionDesc(Long certificateId);
 
     /**
      * Find specific version of a certificate file
@@ -42,7 +41,7 @@ public interface CertificateFileRepository extends JpaRepository<CertificateFile
     /**
      * Find files by certificate (for deletion cascade verification)
      */
-    List<CertificateFile> findByCertificateId(Long certificateId);
+    List<CertificateFile> findByCertificate_Id(Long certificateId);
 
     /**
      * Count total number of files for a certificate

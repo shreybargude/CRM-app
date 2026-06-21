@@ -25,6 +25,8 @@ public class CertificateFileResponse {
 
     private Long fileSize;
 
+    private String filePath;
+
     private Integer fileVersion;
 
     private LocalDateTime generatedAt;

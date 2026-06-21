@@ -41,7 +41,7 @@ public class CertificateResponse {
 
     private String authorizedSignatoryTitle;
 
-    private String signatureImagePath;
+    private String authorizedSignatorySignaturePath;
 
     @JsonProperty("status")
     private String certificateStatus;

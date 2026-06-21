@@ -34,7 +34,7 @@ public interface CertificateRepository extends JpaRepository<Certificate, Long> 
     /**
      * Find active certificates by template ID
      */
-    List<Certificate> findByTemplateIdAndIsActiveTrue(Long templateId);
+    List<Certificate> findByCertificateTemplate_IdAndIsActiveTrue(Long templateId);
 
     /**
      * Find certificates by authorized signatory name (FR-004: Search by signatory)
@@ -92,6 +92,6 @@ public interface CertificateRepository extends JpaRepository<Certificate, Long> 
     /**
      * Find certificates needing PDF regeneration (status changed but PDF not updated)
      */
-    @Query("SELECT c FROM Certificate c WHERE c.status IN ('UPDATED', 'REVOKED') ORDER BY c.updatedAt ASC")
+    @Query("SELECT c FROM Certificate c WHERE c.status = com.example.demo.certificate.entity.CertificateStatus.APPROVED ORDER BY c.updatedAt ASC")
     List<Certificate> findCertificatesNeedingPdfRegeneration();
 }

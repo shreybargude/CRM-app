@@ -2,7 +2,7 @@ package com.example.demo.certificate.entity;
 
 public enum CertificateStatus {
     DRAFT,
-    ACTIVE,
-    UPDATED,
-    REVOKED
+    APPROVED,
+    PDF_GENERATED,
+    ARCHIVED
 }

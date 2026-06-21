@@ -47,7 +47,7 @@ public class CertificateCreateRequest {
 
     private String authorizedSignatoryTitle;
 
-    private String signatureImagePath;
+    private String authorizedSignatorySignaturePath;
 
     @NotNull(message = "Template ID is required")
     private Long templateId;

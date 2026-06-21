@@ -15,28 +15,28 @@ public interface CertificateTemplateRepository extends JpaRepository<Certificate
     /**
      * Find template by unique code (HV1, HV5, HV10, etc.)
      */
-    Optional<CertificateTemplate> findByCode(String code);
+    Optional<CertificateTemplate> findByTemplateCode(String templateCode);
 
     /**
      * Find template by name
      */
-    Optional<CertificateTemplate> findByName(String name);
+    Optional<CertificateTemplate> findByTemplateName(String templateName);
 
     /**
      * Find all active templates used in current certificates
      */
-    @Query("SELECT DISTINCT ct FROM CertificateTemplate ct JOIN ct.certificates c WHERE c.isActive = true")
+    @Query("SELECT ct FROM CertificateTemplate ct WHERE ct.active = true")
     List<CertificateTemplate> findActiveTemplates();
 
     /**
      * Find templates by code pattern (for filtering)
      */
-    List<CertificateTemplate> findByCodeContainingIgnoreCase(String codePattern);
+    List<CertificateTemplate> findByTemplateCodeContainingIgnoreCase(String templateCodePattern);
 
     /**
      * Find templates by name pattern
      */
-    List<CertificateTemplate> findByNameContainingIgnoreCase(String namePattern);
+    List<CertificateTemplate> findByTemplateNameContainingIgnoreCase(String templateNamePattern);
 
     /**
      * Count certificates using this template
@@ -47,6 +47,6 @@ public interface CertificateTemplateRepository extends JpaRepository<Certificate
     /**
      * Find all templates (for list/dropdown views)
      */
-    @Query("SELECT t FROM CertificateTemplate t ORDER BY t.code ASC")
-    List<CertificateTemplate> findAllOrderByCode();
+    @Query("SELECT t FROM CertificateTemplate t ORDER BY t.templateCode ASC")
+    List<CertificateTemplate> findAllOrderByTemplateCode();
 }
