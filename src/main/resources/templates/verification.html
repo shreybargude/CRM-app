@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/layout :: shell('Verification', 'verification', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+            <div>
+                <p class="text-uppercase small fw-semibold text-primary mb-2">Certificate verification</p>
+                <h1 class="h2 fw-bold mb-1">Verification screen</h1>
+                <p class="text-muted mb-0">Check whether a certificate is currently valid using the existing certificate registry.</p>
+            </div>
+            <a class="btn btn-outline-secondary" th:href="@{/certificates}">Back to List</a>
+        </div>
+
+        <div class="card card-section mb-4">
+            <div class="card-body p-4">
+                <form method="get" th:action="@{/verification}" class="row g-3 align-items-end">
+                    <div class="col-md-8">
+                        <label class="form-label" for="certificateNumber">Certificate Number</label>
+                        <input id="certificateNumber" name="certificateNumber" type="text" class="form-control"
+                               th:value="${certificateNumber}" placeholder="DMT/HV1/2026/001">
+                    </div>
+                    <div class="col-md-4 d-grid">
+                        <button type="submit" class="btn btn-brand">Verify</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card card-section" th:if="${certificateNumber != null}">
+            <div class="card-body p-4">
+                <div class="alert" th:classappend="${isValid} ? ' alert-success' : ' alert-warning'">
+                    <div class="fw-semibold" th:text="${isValid} ? 'Certificate is valid.' : 'Certificate is not valid or could not be confirmed.'">Result</div>
+                    <div class="small" th:text="${certificateNumber}">Certificate number</div>
+                </div>
+                <div class="row g-3" th:if="${certificate != null}">
+                    <div class="col-md-4">
+                        <div class="metric-label mb-1">Status</div>
+                        <div class="fw-semibold" th:text="${certificate.certificateStatus}">APPROVED</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-label mb-1">Issue Date</div>
+                        <div class="fw-semibold" th:text="${certificate.issueDate}">2026-06-21</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-label mb-1">Template</div>
+                        <div class="fw-semibold" th:text="${certificate.templateCode}">HV1</div>
+                    </div>
+                </div>
+                <div class="alert alert-light border mb-0" th:if="${certificate == null}">
+                    No certificate record was found for the number entered.
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
+</html>

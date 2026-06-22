@@ -1,40 +1,190 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Edit Certificate</title>
-</head>
-<body>
-<h1>Edit Certificate</h1>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/layout :: shell('Edit Certificate', 'certificates', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+            <div>
+                <p class="text-uppercase small fw-semibold text-primary mb-2">Certificate maintenance</p>
+                <h1 class="h2 fw-bold mb-1">Edit certificate</h1>
+                <p class="text-muted mb-0">
+                    Update the certificate while keeping the original operational record visible for audit context.
+                </p>
+            </div>
+            <a class="btn btn-outline-secondary" th:href="@{/certificates/{id}(id=${certificate.id})}">Back to Details</a>
+        </div>
 
-<div>
-    <strong th:text="${certificate.certificateNumber}"></strong>
-    <span th:text="${certificate.serialNumber}"></span>
-</div>
+        <div class="card card-section mb-4">
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="metric-label mb-1">Certificate Number</div>
+                        <div class="fw-semibold" th:text="${certificate.certificateNumber}">DMT/HV1/2026/001</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-label mb-1">Serial Number</div>
+                        <div class="fw-semibold" th:text="${certificate.serialNumber}">SN-001</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-label mb-1">Current Status</div>
+                        <div class="fw-semibold" th:text="${certificate.certificateStatus}">DRAFT</div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-<div th:if="${errorMessage}" th:text="${errorMessage}"></div>
+        <div th:replace="~{fragments/validation-fragments :: alert(${errorMessage}, 'danger')}"></div>
 
-<form th:action="@{/certificates/{id}/edit(id=${certificate.id})}" th:object="${certificateUpdateRequest}" method="post">
-    <p><label>Issue Date <input type="date" th:field="*{issueDate}"></label><span th:if="${#fields.hasErrors('issueDate')}" th:errors="*{issueDate}"></span></p>
-    <p><label>Assigned Value <input type="number" step="0.000001" th:field="*{assignedValue}"></label><span th:if="${#fields.hasErrors('assignedValue')}" th:errors="*{assignedValue}"></span></p>
-    <p><label>Uncertainty <input type="number" step="0.000001" th:field="*{uncertainty}"></label><span th:if="${#fields.hasErrors('uncertainty')}" th:errors="*{uncertainty}"></span></p>
-    <p><label>Diameter <input type="number" step="0.000001" th:field="*{diameter}"></label><span th:if="${#fields.hasErrors('diameter')}" th:errors="*{diameter}"></span></p>
-    <p><label>Thickness <input type="number" step="0.000001" th:field="*{thickness}"></label><span th:if="${#fields.hasErrors('thickness')}" th:errors="*{thickness}"></span></p>
-    <p><label>Authorized Signatory Name <input type="text" th:field="*{authorizedSignatoryName}"></label><span th:if="${#fields.hasErrors('authorizedSignatoryName')}" th:errors="*{authorizedSignatoryName}"></span></p>
-    <p><label>Authorized Signatory Title <input type="text" th:field="*{authorizedSignatoryTitle}"></label></p>
-    <p><label>Signature Path <input type="text" th:field="*{authorizedSignatorySignaturePath}"></label></p>
-    <p>
-        <label>Status
-            <select th:field="*{status}">
-                <option value="">Select status</option>
-                <option th:each="statusOption : ${statuses}" th:value="${statusOption}" th:text="${statusOption}"></option>
-            </select>
-        </label>
-        <span th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></span>
-    </p>
-    <button type="submit">Save Changes</button>
-</form>
+        <form th:action="@{/certificates/{id}/edit(id=${certificate.id})}" th:object="${certificateUpdateRequest}" method="post" class="vstack gap-4">
+            <div class="card card-section">
+                <div class="card-header bg-white border-0 p-4 pb-0">
+                    <h2 class="h4 fw-bold mb-1">Certificate information</h2>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6 col-xl-4">
+                            <label class="form-label" for="issueDate">Issue Date</label>
+                            <input id="issueDate" type="date" class="form-control" th:field="*{issueDate}">
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('issueDate')}" th:errors="*{issueDate}"></div>
+                        </div>
+                        <div class="col-md-6 col-xl-4">
+                            <label class="form-label" for="status">Status</label>
+                            <select id="status" class="form-select" th:field="*{status}">
+                                <option value="">Select status</option>
+                                <option th:each="statusOption : ${statuses}" th:value="${statusOption}" th:text="${statusOption}"></option>
+                            </select>
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></div>
+                        </div>
+                        <div class="col-md-6 col-xl-4 d-flex align-items-end">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="isActive" th:field="*{isActive}">
+                                <label class="form-check-label" for="isActive">Certificate is active</label>
+                            </div>
+                        </div>
+                    </div>
+                    <input type="hidden" th:field="*{replaceMeasurements}">
+                </div>
+            </div>
 
-<p><a th:href="@{/certificates/{id}(id=${certificate.id})}">Back to Details</a></p>
-</body>
+            <div class="card card-section">
+                <div class="card-header bg-white border-0 p-4 pb-0">
+                    <h2 class="h4 fw-bold mb-1">Measurement information</h2>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6 col-xl-3">
+                            <label class="form-label" for="assignedValue">Assigned Value</label>
+                            <input id="assignedValue" type="number" step="0.000001" class="form-control" th:field="*{assignedValue}">
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('assignedValue')}" th:errors="*{assignedValue}"></div>
+                        </div>
+                        <div class="col-md-6 col-xl-3">
+                            <label class="form-label" for="uncertainty">Uncertainty</label>
+                            <input id="uncertainty" type="number" step="0.000001" class="form-control" th:field="*{uncertainty}">
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('uncertainty')}" th:errors="*{uncertainty}"></div>
+                        </div>
+                        <div class="col-md-6 col-xl-3">
+                            <label class="form-label" for="diameter">Diameter</label>
+                            <input id="diameter" type="number" step="0.000001" class="form-control" th:field="*{diameter}">
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('diameter')}" th:errors="*{diameter}"></div>
+                        </div>
+                        <div class="col-md-6 col-xl-3">
+                            <label class="form-label" for="thickness">Thickness</label>
+                            <input id="thickness" type="number" step="0.000001" class="form-control" th:field="*{thickness}">
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('thickness')}" th:errors="*{thickness}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-section">
+                <div class="card-header bg-white border-0 p-4 pb-0 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                    <div>
+                        <h2 class="h4 fw-bold mb-1">Repeatability measurements</h2>
+                        <p class="text-muted mb-0">Update or replace the measurement rows used by this certificate.</p>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary" data-add-measurement>Add Row</button>
+                </div>
+                <div class="card-body p-4">
+                    <div class="vstack gap-3" data-measurement-container>
+                        <div class="measurement-row p-3" th:each="measurement, stat : *{measurements}" data-measurement-row th:attr="data-row-index=${stat.index}">
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-5">
+                                    <label class="form-label" data-field-label="location" th:for="'location-' + ${stat.index}">Location</label>
+                                    <input type="text" class="form-control" th:field="*{measurements[__${stat.index}__].location}" data-field-name="location">
+                                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('measurements[' + stat.index + '].location')}" th:errors="*{measurements[__${stat.index}__].location}"></div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label" data-field-label="diagonalReading" th:for="'diagonalReading-' + ${stat.index}">Diagonal Reading</label>
+                                    <input type="number" step="0.000001" class="form-control" th:field="*{measurements[__${stat.index}__].diagonalReading}" data-field-name="diagonalReading">
+                                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('measurements[' + stat.index + '].diagonalReading')}" th:errors="*{measurements[__${stat.index}__].diagonalReading}"></div>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label" data-field-label="hardnessValue" th:for="'hardnessValue-' + ${stat.index}">Hardness Value</label>
+                                    <input type="number" step="0.000001" class="form-control" th:field="*{measurements[__${stat.index}__].hardnessValue}" data-field-name="hardnessValue">
+                                    <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('measurements[' + stat.index + '].hardnessValue')}" th:errors="*{measurements[__${stat.index}__].hardnessValue}"></div>
+                                </div>
+                                <div class="col-md-1 text-md-end">
+                                    <button type="button" class="btn btn-outline-danger btn-sm" data-remove-measurement>Remove</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <template data-measurement-template>
+                        <div class="measurement-row p-3" data-measurement-row data-row-index="0">
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-5">
+                                    <label class="form-label" data-field-label="location" for="location-0">Location</label>
+                                    <input type="text" class="form-control" name="measurements[0].location" id="location-0" data-field-name="location" placeholder="Center">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label" data-field-label="diagonalReading" for="diagonalReading-0">Diagonal Reading</label>
+                                    <input type="number" step="0.000001" class="form-control" name="measurements[0].diagonalReading" id="diagonalReading-0" data-field-name="diagonalReading" placeholder="12.500000">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label" data-field-label="hardnessValue" for="hardnessValue-0">Hardness Value</label>
+                                    <input type="number" step="0.000001" class="form-control" name="measurements[0].hardnessValue" id="hardnessValue-0" data-field-name="hardnessValue" placeholder="540.000000">
+                                </div>
+                                <div class="col-md-1 text-md-end">
+                                    <button type="button" class="btn btn-outline-danger btn-sm" data-remove-measurement>Remove</button>
+                                </div>
+                            </div>
+                        </div>
+                    </template>
+                </div>
+            </div>
+
+            <div class="card card-section">
+                <div class="card-header bg-white border-0 p-4 pb-0">
+                    <h2 class="h4 fw-bold mb-1">Signatory information</h2>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="authorizedSignatoryName">Signatory Name</label>
+                            <input id="authorizedSignatoryName" type="text" class="form-control" th:field="*{authorizedSignatoryName}">
+                            <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('authorizedSignatoryName')}" th:errors="*{authorizedSignatoryName}"></div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="authorizedSignatoryTitle">Signatory Title</label>
+                            <input id="authorizedSignatoryTitle" type="text" class="form-control" th:field="*{authorizedSignatoryTitle}">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label" for="authorizedSignatorySignaturePath">Signature Preview Path</label>
+                            <input id="authorizedSignatorySignaturePath" type="text" class="form-control" th:field="*{authorizedSignatorySignaturePath}">
+                            <div class="signature-preview mt-3 p-3 d-flex align-items-center justify-content-center text-center text-muted">
+                                Signature preview will appear here once a signature path is provided.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 justify-content-end">
+                <button type="submit" class="btn btn-brand btn-lg">Save Changes</button>
+                <a class="btn btn-outline-secondary btn-lg" th:href="@{/certificates/{id}(id=${certificate.id})}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
 </html>

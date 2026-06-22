@@ -1,39 +1,51 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>PDF Versions</title>
-</head>
-<body>
-<h1 th:text="'PDF Versions for ' + ${certificate.certificateNumber}">PDF Versions</h1>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/layout :: shell('PDF Versions', 'certificates', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+            <div>
+                <p class="text-uppercase small fw-semibold text-primary mb-2">Certificate file history</p>
+                <h1 class="h2 fw-bold mb-1" th:text="'PDF Versions for ' + ${certificate.certificateNumber}">PDF Versions</h1>
+                <p class="text-muted mb-0">Review generated PDF versions and open them in the required mode.</p>
+            </div>
+            <a class="btn btn-outline-secondary" th:href="@{/certificates/{id}(id=${certificate.id})}">Back to Certificate</a>
+        </div>
 
-<p>
-    <a th:href="@{/certificates/{id}(id=${certificate.id})}">Back to Certificate</a>
-</p>
-
-<table th:if="${!#lists.isEmpty(files)}">
-    <thead>
-    <tr>
-        <th>Version</th>
-        <th>File Name</th>
-        <th>Generated At</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="file : ${files}">
-        <td th:text="${file.fileVersion}"></td>
-        <td th:text="${file.fileName}"></td>
-        <td th:text="${file.generatedAt}"></td>
-        <td>
-            <a th:href="${file.previewUrl}">Preview</a>
-            <a th:href="${file.downloadUrl}">Download</a>
-            <a th:href="${file.printUrl}">Print</a>
-        </td>
-    </tr>
-    </tbody>
-</table>
-
-<p th:if="${#lists.isEmpty(files)}">No PDF versions have been generated yet.</p>
-</body>
+        <div class="card card-section">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Version</th>
+                            <th>File Name</th>
+                            <th>Generated At</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody th:if="${!#lists.isEmpty(files)}">
+                        <tr th:each="file : ${files}">
+                            <td th:text="${file.fileVersion}">1</td>
+                            <td th:text="${file.fileName}">certificate-v1.pdf</td>
+                            <td th:text="${file.generatedAt}">2026-06-22T01:45</td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a class="btn btn-outline-secondary" th:href="${file.previewUrl}" target="_blank" rel="noopener">Preview</a>
+                                    <a class="btn btn-outline-primary" th:href="${file.downloadUrl}" target="_blank" rel="noopener">Download</a>
+                                    <a class="btn btn-outline-dark" th:href="${file.printUrl}" target="_blank" rel="noopener">Print</a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-4" th:if="${#lists.isEmpty(files)}">
+                    <div class="alert alert-light border mb-0">No PDF versions have been generated yet.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
 </html>

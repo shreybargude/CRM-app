@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="alert(message, variant)" th:if="${message != null}" th:class="'alert alert-' + ${variant} + ' shadow-sm'">
+    <span th:text="${message}">Validation message</span>
+</div>
+
+<div th:fragment="fieldError(fieldName)" th:if="${#fields.hasErrors(fieldName)}" class="invalid-feedback d-block"
+     th:errors="*{__${fieldName}__}">
+</div>
+</body>
+</html>

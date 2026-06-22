@@ -7,6 +7,7 @@ import com.example.demo.certificate.dto.CertificateUpdateRequest;
 import com.example.demo.certificate.entity.Certificate;
 import com.example.demo.certificate.entity.CertificateStatus;
 
+import org.springframework.data.domain.Page;
 import java.util.List;
 import java.util.Optional;
 
@@ -87,6 +88,15 @@ public interface CertificateService {
     List<CertificateResponse> listCertificates(int page, int pageSize);
 
     /**
+     * List all certificates with pagination metadata.
+     *
+     * @param page zero-based page number
+     * @param pageSize number of records per page
+     * @return page of certificate DTOs
+     */
+    Page<CertificateResponse> listCertificatesPage(int page, int pageSize);
+
+    /**
      * Search certificates with advanced criteria.
      * FR-004: Search for certificates by number, serial, date, value, signatory, status
      *
@@ -94,6 +104,14 @@ public interface CertificateService {
      * @return list of matching certificates as DTOs
      */
     List<CertificateResponse> searchCertificates(CertificateSearchRequest searchRequest);
+
+    /**
+     * Search certificates with advanced criteria and pagination metadata.
+     *
+     * @param searchRequest the search criteria
+     * @return page of matching certificates as DTOs
+     */
+    Page<CertificateResponse> searchCertificatesPage(CertificateSearchRequest searchRequest);
 
     /**
      * Find certificates by status.

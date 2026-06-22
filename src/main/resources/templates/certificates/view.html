@@ -1,56 +1,188 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Certificate Details</title>
-</head>
-<body>
-<h1 th:text="${certificate.certificateNumber}">Certificate</h1>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/layout :: shell('Certificate Details', 'certificates', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+            <div>
+                <p class="text-uppercase small fw-semibold text-primary mb-2">Certificate detail view</p>
+                <h1 class="h2 fw-bold mb-1" th:text="${certificate.certificateNumber}">Certificate</h1>
+                <p class="text-muted mb-0">Review all certificate details before issuing or updating output files.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-brand" th:href="@{/certificates/{id}/pdf(id=${certificate.id})}" target="_blank" rel="noopener">Generate PDF</a>
+                <a class="btn btn-outline-success" th:href="@{/certificates/{id}/pdf/download(id=${certificate.id})}" target="_blank" rel="noopener">Download PDF</a>
+                <a class="btn btn-outline-success" th:href="@{/certificates/{id}/pdf/print(id=${certificate.id})}" target="_blank" rel="noopener">Print PDF</a>
+                <a class="btn btn-outline-primary" th:href="@{/certificates/{id}/edit(id=${certificate.id})}">Edit Certificate</a>
+            </div>
+        </div>
 
-<p><strong>Serial Number:</strong> <span th:text="${certificate.serialNumber}"></span></p>
-<p><strong>Issue Date:</strong> <span th:text="${certificate.issueDate}"></span></p>
-<p><strong>Assigned Value:</strong> <span th:text="${certificate.assignedValue}"></span></p>
-<p><strong>Uncertainty:</strong> <span th:text="${certificate.uncertainty}"></span></p>
-<p><strong>Diameter:</strong> <span th:text="${certificate.diameter}"></span></p>
-<p><strong>Thickness:</strong> <span th:text="${certificate.thickness}"></span></p>
-<p><strong>Status:</strong> <span th:text="${certificate.certificateStatus}"></span></p>
-<p><strong>Template:</strong> <span th:text="${certificate.templateCode}"></span></p>
-<p><strong>Authorized Signatory:</strong> <span th:text="${certificate.authorizedSignatoryName}"></span></p>
-<p><strong>Signatory Title:</strong> <span th:text="${certificate.authorizedSignatoryTitle}"></span></p>
+        <div class="row g-3 mb-4">
+            <div class="col-md-6 col-xl-3">
+                <div class="metric-card p-4 h-100">
+                    <div class="metric-label mb-2">Certificate Number</div>
+                    <div class="fw-bold fs-5" th:text="${certificate.certificateNumber}">DMT/HV1/2026/001</div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="metric-card p-4 h-100">
+                    <div class="metric-label mb-2">Serial Number</div>
+                    <div class="fw-bold fs-5" th:text="${certificate.serialNumber}">SN-001</div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="metric-card p-4 h-100">
+                    <div class="metric-label mb-2">Issue Date</div>
+                    <div class="fw-bold fs-5" th:text="${certificate.issueDate}">2026-06-21</div>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="metric-card p-4 h-100">
+                    <div class="metric-label mb-2">Status</div>
+                    <span class="badge rounded-pill status-badge"
+                          th:switch="${certificate.certificateStatus}">
+                        <span th:case="'DRAFT'" class="text-bg-warning">Draft</span>
+                        <span th:case="'APPROVED'" class="text-bg-success">Approved</span>
+                        <span th:case="'PDF_GENERATED'" class="text-bg-info">PDF Generated</span>
+                        <span th:case="'ARCHIVED'" class="text-bg-secondary">Archived</span>
+                        <span th:case="*" class="text-bg-dark" th:text="${certificate.certificateStatus}">Unknown</span>
+                    </span>
+                </div>
+            </div>
+        </div>
 
-<p>
-    <a th:href="@{/certificates}">Back to List</a>
-    <a th:href="@{/certificates/{id}/edit(id=${certificate.id})}">Edit</a>
-    <a th:href="@{/certificates/{id}/pdf(id=${certificate.id})}">Preview PDF</a>
-    <a th:href="@{/certificates/{id}/pdf/download(id=${certificate.id})}">Download PDF</a>
-    <a th:href="@{/certificates/{id}/pdf/print(id=${certificate.id})}">Print PDF</a>
-    <a th:href="@{/certificates/{id}/files(id=${certificate.id})}">PDF Versions</a>
-</p>
+        <div class="row g-4">
+            <div class="col-xl-7">
+                <div class="card card-section h-100">
+                    <div class="card-header bg-white border-0 p-4 pb-0">
+                        <h2 class="h4 fw-bold mb-1">Measurement information</h2>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="row g-3">
+                            <div class="col-md-6 col-xl-3">
+                                <div class="metric-label mb-1">Assigned Value</div>
+                                <div class="fw-semibold" th:text="${certificate.assignedValue}">12.500000</div>
+                            </div>
+                            <div class="col-md-6 col-xl-3">
+                                <div class="metric-label mb-1">Uncertainty</div>
+                                <div class="fw-semibold" th:text="${certificate.uncertainty}">0.010000</div>
+                            </div>
+                            <div class="col-md-6 col-xl-3">
+                                <div class="metric-label mb-1">Diameter</div>
+                                <div class="fw-semibold" th:text="${certificate.diameter}">10.000000</div>
+                            </div>
+                            <div class="col-md-6 col-xl-3">
+                                <div class="metric-label mb-1">Thickness</div>
+                                <div class="fw-semibold" th:text="${certificate.thickness}">2.000000</div>
+                            </div>
+                        </div>
+                        <hr class="my-4">
+                        <h3 class="h5 fw-bold mb-3">Repeatability measurement table</h3>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle">
+                                <thead>
+                                <tr>
+                                    <th>Location</th>
+                                    <th>Diagonal Reading</th>
+                                    <th>Hardness Value</th>
+                                </tr>
+                                </thead>
+                                <tbody th:if="${!#lists.isEmpty(certificate.measurements)}">
+                                <tr th:each="measurement : ${certificate.measurements}">
+                                    <td th:text="${measurement.location}">Center</td>
+                                    <td th:text="${measurement.diagonalReading}">12.500000</td>
+                                    <td th:text="${measurement.hardnessValue}">540.000000</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="alert alert-light border mb-0" th:if="${#lists.isEmpty(certificate.measurements)}">
+                            No repeatability measurements were recorded for this certificate.
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-<section th:if="${!#lists.isEmpty(certificate.files)}">
-    <h2>Generated PDF Versions</h2>
-    <table>
-        <thead>
-        <tr>
-            <th>Version</th>
-            <th>File Name</th>
-            <th>Generated At</th>
-            <th>Actions</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr th:each="file : ${certificate.files}">
-            <td th:text="${file.fileVersion}"></td>
-            <td th:text="${file.fileName}"></td>
-            <td th:text="${file.generatedAt}"></td>
-            <td>
-                <a th:href="${file.previewUrl}">Preview</a>
-                <a th:href="${file.downloadUrl}">Download</a>
-                <a th:href="${file.printUrl}">Print</a>
-            </td>
-        </tr>
-        </tbody>
-    </table>
-</section>
-</body>
+            <div class="col-xl-5">
+                <div class="card card-section mb-4">
+                    <div class="card-header bg-white border-0 p-4 pb-0">
+                        <h2 class="h4 fw-bold mb-1">Signatory information</h2>
+                    </div>
+                    <div class="card-body p-4">
+                        <dl class="row mb-0">
+                            <dt class="col-5 text-muted">Name</dt>
+                            <dd class="col-7" th:text="${certificate.authorizedSignatoryName}">Dr. Ada</dd>
+                            <dt class="col-5 text-muted">Title</dt>
+                            <dd class="col-7" th:text="${certificate.authorizedSignatoryTitle}">Lab Head</dd>
+                            <dt class="col-5 text-muted">Signature Path</dt>
+                            <dd class="col-7 text-break" th:text="${certificate.authorizedSignatorySignaturePath}">/signatures/ada.png</dd>
+                        </dl>
+                        <div class="signature-preview mt-3 p-3 d-flex align-items-center justify-content-center text-center text-muted">
+                            Signature preview area
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-section">
+                    <div class="card-header bg-white border-0 p-4 pb-0">
+                        <h2 class="h4 fw-bold mb-1">Audit information</h2>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="vstack gap-3" th:if="${!#lists.isEmpty(auditTrail)}">
+                            <div class="activity-item" th:each="event : ${auditTrail}">
+                                <div class="d-flex justify-content-between gap-3">
+                                    <div class="fw-semibold" th:text="${event.action}">VIEW</div>
+                                    <div class="small text-muted" th:text="${#temporals.format(event.timestamp, 'dd MMM yyyy, HH:mm')}">22 Jun 2026</div>
+                                </div>
+                                <div class="small text-muted">
+                                    <span th:text="${event.actor}">operator</span>
+                                    <span class="mx-2">•</span>
+                                    <span th:text="${event.details}">Viewed certificate details</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-light border mb-0" th:if="${#lists.isEmpty(auditTrail)}">
+                            No audit trail entries are available yet.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-section mt-4" th:if="${!#lists.isEmpty(certificate.files)}">
+            <div class="card-header bg-white border-0 p-4 pb-0">
+                <h2 class="h4 fw-bold mb-1">Generated PDF versions</h2>
+            </div>
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Version</th>
+                            <th>File Name</th>
+                            <th>Generated At</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="file : ${certificate.files}">
+                            <td th:text="${file.fileVersion}">1</td>
+                            <td th:text="${file.fileName}">certificate-v1.pdf</td>
+                            <td th:text="${file.generatedAt}">2026-06-22T01:45</td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm">
+                                    <a class="btn btn-outline-secondary" th:href="${file.previewUrl}" target="_blank" rel="noopener">Preview</a>
+                                    <a class="btn btn-outline-primary" th:href="${file.downloadUrl}" target="_blank" rel="noopener">Download</a>
+                                    <a class="btn btn-outline-dark" th:href="${file.printUrl}" target="_blank" rel="noopener">Print</a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
 </html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/layout :: shell('Dashboard', 'dashboard', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="page-hero p-4 p-lg-5 mb-4">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <p class="text-uppercase small fw-semibold text-primary mb-2">Laboratory certificate overview</p>
+                    <h1 class="display-6 fw-bold mb-3">Certificate operations dashboard</h1>
+                    <p class="lead mb-0 text-secondary">
+                        Track certificate readiness, monitor recent activity, and jump directly into operator tasks.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                        <a class="btn btn-brand btn-lg" th:href="@{/certificates/create}">Create Certificate</a>
+                        <a class="btn btn-outline-primary btn-lg" th:href="@{/certificates}">Search Certificate</a>
+                        <a class="btn btn-outline-secondary btn-lg" th:href="@{/certificates}">Generate Reports</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-3 g-xl-4 mb-4">
+            <div class="col-md-6 col-xl-3">
+                <div class="metric-card h-100 p-4">
+                    <div class="metric-label mb-2">Total Certificates</div>
+                    <div class="metric-value mb-2" th:text="${totalCertificates}">0</div>
+                    <span class="badge text-bg-light border">All statuses</span>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="metric-card h-100 p-4">
+                    <div class="metric-label mb-2">Draft Certificates</div>
+                    <div class="metric-value mb-2" th:text="${draftCertificates}">0</div>
+                    <span class="badge text-bg-warning">Draft</span>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="metric-card h-100 p-4">
+                    <div class="metric-label mb-2">Approved Certificates</div>
+                    <div class="metric-value mb-2" th:text="${approvedCertificates}">0</div>
+                    <span class="badge text-bg-success">Approved</span>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="metric-card h-100 p-4">
+                    <div class="metric-label mb-2">PDF Generated Certificates</div>
+                    <div class="metric-value mb-2" th:text="${pdfGeneratedCertificates}">0</div>
+                    <span class="badge text-bg-info">PDF Generated</span>
+                </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <div class="metric-card h-100 p-4">
+                    <div class="metric-label mb-2">Archived Certificates</div>
+                    <div class="metric-value mb-2" th:text="${archivedCertificates}">0</div>
+                    <span class="badge text-bg-secondary">Archived</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-xl-7">
+                <div class="card card-section h-100">
+                    <div class="card-header bg-white border-0 p-4 pb-0">
+                        <h2 class="h4 fw-bold mb-1">Recent certificate activity</h2>
+                        <p class="text-muted mb-0">The latest audit events appear here without leaving the dashboard.</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="vstack gap-3" th:if="${!#lists.isEmpty(recentActivity)}">
+                            <div class="activity-item" th:each="event : ${recentActivity}">
+                                <div class="d-flex justify-content-between gap-3">
+                                    <div>
+                                        <div class="fw-semibold" th:text="${event.action}">VIEW</div>
+                                        <div class="text-muted small">
+                                            <span th:text="${event.actor}">operator</span>
+                                            <span class="mx-2">&middot;</span>
+                                            <span th:text="${#temporals.format(event.timestamp, 'dd MMM yyyy, HH:mm')}">22 Jun 2026</span>
+                                        </div>
+                                    </div>
+                                    <span class="badge text-bg-light align-self-start" th:text="${event.certificate != null ? event.certificate.certificateNumber : 'System'}">SYSTEM</span>
+                                </div>
+                                <div class="small text-secondary mt-2" th:text="${event.details}">Activity detail</div>
+                            </div>
+                        </div>
+                        <div class="alert alert-light border mb-0" th:if="${#lists.isEmpty(recentActivity)}">
+                            No recent activity is available yet.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-5">
+                <div class="card card-section h-100">
+                    <div class="card-header bg-white border-0 p-4 pb-0">
+                        <h2 class="h4 fw-bold mb-1">Quick actions</h2>
+                        <p class="text-muted mb-0">Common operator tasks are one click away.</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="vstack gap-3">
+                            <a class="text-decoration-none" th:each="action : ${quickActions}" th:href="${action.href}">
+                                <div class="card border-0 shadow-sm">
+                                    <div class="card-body d-flex align-items-center justify-content-between gap-3">
+                                        <div>
+                                            <div class="fw-semibold" th:text="${action.label}">Create Certificate</div>
+                                            <div class="small text-muted" th:text="${action.description}">Task description</div>
+                                        </div>
+                                        <span class="btn btn-sm btn-outline-primary">Open</span>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
+</html>

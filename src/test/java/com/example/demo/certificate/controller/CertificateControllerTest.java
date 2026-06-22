@@ -21,6 +21,8 @@ import com.example.demo.certificate.dto.CertificateFileResponse;
 import com.example.demo.certificate.dto.CertificateResponse;
 import com.example.demo.certificate.dto.CertificateSearchRequest;
 import com.example.demo.certificate.dto.CertificateUpdateRequest;
+import com.example.demo.certificate.dto.RepeatabilityMeasurementResponse;
+import com.example.demo.certificate.entity.AuditEvent;
 import com.example.demo.certificate.entity.CertificateTemplate;
 import com.example.demo.certificate.repository.CertificateTemplateRepository;
 import com.example.demo.config.SecurityConfig;
@@ -37,6 +39,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
@@ -64,19 +68,20 @@ class CertificateControllerTest {
 
     @Test
     void listCertificatesRendersListView() throws Exception {
-        given(certificateService.listCertificates(0, 20)).willReturn(List.of(sampleResponse(1L)));
+        given(certificateService.searchCertificatesPage(any(CertificateSearchRequest.class)))
+            .willReturn(new PageImpl<>(List.of(sampleResponse(1L)), PageRequest.of(0, 20), 1));
         given(certificateTemplateRepository.findAllOrderByTemplateCode()).willReturn(List.of(sampleTemplate()));
 
         mockMvc.perform(get("/certificates"))
             .andExpect(status().isOk())
             .andExpect(view().name("certificates/list"))
-            .andExpect(model().attributeExists("certificates", "templates", "statuses"));
+            .andExpect(model().attributeExists("certificates", "certificatePage", "templates", "statuses"));
     }
 
     @Test
     void searchCertificatesRendersFilteredListView() throws Exception {
-        given(certificateService.searchCertificates(any(CertificateSearchRequest.class)))
-            .willReturn(List.of(sampleResponse(2L)));
+        given(certificateService.searchCertificatesPage(any(CertificateSearchRequest.class)))
+            .willReturn(new PageImpl<>(List.of(sampleResponse(2L)), PageRequest.of(0, 20), 1));
         given(certificateTemplateRepository.findAllOrderByTemplateCode()).willReturn(List.of(sampleTemplate()));
 
         mockMvc.perform(get("/certificates/search")
@@ -88,10 +93,10 @@ class CertificateControllerTest {
                 .param("status", "DRAFT"))
             .andExpect(status().isOk())
             .andExpect(view().name("certificates/list"))
-            .andExpect(model().attributeExists("certificates", "templates", "statuses"));
+            .andExpect(model().attributeExists("certificates", "certificatePage", "templates", "statuses"));
 
         var searchRequestCaptor = org.mockito.ArgumentCaptor.forClass(CertificateSearchRequest.class);
-        verify(certificateService).searchCertificates(searchRequestCaptor.capture());
+        verify(certificateService).searchCertificatesPage(searchRequestCaptor.capture());
         CertificateSearchRequest searchRequest = searchRequestCaptor.getValue();
         assertThat(searchRequest.getCertificateNumber()).isEqualTo("DMT/HV1/2026/001");
         assertThat(searchRequest.getSerialNumber()).isEqualTo("SN-001");
@@ -105,8 +110,8 @@ class CertificateControllerTest {
 
     @Test
     void searchCertificatesShowsEmptyStateWhenNoMatchesFound() throws Exception {
-        given(certificateService.searchCertificates(any(CertificateSearchRequest.class)))
-            .willReturn(List.of());
+        given(certificateService.searchCertificatesPage(any(CertificateSearchRequest.class)))
+            .willReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
         given(certificateTemplateRepository.findAllOrderByTemplateCode()).willReturn(List.of(sampleTemplate()));
 
         mockMvc.perform(get("/certificates/search")
@@ -179,12 +184,14 @@ class CertificateControllerTest {
     @Test
     void viewCertificateRendersViewPage() throws Exception {
         given(certificateService.getCertificateById(1L)).willReturn(Optional.of(sampleResponse(1L)));
+        given(auditService.getAuditTrail(1L)).willReturn(List.of(sampleAuditEvent(1L)));
 
         mockMvc.perform(get("/certificates/1"))
             .andExpect(status().isOk())
             .andExpect(view().name("certificates/view"))
-            .andExpect(model().attributeExists("certificate"));
+            .andExpect(model().attributeExists("certificate", "auditTrail"));
 
+        verify(auditService).getAuditTrail(1L);
         verify(auditService).logAuditEvent(eq(1L), eq("VIEW"), eq("operator"), any(String.class));
     }
 
@@ -310,6 +317,23 @@ class CertificateControllerTest {
             .certificateStatus("DRAFT")
             .templateCode("HV1")
             .templateId(1L)
+            .measurements(List.of(RepeatabilityMeasurementResponse.builder()
+                .id(1L)
+                .location("Center")
+                .diagonalReading(new BigDecimal("12.500000"))
+                .hardnessValue(new BigDecimal("540.000000"))
+                .build()))
+            .build();
+    }
+
+    private AuditEvent sampleAuditEvent(Long certificateId) {
+        return AuditEvent.builder()
+            .id(1L)
+            .action("VIEW")
+            .actor("operator")
+            .timestamp(LocalDateTime.of(2026, 6, 22, 9, 30))
+            .details("Viewed certificate details")
+            .certificate(null)
             .build();
     }
 

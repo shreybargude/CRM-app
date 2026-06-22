@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside th:fragment="sidebar(activeSection)" class="app-sidebar">
+    <nav class="nav flex-column gap-2">
+        <a class="nav-link" th:href="@{/dashboard}" th:classappend="${activeSection == 'dashboard'} ? ' active' : ''">
+            Dashboard
+        </a>
+        <a class="nav-link" th:href="@{/certificates}" th:classappend="${activeSection == 'certificates'} ? ' active' : ''">
+            Certificates
+        </a>
+        <a class="nav-link" th:href="@{/certificates/create}" th:classappend="${activeSection == 'create'} ? ' active' : ''">
+            Create Certificate
+        </a>
+        <a class="nav-link" th:href="@{/certificates}" th:classappend="${activeSection == 'search'} ? ' active' : ''">
+            Search Certificates
+        </a>
+        <a class="nav-link" th:href="@{/verification}" th:classappend="${activeSection == 'verification'} ? ' active' : ''">
+            Verification
+        </a>
+    </nav>
+</aside>
+</body>
+</html>

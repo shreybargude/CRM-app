@@ -1,0 +1,195 @@
+:root {
+    --crm-bg: #f3f6fb;
+    --crm-surface: #ffffff;
+    --crm-surface-strong: #0f172a;
+    --crm-text: #162033;
+    --crm-muted: #6b7280;
+    --crm-border: rgba(15, 23, 42, 0.10);
+    --crm-brand: #0f4c81;
+    --crm-brand-2: #0b6a88;
+    --crm-accent: #d6e8f7;
+}
+
+html,
+body {
+    min-height: 100%;
+    background:
+        radial-gradient(circle at top left, rgba(15, 76, 129, 0.10), transparent 28%),
+        linear-gradient(180deg, #f7f9fc 0%, #eef3f8 100%);
+    color: var(--crm-text);
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.app-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.app-header {
+    background: linear-gradient(135deg, var(--crm-surface-strong), #173d63 58%, var(--crm-brand-2));
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    padding-block: 1rem;
+}
+
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    font-weight: 800;
+    letter-spacing: 0.08em;
+}
+
+.app-body {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 18rem minmax(0, 1fr);
+    gap: 1.5rem;
+    padding: 1.5rem;
+}
+
+.app-sidebar-wrap {
+    position: relative;
+}
+
+.app-sidebar {
+    position: sticky;
+    top: 1.5rem;
+    padding: 1.25rem;
+    border-radius: 1.25rem;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid var(--crm-border);
+    box-shadow: 0 18px 38px rgba(15, 23, 42, 0.08);
+    backdrop-filter: blur(16px);
+}
+
+.app-sidebar .nav-link {
+    border-radius: 0.9rem;
+    color: var(--crm-text);
+    font-weight: 600;
+    padding: 0.8rem 1rem;
+    transition: all 0.18s ease;
+}
+
+.app-sidebar .nav-link:hover,
+.app-sidebar .nav-link.active {
+    background: linear-gradient(135deg, rgba(15, 76, 129, 0.14), rgba(11, 106, 136, 0.18));
+    color: var(--crm-brand);
+}
+
+.app-main {
+    min-width: 0;
+}
+
+.page-shell {
+    background: rgba(255, 255, 255, 0.90);
+    border: 1px solid var(--crm-border);
+    border-radius: 1.5rem;
+    box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    padding: 1.5rem;
+    backdrop-filter: blur(14px);
+}
+
+.page-hero {
+    background: linear-gradient(135deg, rgba(15, 76, 129, 0.08), rgba(11, 106, 136, 0.12));
+    border: 1px solid rgba(15, 76, 129, 0.12);
+    border-radius: 1.25rem;
+}
+
+.metric-card {
+    background: var(--crm-surface);
+    border: 1px solid var(--crm-border);
+    border-radius: 1.25rem;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07);
+}
+
+.metric-value {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.metric-label {
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+    color: var(--crm-muted);
+}
+
+.activity-item {
+    border-left: 3px solid rgba(15, 76, 129, 0.25);
+    padding-left: 1rem;
+}
+
+.table thead th {
+    color: var(--crm-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    font-size: 0.75rem;
+}
+
+.table > :not(caption) > * > * {
+    vertical-align: middle;
+}
+
+.status-badge {
+    min-width: 7rem;
+    justify-content: center;
+}
+
+.footer-shell {
+    margin-top: auto;
+}
+
+.app-footer {
+    padding: 1rem 1.5rem 1.5rem;
+    color: var(--crm-muted);
+}
+
+.card-section {
+    border: 1px solid var(--crm-border);
+    border-radius: 1.2rem;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+
+.measurement-row {
+    background: #fbfdff;
+    border: 1px dashed rgba(15, 76, 129, 0.18);
+    border-radius: 1rem;
+}
+
+.signature-preview {
+    min-height: 8rem;
+    background:
+        linear-gradient(135deg, rgba(15, 76, 129, 0.06), rgba(11, 106, 136, 0.10)),
+        repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.14) 12px, rgba(255, 255, 255, 0.28) 12px, rgba(255, 255, 255, 0.28) 24px);
+    border: 1px solid rgba(15, 76, 129, 0.12);
+    border-radius: 1rem;
+}
+
+.btn-brand {
+    background: linear-gradient(135deg, var(--crm-brand), var(--crm-brand-2));
+    border: none;
+    color: #fff;
+}
+
+.btn-brand:hover {
+    color: #fff;
+    filter: brightness(1.05);
+}
+
+@media (max-width: 991.98px) {
+    .app-body {
+        grid-template-columns: 1fr;
+    }
+
+    .app-sidebar {
+        position: relative;
+        top: 0;
+    }
+}

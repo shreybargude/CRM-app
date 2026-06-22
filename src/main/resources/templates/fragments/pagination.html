@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="pagination(page, baseUrl, certificateNumber, serialNumber, issueDate, assignedValue, authorizedSignatoryName, status, sortBy, sortOrder)"
+     th:if="${page != null and page.totalPages > 1}"
+     class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3">
+    <div class="small text-muted">
+        Showing page <span th:text="${page.number + 1}">1</span>
+        of <span th:text="${page.totalPages}">1</span>
+        with <span th:text="${page.totalElements}">0</span> certificates
+    </div>
+    <ul class="pagination pagination-sm mb-0">
+        <li class="page-item" th:classappend="${page.first} ? ' disabled'">
+            <a class="page-link" th:href="@{${baseUrl}(page=${page.number - 1}, size=${page.size}, certificateNumber=${certificateNumber}, serialNumber=${serialNumber}, issueDate=${issueDate}, assignedValue=${assignedValue}, authorizedSignatoryName=${authorizedSignatoryName}, status=${status}, sortBy=${sortBy}, sortOrder=${sortOrder})}" th:attr="aria-disabled=${page.first}">
+                Previous
+            </a>
+        </li>
+        <li class="page-item"
+            th:each="pageNumber : ${#numbers.sequence(0, page.totalPages - 1)}"
+            th:classappend="${pageNumber == page.number} ? ' active'">
+            <a class="page-link" th:href="@{${baseUrl}(page=${pageNumber}, size=${page.size}, certificateNumber=${certificateNumber}, serialNumber=${serialNumber}, issueDate=${issueDate}, assignedValue=${assignedValue}, authorizedSignatoryName=${authorizedSignatoryName}, status=${status}, sortBy=${sortBy}, sortOrder=${sortOrder})}"
+               th:text="${pageNumber + 1}">1</a>
+        </li>
+        <li class="page-item" th:classappend="${page.last} ? ' disabled'">
+            <a class="page-link" th:href="@{${baseUrl}(page=${page.number + 1}, size=${page.size}, certificateNumber=${certificateNumber}, serialNumber=${serialNumber}, issueDate=${issueDate}, assignedValue=${assignedValue}, authorizedSignatoryName=${authorizedSignatoryName}, status=${status}, sortBy=${sortBy}, sortOrder=${sortOrder})}" th:attr="aria-disabled=${page.last}">
+                Next
+            </a>
+        </li>
+    </ul>
+</nav>
+</body>
+</html>

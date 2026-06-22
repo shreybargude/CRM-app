@@ -205,25 +205,34 @@ public class CertificateServiceImpl implements CertificateService {
     @Override
     @Transactional(readOnly = true)
     public List<CertificateResponse> listCertificates(int page, int pageSize) {
+        return listCertificatesPage(page, pageSize).getContent();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<CertificateResponse> listCertificatesPage(int page, int pageSize) {
         int safePage = Math.max(page, 0);
         int safePageSize = pageSize > 0 ? pageSize : DEFAULT_PAGE_SIZE;
 
-        return certificateRepository.findAll(
+        Page<Certificate> pageResult = certificateRepository.findAll(
                 PageRequest.of(
                     safePage,
                     safePageSize,
                     Sort.by(Sort.Order.desc("issueDate"), Sort.Order.asc("certificateNumber"))
                 )
-            )
-            .getContent()
-            .stream()
-            .map(this::toResponse)
-            .toList();
+            );
+        return pageResult.map(this::toResponse);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CertificateResponse> searchCertificates(CertificateSearchRequest searchRequest) {
+        return searchCertificatesPage(searchRequest).getContent();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<CertificateResponse> searchCertificatesPage(CertificateSearchRequest searchRequest) {
         CertificateSearchRequest request = searchRequest == null ? new CertificateSearchRequest() : searchRequest;
         int page = request.getPage() == null || request.getPage() < 0 ? 0 : request.getPage();
         int pageSize = request.getPageSize() == null || request.getPageSize() < 1
@@ -232,7 +241,7 @@ public class CertificateServiceImpl implements CertificateService {
         Pageable pageable = PageRequest.of(page, pageSize, buildSort(request));
         Specification<Certificate> specification = CertificateSpecifications.bySearchRequest(request);
         Page<Certificate> resultPage = certificateRepository.findAll(specification, pageable);
-        return resultPage.getContent().stream().map(this::toResponse).toList();
+        return resultPage.map(this::toResponse);
     }
 
     @Override

@@ -1,87 +1,147 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <title>Certificates</title>
-</head>
-<body>
-<h1>Certificates</h1>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/layout :: shell('Certificates', 'certificates', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
+            <div>
+                <p class="text-uppercase small fw-semibold text-primary mb-2">Certificate workspace</p>
+                <h1 class="h2 fw-bold mb-1">Certificate list</h1>
+                <p class="text-muted mb-0">Search, sort, and manage certificate records from one screen.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-brand" th:href="@{/certificates/create}">Create Certificate</a>
+                <a class="btn btn-outline-primary" th:href="@{/dashboard}">Dashboard</a>
+            </div>
+        </div>
 
-<div th:if="${successMessage}" th:text="${successMessage}"></div>
-<div th:if="${errorMessage}" th:text="${errorMessage}"></div>
+        <div th:replace="~{fragments/validation-fragments :: alert(${errorMessage}, 'danger')}"></div>
+        <div th:replace="~{fragments/validation-fragments :: alert(${successMessage}, 'success')}"></div>
 
-<p><a th:href="@{/certificates/create}">New Certificate</a></p>
+        <div class="card card-section mb-4">
+            <div class="card-body p-4">
+                <form th:action="@{/certificates/search}" method="get" class="row g-3 align-items-end">
+                    <div class="col-md-6 col-xl-3">
+                        <label class="form-label" for="certificateNumber">Certificate Number</label>
+                        <input id="certificateNumber" name="certificateNumber" type="text" class="form-control"
+                               th:value="${certificateNumber}" placeholder="DMT/HV1/2026/001">
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <label class="form-label" for="serialNumber">Serial Number</label>
+                        <input id="serialNumber" name="serialNumber" type="text" class="form-control"
+                               th:value="${serialNumber}" placeholder="SN-001">
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <label class="form-label" for="issueDate">Issue Date</label>
+                        <input id="issueDate" name="issueDate" type="date" class="form-control"
+                               th:value="${issueDate}">
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <label class="form-label" for="status">Status</label>
+                        <select id="status" name="status" class="form-select">
+                            <option value="">All statuses</option>
+                            <option th:each="statusOption : ${statuses}" th:value="${statusOption}"
+                                    th:text="${statusOption}" th:selected="${status != null and status == statusOption}">
+                            </option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <label class="form-label" for="assignedValue">Assigned Value</label>
+                        <input id="assignedValue" name="assignedValue" type="number" step="0.000001"
+                               class="form-control" th:value="${assignedValue}" placeholder="12.500000">
+                    </div>
+                    <div class="col-md-6 col-xl-3">
+                        <label class="form-label" for="authorizedSignatoryName">Authorized Signatory</label>
+                        <input id="authorizedSignatoryName" name="authorizedSignatoryName" type="text"
+                               class="form-control" th:value="${authorizedSignatoryName}" placeholder="Dr. Ada">
+                    </div>
+                    <div class="col-md-6 col-xl-2">
+                        <label class="form-label" for="sortBy">Sort By</label>
+                        <select id="sortBy" name="sortBy" class="form-select">
+                            <option value="issueDateDesc" th:selected="${sortBy == null or sortBy == 'issueDateDesc'}">Issue Date</option>
+                            <option value="certificateNumberAsc" th:selected="${sortBy == 'certificateNumberAsc'}">Certificate Number A-Z</option>
+                            <option value="certificateNumberDesc" th:selected="${sortBy == 'certificateNumberDesc'}">Certificate Number Z-A</option>
+                            <option value="serialNumberAsc" th:selected="${sortBy == 'serialNumberAsc'}">Serial Number A-Z</option>
+                            <option value="serialNumberDesc" th:selected="${sortBy == 'serialNumberDesc'}">Serial Number Z-A</option>
+                            <option value="assignedValueAsc" th:selected="${sortBy == 'assignedValueAsc'}">Assigned Value Low-High</option>
+                            <option value="assignedValueDesc" th:selected="${sortBy == 'assignedValueDesc'}">Assigned Value High-Low</option>
+                            <option value="updatedAtDesc" th:selected="${sortBy == 'updatedAtDesc'}">Recently Updated</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 col-xl-2">
+                        <label class="form-label" for="sortOrder">Order</label>
+                        <select id="sortOrder" name="sortOrder" class="form-select">
+                            <option value="DESC" th:selected="${sortOrder == null or sortOrder == 'DESC'}">Descending</option>
+                            <option value="ASC" th:selected="${sortOrder == 'ASC'}">Ascending</option>
+                        </select>
+                    </div>
+                    <div class="col-12 d-flex flex-wrap gap-2 justify-content-end">
+                        <input type="hidden" name="page" th:value="${page}">
+                        <input type="hidden" name="size" th:value="${size}">
+                        <button type="submit" class="btn btn-brand">Search</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/certificates}">Clear</a>
+                    </div>
+                </form>
+            </div>
+        </div>
 
-<form th:action="@{/certificates/search}" method="get">
-    <label>Certificate Number <input type="text" name="certificateNumber" th:value="${certificateNumber}"></label>
-    <label>Serial Number <input type="text" name="serialNumber" th:value="${serialNumber}"></label>
-    <label>Issue Date <input type="date" name="issueDate" th:value="${issueDate}"></label>
-    <label>Assigned Value <input type="number" step="0.000001" name="assignedValue" th:value="${assignedValue}"></label>
-    <label>Authorized Signatory
-        <input type="text" name="authorizedSignatoryName" th:value="${authorizedSignatoryName}">
-    </label>
-    <label>Status
-        <select name="status">
-            <option value="">Any</option>
-            <option th:each="statusOption : ${statuses}" th:value="${statusOption}" th:text="${statusOption}"
-                    th:selected="${status != null and status == statusOption}"></option>
-        </select>
-    </label>
-    <label>Sort By
-        <select name="sortBy">
-            <option value="issueDateDesc" th:selected="${sortBy == null or sortBy == 'issueDateDesc'}">Issue Date</option>
-            <option value="certificateNumberAsc" th:selected="${sortBy == 'certificateNumberAsc'}">Certificate Number</option>
-            <option value="certificateNumberDesc" th:selected="${sortBy == 'certificateNumberDesc'}">Certificate Number Desc</option>
-            <option value="serialNumberAsc" th:selected="${sortBy == 'serialNumberAsc'}">Serial Number</option>
-            <option value="serialNumberDesc" th:selected="${sortBy == 'serialNumberDesc'}">Serial Number Desc</option>
-            <option value="assignedValueAsc" th:selected="${sortBy == 'assignedValueAsc'}">Assigned Value</option>
-            <option value="assignedValueDesc" th:selected="${sortBy == 'assignedValueDesc'}">Assigned Value Desc</option>
-        </select>
-    </label>
-    <label>Sort Order
-        <select name="sortOrder">
-            <option value="DESC" th:selected="${sortOrder == null or sortOrder == 'DESC'}">DESC</option>
-            <option value="ASC" th:selected="${sortOrder == 'ASC'}">ASC</option>
-        </select>
-    </label>
-    <label>Page <input type="number" name="page" min="0" th:value="${page}"></label>
-    <label>Size <input type="number" name="size" min="1" th:value="${size}"></label>
-    <button type="submit">Search</button>
-</form>
+        <div class="card card-section">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead>
+                        <tr>
+                            <th>Certificate Number</th>
+                            <th>Serial Number</th>
+                            <th>Issue Date</th>
+                            <th>Assigned Value</th>
+                            <th>Status</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody th:if="${!#lists.isEmpty(certificates)}">
+                        <tr th:each="certificate : ${certificates}">
+                            <td>
+                                <div class="fw-semibold" th:text="${certificate.certificateNumber}">DMT/HV1/2026/001</div>
+                                <div class="text-muted small" th:text="${certificate.templateCode}">HV1</div>
+                            </td>
+                            <td th:text="${certificate.serialNumber}">SN-001</td>
+                            <td th:text="${certificate.issueDate}">2026-06-21</td>
+                            <td th:text="${#numbers.formatDecimal(certificate.assignedValue, 1, 6)}">12.500000</td>
+                            <td>
+                                <span class="badge rounded-pill status-badge"
+                                      th:switch="${certificate.certificateStatus}">
+                                    <span th:case="'DRAFT'" class="text-bg-warning">Draft</span>
+                                    <span th:case="'APPROVED'" class="text-bg-success">Approved</span>
+                                    <span th:case="'PDF_GENERATED'" class="text-bg-info">PDF Generated</span>
+                                    <span th:case="'ARCHIVED'" class="text-bg-secondary">Archived</span>
+                                    <span th:case="*" class="text-bg-dark" th:text="${certificate.certificateStatus}">Unknown</span>
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <div class="btn-group btn-group-sm flex-wrap" role="group">
+                                    <a class="btn btn-outline-secondary" th:href="@{/certificates/{id}(id=${certificate.id})}">View</a>
+                                    <a class="btn btn-outline-primary" th:href="@{/certificates/{id}/edit(id=${certificate.id})}">Edit</a>
+                                    <a class="btn btn-outline-success" th:href="@{/certificates/{id}/pdf(id=${certificate.id})}" target="_blank" rel="noopener">Generate PDF</a>
+                                    <a class="btn btn-outline-success" th:href="@{/certificates/{id}/pdf/download(id=${certificate.id})}" target="_blank" rel="noopener">Download PDF</a>
+                                    <a class="btn btn-outline-success" th:href="@{/certificates/{id}/pdf/print(id=${certificate.id})}" target="_blank" rel="noopener">Print PDF</a>
+                                    <a class="btn btn-outline-dark" th:href="@{/verify/{certificateNumber}(certificateNumber=${certificate.certificateNumber})}" target="_blank" rel="noopener">Verify</a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-4" th:if="${#lists.isEmpty(certificates)}">
+                    <div class="alert alert-light border mb-0">
+                        No certificates found.
+                    </div>
+                </div>
+            </div>
+        </div>
 
-<table th:if="${!#lists.isEmpty(certificates)}">
-    <thead>
-    <tr>
-        <th>Certificate Number</th>
-        <th>Serial Number</th>
-        <th>Issue Date</th>
-        <th>Assigned Value</th>
-        <th>Status</th>
-        <th>Actions</th>
-    </tr>
-    </thead>
-    <tbody>
-    <tr th:each="certificate : ${certificates}">
-        <td th:text="${certificate.certificateNumber}"></td>
-        <td th:text="${certificate.serialNumber}"></td>
-        <td th:text="${certificate.issueDate}"></td>
-        <td th:text="${certificate.assignedValue}"></td>
-        <td th:text="${certificate.certificateStatus}"></td>
-        <td>
-            <a th:href="@{/certificates/{id}(id=${certificate.id})}">View</a>
-            <a th:href="@{/certificates/{id}/edit(id=${certificate.id})}">Edit</a>
-        </td>
-    </tr>
-    </tbody>
-</table>
-
-<p th:if="${#lists.isEmpty(certificates)}">No certificates found.</p>
-
-<nav th:if="${!#lists.isEmpty(certificates)}">
-    <a th:if="${hasPreviousPage}"
-       th:href="@{/certificates/search(page=${page - 1}, size=${size}, certificateNumber=${certificateNumber}, serialNumber=${serialNumber}, issueDate=${issueDate}, assignedValue=${assignedValue}, authorizedSignatoryName=${authorizedSignatoryName}, status=${status}, sortBy=${sortBy}, sortOrder=${sortOrder})}">Previous</a>
-    <a th:if="${hasNextPage}"
-       th:href="@{/certificates/search(page=${page + 1}, size=${size}, certificateNumber=${certificateNumber}, serialNumber=${serialNumber}, issueDate=${issueDate}, assignedValue=${assignedValue}, authorizedSignatoryName=${authorizedSignatoryName}, status=${status}, sortBy=${sortBy}, sortOrder=${sortOrder})}">Next</a>
-</nav>
-</body>
+        <div class="mt-4" th:replace="~{fragments/pagination :: pagination(${certificatePage}, ${paginationBaseUrl}, ${certificateNumber}, ${serialNumber}, ${issueDate}, ${assignedValue}, ${authorizedSignatoryName}, ${status}, ${sortBy}, ${sortOrder})}"></div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
 </html>

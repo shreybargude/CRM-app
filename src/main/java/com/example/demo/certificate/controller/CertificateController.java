@@ -4,7 +4,9 @@ import com.example.demo.certificate.dto.CertificateCreateRequest;
 import com.example.demo.certificate.dto.CertificateResponse;
 import com.example.demo.certificate.dto.CertificateSearchRequest;
 import com.example.demo.certificate.dto.CertificateUpdateRequest;
+import com.example.demo.certificate.dto.RepeatabilityMeasurementRequest;
 import com.example.demo.certificate.entity.CertificateStatus;
+import com.example.demo.certificate.entity.AuditEvent;
 import com.example.demo.certificate.exception.CertificateException;
 import com.example.demo.certificate.exception.CertificateNotFoundException;
 import com.example.demo.certificate.exception.DuplicateCertificateException;
@@ -20,8 +22,10 @@ import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.ArrayList;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -62,10 +66,28 @@ public class CertificateController {
     public String listCertificates(
         @RequestParam(defaultValue = "0") int page,
         @RequestParam(defaultValue = "20") int size,
+        @RequestParam(defaultValue = "issueDateDesc") String sortBy,
+        @RequestParam(defaultValue = "DESC") String sortOrder,
         Principal principal,
         Model model
     ) {
-        populateListModel(model, certificateService.listCertificates(page, size), page, size);
+        CertificateSearchRequest searchRequest = CertificateSearchRequest.builder()
+            .page(page)
+            .pageSize(size)
+            .sortBy(sortBy)
+            .sortOrder(sortOrder)
+            .build();
+        Page<CertificateResponse> certificatePage = certificateService.searchCertificatesPage(searchRequest);
+        populateListModel(model, certificatePage);
+        model.addAttribute("certificateNumber", null);
+        model.addAttribute("serialNumber", null);
+        model.addAttribute("issueDate", null);
+        model.addAttribute("assignedValue", null);
+        model.addAttribute("authorizedSignatoryName", null);
+        model.addAttribute("status", null);
+        model.addAttribute("sortBy", sortBy);
+        model.addAttribute("sortOrder", sortOrder);
+        model.addAttribute("paginationBaseUrl", "/certificates");
         auditService.logAuditEvent(null, AuditActions.VIEW, resolveActor(principal), "Viewed certificate list");
         return "certificates/list";
     }
@@ -101,7 +123,8 @@ public class CertificateController {
             .sortOrder(sortOrder)
             .build();
 
-        populateListModel(model, certificateService.searchCertificates(searchRequest), page, size);
+        Page<CertificateResponse> certificatePage = certificateService.searchCertificatesPage(searchRequest);
+        populateListModel(model, certificatePage);
         model.addAttribute("certificateNumber", certificateNumber);
         model.addAttribute("serialNumber", serialNumber);
         model.addAttribute("issueDate", issueDate);
@@ -110,6 +133,7 @@ public class CertificateController {
         model.addAttribute("status", status);
         model.addAttribute("sortBy", sortBy);
         model.addAttribute("sortOrder", sortOrder);
+        model.addAttribute("paginationBaseUrl", "/certificates/search");
         auditService.logAuditEvent(null, AuditActions.SEARCH, resolveActor(principal),
             "Searched certificates with filters: certificateNumber=" + certificateNumber
                 + ", serialNumber=" + serialNumber
@@ -123,7 +147,7 @@ public class CertificateController {
     @GetMapping({"/new", "/create"})
     public String showCreateForm(Principal principal, Model model) {
         if (!model.containsAttribute("certificateCreateRequest")) {
-            model.addAttribute("certificateCreateRequest", new CertificateCreateRequest());
+            model.addAttribute("certificateCreateRequest", createDefaultCreateRequest());
         }
         populateSharedFormModel(model);
         auditService.logAuditEvent(null, AuditActions.VIEW, resolveActor(principal), "Viewed certificate create form");
@@ -158,6 +182,7 @@ public class CertificateController {
         CertificateResponse certificate = certificateService.getCertificateById(id)
             .orElseThrow(() -> new CertificateNotFoundException(id));
         model.addAttribute("certificate", certificate);
+        model.addAttribute("auditTrail", auditService.getAuditTrail(id));
         auditService.logAuditEvent(id, AuditActions.VIEW, resolveActor(principal), "Viewed certificate details");
         return "certificates/view";
     }
@@ -260,14 +285,15 @@ public class CertificateController {
         model.addAttribute("statuses", CertificateStatus.values());
     }
 
-    private void populateListModel(Model model, List<CertificateResponse> certificates, int page, int size) {
-        model.addAttribute("certificates", certificates);
-        model.addAttribute("page", page);
-        model.addAttribute("size", size);
-        model.addAttribute("sortBy", "issueDateDesc");
-        model.addAttribute("sortOrder", "DESC");
-        model.addAttribute("hasPreviousPage", page > 0);
-        model.addAttribute("hasNextPage", certificates.size() == size);
+    private void populateListModel(Model model, Page<CertificateResponse> certificatePage) {
+        model.addAttribute("certificatePage", certificatePage);
+        model.addAttribute("certificates", certificatePage.getContent());
+        model.addAttribute("page", certificatePage.getNumber());
+        model.addAttribute("size", certificatePage.getSize());
+        model.addAttribute("hasPreviousPage", certificatePage.hasPrevious());
+        model.addAttribute("hasNextPage", certificatePage.hasNext());
+        model.addAttribute("totalPages", certificatePage.getTotalPages());
+        model.addAttribute("totalElements", certificatePage.getTotalElements());
         populateSharedFormModel(model);
     }
 
@@ -356,6 +382,15 @@ public class CertificateController {
     }
 
     private CertificateUpdateRequest toUpdateRequest(CertificateResponse certificate) {
+        List<RepeatabilityMeasurementRequest> measurements = certificate.getMeasurements() == null || certificate.getMeasurements().isEmpty()
+            ? new ArrayList<>(List.of(RepeatabilityMeasurementRequest.builder().build()))
+            : certificate.getMeasurements().stream()
+                .map(measurement -> RepeatabilityMeasurementRequest.builder()
+                    .location(measurement.getLocation())
+                    .diagonalReading(measurement.getDiagonalReading())
+                    .hardnessValue(measurement.getHardnessValue())
+                    .build())
+                .toList();
         return CertificateUpdateRequest.builder()
             .issueDate(certificate.getIssueDate())
             .assignedValue(certificate.getAssignedValue())
@@ -367,7 +402,15 @@ public class CertificateController {
             .authorizedSignatorySignaturePath(certificate.getAuthorizedSignatorySignaturePath())
             .isActive(certificate.getIsActive())
             .status(certificate.getCertificateStatus())
+            .measurements(measurements)
+            .replaceMeasurements(true)
             .build();
+    }
+
+    private CertificateCreateRequest createDefaultCreateRequest() {
+        CertificateCreateRequest request = new CertificateCreateRequest();
+        request.setMeasurements(new ArrayList<>(List.of(RepeatabilityMeasurementRequest.builder().build())));
+        return request;
     }
 
     private String resolveActor(Principal principal) {
