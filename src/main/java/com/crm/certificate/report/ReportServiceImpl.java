@@ -4,10 +4,12 @@ import com.crm.certificate.dto.CertificateFileResponse;
 import com.crm.certificate.entity.Certificate;
 import com.crm.certificate.entity.CertificateFile;
 import com.crm.certificate.entity.CertificateStatus;
-import com.crm.certificate.entity.RepeatabilityMeasurement;
 import com.crm.certificate.exception.CertificateNotFoundException;
 import com.crm.certificate.exception.PdfGenerationException;
 import com.crm.certificate.exception.StorageException;
+import com.crm.certificate.report.builder.CertificateReportContextBuilder;
+import com.crm.certificate.report.context.CertificateReportContext;
+import com.crm.certificate.report.context.ReportMeasurement;
 import com.crm.certificate.repository.CertificateFileRepository;
 import com.crm.certificate.repository.CertificateRepository;
 import com.crm.certificate.service.AuditActions;
@@ -46,17 +48,20 @@ public class ReportServiceImpl implements ReportService {
     private final CertificateRepository certificateRepository;
     private final CertificateFileRepository certificateFileRepository;
     private final AuditService auditService;
+    private final CertificateReportContextBuilder reportContextBuilder;
 
     private volatile JasperReport cachedReport;
 
     public ReportServiceImpl(
         CertificateRepository certificateRepository,
         CertificateFileRepository certificateFileRepository,
-        AuditService auditService
+        AuditService auditService,
+        CertificateReportContextBuilder reportContextBuilder
     ) {
         this.certificateRepository = certificateRepository;
         this.certificateFileRepository = certificateFileRepository;
         this.auditService = auditService;
+        this.reportContextBuilder = reportContextBuilder;
     }
 
     @Override
@@ -68,9 +73,10 @@ public class ReportServiceImpl implements ReportService {
         }
 
         try {
+            CertificateReportContext context = reportContextBuilder.build(certificate);
             JasperPrint print = JasperFillManager.fillReport(
                 getCompiledReport(),
-                buildParameters(certificate),
+                buildParameters(context),
                 new JREmptyDataSource(1)
             );
             return JasperExportManager.exportReportToPdf(print);
@@ -237,41 +243,66 @@ public class ReportServiceImpl implements ReportService {
         }
     }
 
-    private Map<String, Object> buildParameters(Certificate certificate) {
+    private Map<String, Object> buildParameters(CertificateReportContext context) {
         Map<String, Object> parameters = new HashMap<>();
-        parameters.put("certificateNumber", safeText(certificate.getCertificateNumber()));
-        parameters.put("serialNumber", safeText(certificate.getSerialNumber()));
-        parameters.put("issueDate", certificate.getIssueDate() == null ? "" : certificate.getIssueDate().toString());
-        parameters.put("assignedValue", formatNumber(certificate.getAssignedValue()));
-        parameters.put("uncertainty", formatNumber(certificate.getUncertainty()));
-        parameters.put("diameter", formatNumber(certificate.getDiameter()));
-        parameters.put("thickness", formatNumber(certificate.getThickness()));
-        parameters.put("status", certificate.getStatus() == null ? "" : certificate.getStatus().name());
-        parameters.put("templateCode", certificate.getCertificateTemplate() == null ? "" : safeText(certificate.getCertificateTemplate().getTemplateCode()));
-        parameters.put("signatoryName", safeText(certificate.getAuthorizedSignatoryName()));
-        parameters.put("signatoryTitle", safeText(certificate.getAuthorizedSignatoryTitle()));
-        parameters.put("signaturePath", safeText(certificate.getAuthorizedSignatorySignaturePath()));
-        parameters.put("measurementsText", buildMeasurementsText(certificate));
+        parameters.put("certificateNumber", context.summary().certificateNumber());
+        parameters.put("serialNumber", context.summary().serialNumber());
+        parameters.put("issueDate", context.summary().issueDate() == null ? "" : context.summary().issueDate().toString());
+        parameters.put("assignedValue", formatNumber(context.summary().assignedValue()));
+        parameters.put("uncertainty", formatNumber(context.summary().uncertainty()));
+        parameters.put("diameter", formatNumber(context.summary().diameter()));
+        parameters.put("thickness", formatNumber(context.summary().thickness()));
+        parameters.put("status", context.summary().status());
+        parameters.put("templateCode", context.summary().templateCode());
+        parameters.put("signatoryName", context.signatoryInformation().name());
+        parameters.put("signatoryTitle", context.signatoryInformation().title());
+        parameters.put("signaturePath", context.signatoryInformation().signaturePath());
+        parameters.put("measurementsText", buildMeasurementsText(context));
         parameters.put("generatedAt", DATE_TIME_FORMATTER.format(java.time.LocalDateTime.now()));
+        parameters.put("organizationName", context.organizationProfile().organizationName());
+        parameters.put("organizationAddress", context.organizationProfile().organizationAddress());
+        parameters.put("organizationWebsite", context.organizationProfile().organizationWebsite());
+        parameters.put("organizationEmail", context.organizationProfile().organizationEmail());
+        parameters.put("accreditationBody", context.accreditationProfile().accreditationBody());
+        parameters.put("accreditationNumber", context.accreditationProfile().accreditationNumber());
+        parameters.put("accreditationScope", context.accreditationProfile().accreditationScope());
+        parameters.put("logoPath", context.brandingAsset().logoPath());
+        parameters.put("headerImagePath", context.brandingAsset().headerImagePath());
+        parameters.put("footerImagePath", context.brandingAsset().footerImagePath());
+        parameters.put("watermarkPath", context.brandingAsset().watermarkPath());
+        parameters.put("templateVersion", context.templateVersion().version());
+        parameters.put("templateLanguage", context.templateVersion().language());
+        parameters.put("templateOrientation", context.templateVersion().orientation());
+        parameters.put("templatePaperSize", context.templateVersion().paperSize());
+        parameters.put("templateStatus", context.templateVersion().status());
+        parameters.put("templateApprovalStatus", context.templateVersion().approvalStatus());
+        parameters.put("templateJrxmlPath", context.templateVersion().jrxmlPath());
+        parameters.put("qrPayload", context.verificationInformation().qrPayload());
+        parameters.put("verificationUrl", context.verificationInformation().verificationUrl());
+        parameters.put("watermarkText", context.footer().watermarkText());
         return parameters;
     }
 
-    private String buildMeasurementsText(Certificate certificate) {
-        if (certificate.getRepeatabilityMeasurements() == null || certificate.getRepeatabilityMeasurements().isEmpty()) {
+    private String buildMeasurementsText(CertificateReportContext context) {
+        boolean hasMeasurements = context.measurementGroups().stream()
+            .anyMatch(group -> group.measurements() != null && !group.measurements().isEmpty());
+
+        if (!hasMeasurements) {
             return "No repeatability measurements recorded.";
         }
 
-        return certificate.getRepeatabilityMeasurements().stream()
+        return context.measurementGroups().stream()
+            .flatMap(group -> group.measurements().stream())
             .map(this::formatMeasurement)
             .collect(Collectors.joining("\n"));
     }
 
-    private String formatMeasurement(RepeatabilityMeasurement measurement) {
+    private String formatMeasurement(ReportMeasurement measurement) {
         return MessageFormat.format(
             "Location: {0} | Diagonal: {1} | Hardness: {2}",
-            safeText(measurement.getLocation()),
-            formatNumber(measurement.getDiagonalReading()),
-            formatNumber(measurement.getHardnessValue())
+            safeText(measurement.location()),
+            formatNumber(measurement.diagonalReading()),
+            formatNumber(measurement.hardnessValue())
         );
     }
 

@@ -10,6 +10,11 @@ import com.crm.certificate.entity.Certificate;
 import com.crm.certificate.entity.CertificateFile;
 import com.crm.certificate.entity.CertificateStatus;
 import com.crm.certificate.entity.CertificateTemplate;
+import com.crm.certificate.report.builder.CertificateReportContextBuilder;
+import com.crm.certificate.report.metadata.ReportMasterDataProperties;
+import com.crm.certificate.report.resolver.BrandingResolver;
+import com.crm.certificate.report.resolver.MasterDataResolver;
+import com.crm.certificate.report.resolver.TemplateResolver;
 import com.crm.certificate.repository.CertificateFileRepository;
 import com.crm.certificate.repository.CertificateRepository;
 import com.crm.certificate.service.AuditService;
@@ -36,7 +41,12 @@ class ReportServiceImplTest {
 
     @Test
     void generateAndSavePdfCompletesUnderFiveSecondsAndAuditsGeneration() {
-        ReportServiceImpl service = new ReportServiceImpl(certificateRepository, certificateFileRepository, auditService);
+        ReportServiceImpl service = new ReportServiceImpl(
+            certificateRepository,
+            certificateFileRepository,
+            auditService,
+            reportContextBuilder()
+        );
         Certificate certificate = sampleCertificate();
 
         given(certificateRepository.findById(1L)).willReturn(Optional.of(certificate));
@@ -76,6 +86,14 @@ class ReportServiceImplTest {
             .status(CertificateStatus.APPROVED)
             .isActive(true)
             .build();
+    }
+
+    private CertificateReportContextBuilder reportContextBuilder() {
+        ReportMasterDataProperties properties = new ReportMasterDataProperties();
+        MasterDataResolver masterDataResolver = new MasterDataResolver(properties);
+        TemplateResolver templateResolver = new TemplateResolver(masterDataResolver);
+        BrandingResolver brandingResolver = new BrandingResolver(masterDataResolver);
+        return new CertificateReportContextBuilder(templateResolver, brandingResolver, masterDataResolver);
     }
 }
 

@@ -2,7 +2,7 @@
 
 Spring Boot CRM module for creating, searching, verifying, and generating PDF certificates for certified reference materials.
 
-Runtime baseline: Java 17+, Spring Boot 3, MySQL in production, H2 for local preview.
+Runtime baseline: Java 21+, Spring Boot 3, MySQL in production, H2 for local preview.
 
 ## Run
 
@@ -13,6 +13,7 @@ Launch the app from PowerShell with the cached test classpath:
 ```
 
 If `tools/jdk21` is present, the launcher will use that Java 21 runtime automatically.
+For direct Maven or IDE runs, make sure `JAVA_HOME` also points to a Java 21 installation.
 In VS Code, use the `Launch CRM Application` configuration from `.vscode/launch.json`.
 
 ## Useful URLs

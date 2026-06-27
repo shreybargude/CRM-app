@@ -2,10 +2,10 @@
 
 ## Phase 0 - Master Data Foundation
 
-- [ ] T001 Define reusable master data concepts for organization profile, branding, certificate types, measurement units, standards library, signatories, and accreditation profile
-- [ ] T002 Map the enterprise master data concepts to existing backend inputs or configuration sources without redesigning CRUD workflows
-- [ ] T003 Define report template version and section metadata required for future publishing, preview, and governance
-- [ ] T004 Define the report input contract and certificate report context for JasperReports using the existing certificate, template, file, audit, and master data inputs
+- [X] T001 Define reusable master data concepts for organization profile, branding, certificate types, measurement units, standards library, signatories, and accreditation profile
+- [X] T002 Map the enterprise master data concepts to existing backend inputs or configuration sources without redesigning CRUD workflows
+- [X] T003 Define report template version and section metadata required for future publishing, preview, and governance
+- [X] T004 Define the report input contract and certificate report context for JasperReports using the existing certificate, template, file, audit, and master data inputs
 
 ## Phase 1 - Professional Report Foundation
 
