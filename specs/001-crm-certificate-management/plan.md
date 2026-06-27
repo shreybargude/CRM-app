@@ -50,7 +50,7 @@ specs/001-crm-certificate-management/
 ### Source Code (repository root)
 
 ```text
-src/main/java/com/example/demo/certificate/
+src/main/java/com/crm/certificate/
 ├── controller/
 ├── dto/
 ├── entity/
@@ -70,7 +70,7 @@ src/main/resources/
 │   └── certificate-template.jrxml
 ```
 
-**Structure Decision**: Use the existing single-module Spring Boot application and add a certificate feature package under `com.example.demo.certificate`. Store Thymeleaf views under `src/main/resources/templates/certificates` and JasperReports templates under `src/main/resources/reports`.
+**Structure Decision**: Use the existing single-module Spring Boot application and add a certificate feature package under `com.crm.certificate`. Store Thymeleaf views under `src/main/resources/templates/certificates` and JasperReports templates under `src/main/resources/reports`.
 
 ## Complexity Tracking
 

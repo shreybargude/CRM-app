@@ -5,8 +5,9 @@
             "type": "java",
             "name": "Launch CRM Application",
             "request": "launch",
-            "mainClass": "com.example.demo.CertificateManagementApplication",
+            "mainClass": "com.crm.certificate.CertificateManagementApplication",
             "projectName": "demo"
         }
     ]
 }
+
