@@ -94,11 +94,11 @@ public class MasterDataResolver {
             .toList();
 
         List<StandardsReference> standardsReferences = properties.getStandardReferences().stream()
-            .map(standard -> new StandardsReference(standard, "1", standard, "Reference standard"))
+            .map(this::toStandardsReference)
             .toList();
 
-        List<ReportSectionDefinition> sections = properties.getSectionCodes().stream()
-            .map(this::toSectionDefinition)
+        List<ReportSectionDefinition> sections = IntStream.range(0, properties.getSectionCodes().size())
+            .mapToObj(index -> toSectionDefinition(properties.getSectionCodes().get(index), index + 1))
             .toList();
 
         return new ReportMasterDataSnapshot(
@@ -115,8 +115,46 @@ public class MasterDataResolver {
         );
     }
 
-    private ReportSectionDefinition toSectionDefinition(String sectionCode) {
-        String normalized = StringUtils.hasText(sectionCode) ? sectionCode.trim() : "SECTION";
-        return new ReportSectionDefinition(normalized, normalized, true, 1, "VISIBLE");
+    private StandardsReference toStandardsReference(String definition) {
+        String raw = StringUtils.hasText(definition) ? definition.trim() : "STANDARD";
+        String[] parts = raw.split("\\|", -1);
+        String standardCode = sanitizePart(parts, 0, raw);
+        String revision = sanitizePart(parts, 1, "1");
+        String description = sanitizePart(parts, 2, standardCode);
+        String standardBody = sanitizePart(parts, 3, "Reference standard");
+        return new StandardsReference(standardCode, revision, description, standardBody);
+    }
+
+    private ReportSectionDefinition toSectionDefinition(String sectionCode, int index) {
+        String raw = StringUtils.hasText(sectionCode) ? sectionCode.trim() : "SECTION";
+        String[] parts = raw.split("\\|", -1);
+        String normalized = sanitizePart(parts, 0, raw);
+        boolean enabled = parts.length < 3 || !StringUtils.hasText(parts[2]) || Boolean.parseBoolean(parts[2].trim());
+        int displayOrder = parseInteger(sanitizePart(parts, 3, String.valueOf(index)), index);
+        String visibility = sanitizePart(parts, 4, enabled ? "VISIBLE" : "HIDDEN");
+        String sectionName = sanitizePart(parts, 1, humanizeSectionName(normalized));
+        return new ReportSectionDefinition(normalized, sectionName, enabled, displayOrder, visibility);
+    }
+
+    private String sanitizePart(String[] parts, int index, String fallback) {
+        if (parts.length <= index || !StringUtils.hasText(parts[index])) {
+            return fallback;
+        }
+        return parts[index].trim();
+    }
+
+    private int parseInteger(String value, int fallback) {
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException ex) {
+            return fallback;
+        }
+    }
+
+    private String humanizeSectionName(String sectionCode) {
+        if (!StringUtils.hasText(sectionCode)) {
+            return "Section";
+        }
+        return sectionCode.replace('_', ' ').replace('-', ' ');
     }
 }

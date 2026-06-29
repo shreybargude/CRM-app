@@ -23,18 +23,18 @@
 
 ## Phase 3 - Technical Certificate Layout
 
-- [ ] T013 Expand the report structure to include Certificate Header, Certificate Identity, Certificate Summary, Product Information, Purpose, Application, Scope, Traceability, Manufacturing Information, Environmental Conditions, Technical Characteristics, Technical Specifications, Measurement Results, Repeatability Measurements, Statistical Summary, Instructions For Use, Storage Information, Marking, Packaging, General Comments, References, Verification Information, Revision Information, Authorized Signatory, and Footer sections where configured
-- [ ] T014 Add certificate-type-specific layout rules for HV1, HV5, HV10, HV30, HRA, HRB, HRC, HBW, Brinell, Vickers, and Knoop
-- [ ] T015 Refine measurement table formatting for professional page breaks, column widths, repeatability row rendering, and measurement group support
-- [ ] T016 Add graceful empty-state rendering for missing optional report sections, missing repeatability measurements, or missing measurement groups
+- [X] T013 Expand the report structure to include Certificate Header, Certificate Identity, Certificate Summary, Product Information, Purpose, Application, Scope, Traceability, Manufacturing Information, Environmental Conditions, Technical Characteristics, Technical Specifications, Measurement Results, Repeatability Measurements, Statistical Summary, Instructions For Use, Storage Information, Marking, Packaging, General Comments, References, Verification Information, Revision Information, Authorized Signatory, and Footer sections where configured
+- [X] T014 Add certificate-type-specific layout rules for HV1, HV5, HV10, HV30, HRA, HRB, HRC, HBW, Brinell, Vickers, and Knoop
+- [X] T015 Refine measurement table formatting for professional page breaks, column widths, repeatability row rendering, and measurement group support
+- [X] T016 Add graceful empty-state rendering for missing optional report sections, missing repeatability measurements, or missing measurement groups
 
 ## Phase 4 - Template Architecture and Versioning Readiness
 
-- [ ] T017 Introduce template metadata resolution for selecting the correct report version from the existing certificate template concept
-- [ ] T018 Design section configuration support so report sections can be enabled, disabled, or reordered without changing CRUD workflows
-- [ ] T019 Add standards reference handling so ISO, ASTM, BIS, internal standards, and future standards can be supplied from a reusable standards library concept
-- [ ] T020 Add branding asset hooks for logo management, footer branding, customer branding, and future signature-management expansion
-- [ ] T021 Add multilingual template metadata, orientation, paper size, published flag, and approval status support
+- [X] T017 Introduce template metadata resolution for selecting the correct report version from the existing certificate template concept
+- [X] T018 Design section configuration support so report sections can be enabled, disabled, or reordered without changing CRUD workflows
+- [X] T019 Add standards reference handling so ISO, ASTM, BIS, internal standards, and future standards can be supplied from a reusable standards library concept
+- [X] T020 Add branding asset hooks for logo management, footer branding, customer branding, and future signature-management expansion
+- [X] T021 Add multilingual template metadata, orientation, paper size, published flag, and approval status support
 
 ## Phase 5 - Audit, Security, and Archival Integration
 

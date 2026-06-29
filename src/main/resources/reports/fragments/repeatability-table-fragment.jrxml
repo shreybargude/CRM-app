@@ -12,25 +12,32 @@
               bottomMargin="0"
               whenNoDataType="AllSectionsNoDetail"
               uuid="88888888-8888-8888-8888-888888888881">
+    <field name="groupName" class="java.lang.String"/>
     <field name="location" class="java.lang.String"/>
     <field name="diagonalReading" class="java.math.BigDecimal"/>
     <field name="hardnessValue" class="java.math.BigDecimal"/>
     <columnHeader>
         <band height="18">
             <staticText>
-                <reportElement x="0" y="0" width="200" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="88888888-8888-8888-8888-888888888882"/>
+                <reportElement x="0" y="0" width="120" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="88888888-8888-8888-8888-888888888882"/>
+                <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
+                <textElement><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[Group]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="120" y="0" width="170" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="88888888-8888-8888-8888-888888888889"/>
                 <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
                 <textElement><font size="8" isBold="true"/></textElement>
                 <text><![CDATA[Location]]></text>
             </staticText>
             <staticText>
-                <reportElement x="200" y="0" width="160" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="88888888-8888-8888-8888-888888888883"/>
+                <reportElement x="290" y="0" width="105" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="88888888-8888-8888-8888-888888888883"/>
                 <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
                 <textElement><font size="8" isBold="true"/></textElement>
                 <text><![CDATA[Diagonal Reading]]></text>
             </staticText>
             <staticText>
-                <reportElement x="360" y="0" width="143" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="88888888-8888-8888-8888-888888888884"/>
+                <reportElement x="395" y="0" width="108" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="88888888-8888-8888-8888-888888888884"/>
                 <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
                 <textElement><font size="8" isBold="true"/></textElement>
                 <text><![CDATA[Hardness Value]]></text>
@@ -40,19 +47,25 @@
     <detail>
         <band height="18">
             <textField>
-                <reportElement x="0" y="0" width="200" height="16" uuid="88888888-8888-8888-8888-888888888885"/>
+                <reportElement x="0" y="0" width="120" height="16" uuid="88888888-8888-8888-8888-888888888885"/>
+                <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{groupName}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="120" y="0" width="170" height="16" uuid="88888888-8888-8888-8888-888888888886"/>
                 <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
                 <textElement><font size="8"/></textElement>
                 <textFieldExpression><![CDATA[$F{location}]]></textFieldExpression>
             </textField>
             <textField>
-                <reportElement x="200" y="0" width="160" height="16" uuid="88888888-8888-8888-8888-888888888886"/>
+                <reportElement x="290" y="0" width="105" height="16" uuid="88888888-8888-8888-8888-888888888887"/>
                 <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
                 <textElement textAlignment="Right"><font size="8"/></textElement>
                 <textFieldExpression><![CDATA[$F{diagonalReading} == null ? "" : $F{diagonalReading}.stripTrailingZeros().toPlainString()]]></textFieldExpression>
             </textField>
             <textField>
-                <reportElement x="360" y="0" width="143" height="16" uuid="88888888-8888-8888-8888-888888888887"/>
+                <reportElement x="395" y="0" width="108" height="16" uuid="88888888-8888-8888-8888-888888888888"/>
                 <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
                 <textElement textAlignment="Right"><font size="8"/></textElement>
                 <textFieldExpression><![CDATA[$F{hardnessValue} == null ? "" : $F{hardnessValue}.stripTrailingZeros().toPlainString()]]></textFieldExpression>

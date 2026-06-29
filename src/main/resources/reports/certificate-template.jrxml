@@ -21,6 +21,7 @@
     <parameter name="status" class="java.lang.String"/>
     <parameter name="templateCode" class="java.lang.String"/>
     <parameter name="certificateType" class="java.lang.String"/>
+    <parameter name="certificateTypeLayoutLabel" class="java.lang.String"/>
     <parameter name="organizationBrandingText" class="java.lang.String"/>
     <parameter name="accreditationText" class="java.lang.String"/>
     <parameter name="standardsText" class="java.lang.String"/>
@@ -57,8 +58,10 @@
     <parameter name="watermarkText" class="java.lang.String"/>
     <parameter name="technicalSpecificationsSubreport" class="net.sf.jasperreports.engine.JasperReport"/>
     <parameter name="repeatabilitySubreport" class="net.sf.jasperreports.engine.JasperReport"/>
+    <parameter name="sectionsSubreport" class="net.sf.jasperreports.engine.JasperReport"/>
     <parameter name="technicalSpecificationsDataSource" class="net.sf.jasperreports.engine.JRDataSource"/>
     <parameter name="repeatabilityDataSource" class="net.sf.jasperreports.engine.JRDataSource"/>
+    <parameter name="sectionsDataSource" class="net.sf.jasperreports.engine.JRDataSource"/>
     <background>
         <band height="790">
             <textField isBlankWhenNull="true">
@@ -236,7 +239,7 @@
             </frame>
 
             <frame>
-                <reportElement x="0" y="132" width="535" height="154" mode="Opaque" backcolor="#FFFFFF" uuid="33333333-3333-3333-3333-333333333331"/>
+                <reportElement x="0" y="132" width="535" height="200" mode="Opaque" backcolor="#FFFFFF" uuid="33333333-3333-3333-3333-333333333331"/>
                 <box>
                     <pen lineWidth="0.5" lineColor="#D2E1DA"/>
                 </box>
@@ -307,10 +310,52 @@
                     <textElement><font size="9"/></textElement>
                     <textFieldExpression><![CDATA[$P{templateCode}]]></textFieldExpression>
                 </textField>
+                <staticText>
+                    <reportElement x="16" y="108" width="100" height="12" uuid="33333333-3333-3333-3333-333333333345"/>
+                    <textElement><font size="8" isBold="true"/></textElement>
+                    <text><![CDATA[Layout Profile]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="120" y="106" width="399" height="14" uuid="33333333-3333-3333-3333-333333333346"/>
+                    <textElement><font size="9"/></textElement>
+                    <textFieldExpression><![CDATA[$P{certificateTypeLayoutLabel}]]></textFieldExpression>
+                </textField>
+                <staticText>
+                    <reportElement x="16" y="130" width="100" height="12" uuid="33333333-3333-3333-3333-333333333347"/>
+                    <textElement><font size="8" isBold="true"/></textElement>
+                    <text><![CDATA[Standards]]></text>
+                </staticText>
+                <textField isStretchWithOverflow="true">
+                    <reportElement x="120" y="128" width="399" height="28" uuid="33333333-3333-3333-3333-333333333348"/>
+                    <textElement>
+                        <font size="8"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[$P{standardsText}]]></textFieldExpression>
+                </textField>
+                <staticText>
+                    <reportElement x="16" y="160" width="100" height="12" uuid="33333333-3333-3333-3333-333333333349"/>
+                    <textElement><font size="8" isBold="true"/></textElement>
+                    <text><![CDATA[Template Meta]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="120" y="158" width="399" height="14" uuid="33333333-3333-3333-3333-333333333350"/>
+                    <textElement><font size="8"/></textElement>
+                    <textFieldExpression><![CDATA[$P{templateLanguage} + " | " + $P{templateOrientation} + " | " + $P{templatePaperSize} + " | " + $P{templateStatus} + " | " + $P{templateApprovalStatus} + ($P{templateJrxmlPath} == null ? "" : " | " + $P{templateJrxmlPath})]]></textFieldExpression>
+                </textField>
+                <staticText>
+                    <reportElement x="16" y="178" width="100" height="12" uuid="33333333-3333-3333-3333-333333333351"/>
+                    <textElement><font size="8" isBold="true"/></textElement>
+                    <text><![CDATA[Branding]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="120" y="176" width="399" height="14" uuid="33333333-3333-3333-3333-333333333352"/>
+                    <textElement><font size="8"/></textElement>
+                    <textFieldExpression><![CDATA["Logo=" + $P{logoPath} + " | Header=" + $P{headerImagePath} + " | Footer=" + $P{footerImagePath} + " | Signature=" + $P{signaturePath}]]></textFieldExpression>
+                </textField>
             </frame>
 
             <frame>
-                <reportElement x="0" y="302" width="535" height="154" mode="Opaque" backcolor="#FFFFFF" uuid="44444444-4444-4444-4444-444444444441"/>
+                <reportElement x="0" y="340" width="535" height="180" mode="Opaque" backcolor="#FFFFFF" uuid="44444444-4444-4444-4444-444444444441"/>
                 <box>
                     <pen lineWidth="0.5" lineColor="#D2E1DA"/>
                 </box>
@@ -326,10 +371,22 @@
                     <dataSourceExpression><![CDATA[$P{technicalSpecificationsDataSource}]]></dataSourceExpression>
                     <subreportExpression><![CDATA[$P{technicalSpecificationsSubreport}]]></subreportExpression>
                 </subreport>
+                <staticText>
+                    <reportElement x="16" y="148" width="250" height="16" uuid="44444444-4444-4444-4444-444444444444"/>
+                    <textElement>
+                        <font size="11" isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[Configured Sections]]></text>
+                </staticText>
+                <subreport>
+                    <reportElement x="16" y="168" width="503" height="8" uuid="44444444-4444-4444-4444-444444444445"/>
+                    <dataSourceExpression><![CDATA[$P{sectionsDataSource}]]></dataSourceExpression>
+                    <subreportExpression><![CDATA[$P{sectionsSubreport}]]></subreportExpression>
+                </subreport>
             </frame>
 
             <frame>
-                <reportElement x="0" y="472" width="535" height="156" mode="Opaque" backcolor="#FFFFFF" uuid="55555555-5555-5555-5555-555555555551"/>
+                <reportElement x="0" y="528" width="535" height="116" mode="Opaque" backcolor="#FFFFFF" uuid="55555555-5555-5555-5555-555555555551"/>
                 <box>
                     <pen lineWidth="0.5" lineColor="#D2E1DA"/>
                 </box>
@@ -340,14 +397,21 @@
                     </textElement>
                     <text><![CDATA[Repeatability Measurements]]></text>
                 </staticText>
+                <textField isStretchWithOverflow="true">
+                    <reportElement x="16" y="32" width="503" height="20" uuid="55555555-5555-5555-5555-555555555554"/>
+                    <textElement>
+                        <font size="8" isItalic="true"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[$P{measurementsText}]]></textFieldExpression>
+                </textField>
                 <subreport>
-                    <reportElement x="16" y="34" width="503" height="112" uuid="55555555-5555-5555-5555-555555555553"/>
+                    <reportElement x="16" y="56" width="503" height="58" uuid="55555555-5555-5555-5555-555555555553"/>
                     <dataSourceExpression><![CDATA[$P{repeatabilityDataSource}]]></dataSourceExpression>
                     <subreportExpression><![CDATA[$P{repeatabilitySubreport}]]></subreportExpression>
                 </subreport>
             </frame>
             <frame>
-                <reportElement x="0" y="640" width="260" height="108" mode="Opaque" backcolor="#F8FBF9" uuid="66666666-6666-6666-6666-666666666671"/>
+                <reportElement x="0" y="652" width="260" height="108" mode="Opaque" backcolor="#F8FBF9" uuid="66666666-6666-6666-6666-666666666671"/>
                 <box>
                     <pen lineWidth="0.5" lineColor="#D2E1DA"/>
                 </box>
@@ -378,7 +442,7 @@
                 </textField>
             </frame>
             <frame>
-                <reportElement x="275" y="640" width="260" height="108" mode="Opaque" backcolor="#F8FBF9" uuid="77777777-7777-7777-7777-777777777781"/>
+                <reportElement x="275" y="652" width="260" height="108" mode="Opaque" backcolor="#F8FBF9" uuid="77777777-7777-7777-7777-777777777781"/>
                 <box>
                     <pen lineWidth="0.5" lineColor="#D2E1DA"/>
                 </box>

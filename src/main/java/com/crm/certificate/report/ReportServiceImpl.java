@@ -59,6 +59,7 @@ public class ReportServiceImpl implements ReportService {
     private volatile JasperReport cachedReport;
     private volatile JasperReport cachedTechnicalSpecificationsReport;
     private volatile JasperReport cachedRepeatabilityReport;
+    private volatile JasperReport cachedSectionsReport;
 
     public ReportServiceImpl(
         CertificateRepository certificateRepository,
@@ -270,6 +271,20 @@ public class ReportServiceImpl implements ReportService {
         }
     }
 
+    private JasperReport getCompiledSectionsReport() {
+        JasperReport report = cachedSectionsReport;
+        if (report != null) {
+            return report;
+        }
+
+        synchronized (this) {
+            if (cachedSectionsReport == null) {
+                cachedSectionsReport = compileFragment("reports/fragments/sections-fragment.jrxml");
+            }
+            return cachedSectionsReport;
+        }
+    }
+
     private JasperReport compileReport() {
         ClassPathResource resource = new ClassPathResource("reports/certificate-template.jrxml");
         try (InputStream inputStream = resource.getInputStream()) {
@@ -299,6 +314,7 @@ public class ReportServiceImpl implements ReportService {
         parameters.put("thickness", formatNumber(context.summary().thickness()));
         parameters.put("status", context.summary().status());
         parameters.put("templateCode", context.summary().templateCode());
+        parameters.put("certificateTypeLayoutLabel", resolveCertificateTypeLayoutLabel(context.summary().templateCode()));
         parameters.put("signatoryName", context.signatoryInformation().name());
         parameters.put("signatoryTitle", context.signatoryInformation().title());
         parameters.put("signatoryQualification", context.signatoryInformation().qualification());
@@ -337,8 +353,10 @@ public class ReportServiceImpl implements ReportService {
         parameters.put("watermarkText", resolveWatermarkText(context.summary().status(), context));
         parameters.put("technicalSpecificationsDataSource", new JRMapCollectionDataSource(toTechnicalSpecificationMaps(context)));
         parameters.put("repeatabilityDataSource", new JRMapCollectionDataSource(toMeasurementMaps(context)));
+        parameters.put("sectionsDataSource", new JRMapCollectionDataSource(toSectionMaps(context)));
         parameters.put("technicalSpecificationsSubreport", getCompiledTechnicalSpecificationsReport());
         parameters.put("repeatabilitySubreport", getCompiledRepeatabilityReport());
+        parameters.put("sectionsSubreport", getCompiledSectionsReport());
         return parameters;
     }
 
@@ -382,6 +400,21 @@ public class ReportServiceImpl implements ReportService {
         return StringUtils.hasText(signaturePath) ? "Signature on file" : "Signature pending";
     }
 
+    private String resolveCertificateTypeLayoutLabel(String templateCode) {
+        if (!StringUtils.hasText(templateCode)) {
+            return "General Laboratory Layout";
+        }
+
+        return switch (templateCode.trim().toUpperCase()) {
+            case "HV1", "HV5", "HV10", "HV30" -> "Microhardness Layout";
+            case "HRA", "HRB", "HRC" -> "Rockwell Layout";
+            case "HBW", "BRINELL" -> "Brinell Layout";
+            case "VICKERS" -> "Vickers Layout";
+            case "KNOOP" -> "Knoop Layout";
+            default -> "General Laboratory Layout";
+        };
+    }
+
     private BufferedImage buildQrCodeImage(String payload) {
         String effectivePayload = StringUtils.hasText(payload) ? payload : "CERT:UNKNOWN";
         try {
@@ -423,12 +456,26 @@ public class ReportServiceImpl implements ReportService {
 
     private List<Map<String, ?>> toMeasurementMaps(CertificateReportContext context) {
         return context.measurementGroups().stream()
-            .flatMap(group -> group.measurements().stream())
-            .map(measurement -> {
+            .flatMap(group -> group.measurements().stream().map(measurement -> {
                 Map<String, Object> row = new HashMap<>();
+                row.put("groupName", group.name());
                 row.put("location", measurement.location());
                 row.put("diagonalReading", measurement.diagonalReading());
                 row.put("hardnessValue", measurement.hardnessValue());
+                return row;
+            }))
+            .collect(Collectors.toList());
+    }
+
+    private List<Map<String, ?>> toSectionMaps(CertificateReportContext context) {
+        return context.sections().stream()
+            .map(section -> {
+                Map<String, Object> row = new HashMap<>();
+                row.put("sectionCode", section.sectionCode());
+                row.put("sectionName", section.sectionName());
+                row.put("enabled", section.enabled());
+                row.put("displayOrder", section.displayOrder());
+                row.put("visibility", section.visibility());
                 return row;
             })
             .collect(Collectors.toList());
