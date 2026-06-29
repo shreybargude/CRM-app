@@ -20,6 +20,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 import com.crm.certificate.config.SecurityConfig;
 
@@ -73,6 +74,20 @@ class VerificationControllerTest {
             .andExpect(jsonPath("$.metadata.validityStatus").value("NOT_FOUND"));
 
         verify(auditService).logAuditEvent(isNull(), eq("VERIFY"), eq("operator"), any(String.class));
+    }
+
+    @Test
+    @WithAnonymousUser
+    void verifyEndpointRedirectsToLoginWhenUnauthenticated() throws Exception {
+        mockMvc.perform(get("/verify/DMT-HV1-2026-001"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(username = "viewer", roles = {"VIEWER"})
+    void verifyEndpointIsForbiddenForViewerRole() throws Exception {
+        mockMvc.perform(get("/verify/DMT-HV1-2026-001"))
+            .andExpect(status().isForbidden());
     }
 }
 

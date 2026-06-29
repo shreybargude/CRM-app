@@ -44,6 +44,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.security.test.context.support.WithAnonymousUser;
 import org.springframework.security.test.context.support.WithMockUser;
 
 @WebMvcTest(CertificateController.class)
@@ -210,6 +211,20 @@ class CertificateControllerTest {
     }
 
     @Test
+    void previewPdfGeneratesAndServesLatestVersionWhenMissing() throws Exception {
+        given(reportService.getPdfFile(1L, null)).willReturn(Optional.empty(), Optional.of(samplePdfBytes()));
+        given(reportService.getLatestPdfFile(1L)).willReturn(Optional.of(sampleFileResponse(1L, 2)));
+
+        mockMvc.perform(get("/certificates/1/pdf"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+            .andExpect(content().bytes(samplePdfBytes()));
+
+        verify(reportService).generateAndSavePdf(1L, "operator");
+        verify(auditService).logAuditEvent(eq(1L), eq("PDF_PREVIEWED"), eq("operator"), any(String.class));
+    }
+
+    @Test
     void downloadPdfReturnsAttachment() throws Exception {
         given(reportService.getPdfFile(1L, null)).willReturn(Optional.of(samplePdfBytes()));
         given(reportService.getLatestPdfFile(1L)).willReturn(Optional.of(sampleFileResponse(1L, 1)));
@@ -249,6 +264,34 @@ class CertificateControllerTest {
             .andExpect(content().bytes(samplePdfBytes()));
 
         verify(auditService).logAuditEvent(eq(1L), eq("PDF_DOWNLOADED"), eq("operator"), any(String.class));
+    }
+
+    @Test
+    void versionedPdfPreviewReturnsInlinePdf() throws Exception {
+        given(reportService.getPdfFile(1L, 2)).willReturn(Optional.of(samplePdfBytes()));
+        given(reportService.getPdfVersionHistory(1L)).willReturn(List.of(sampleFileResponse(1L, 2), sampleFileResponse(1L, 1)));
+
+        mockMvc.perform(get("/certificates/1/files/2/preview"))
+            .andExpect(status().isOk())
+            .andExpect(content().contentType(MediaType.APPLICATION_PDF))
+            .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("inline")))
+            .andExpect(content().bytes(samplePdfBytes()));
+
+        verify(auditService).logAuditEvent(eq(1L), eq("PDF_PREVIEWED"), eq("operator"), any(String.class));
+    }
+
+    @Test
+    @WithAnonymousUser
+    void previewPdfRedirectsToLoginWhenUnauthenticated() throws Exception {
+        mockMvc.perform(get("/certificates/1/pdf"))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(username = "viewer", roles = {"VIEWER"})
+    void previewPdfIsForbiddenForViewerRole() throws Exception {
+        mockMvc.perform(get("/certificates/1/pdf"))
+            .andExpect(status().isForbidden());
     }
 
     @Test

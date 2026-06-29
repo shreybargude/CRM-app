@@ -38,16 +38,16 @@
 
 ## Phase 5 - Audit, Security, and Archival Integration
 
-- [ ] T022 Ensure report generation, download, print, and view actions continue to emit audit events using the existing audit framework
-- [ ] T023 Preserve existing security and verification behavior for all report entry points
-- [ ] T024 Add revision history metadata handling for reissued or superseded certificates
+- [X] T022 Ensure report generation, download, print, and view actions continue to emit audit events using the existing audit framework
+- [X] T023 Preserve existing security and verification behavior for all report entry points
+- [X] T024 Add revision history metadata handling for reissued or superseded certificates
 
 ## Phase 6 - Tests and Validation
 
-- [ ] T025 Add report rendering tests that validate branding, section presence, QR placement, and repeatability table output
-- [ ] T026 Add regression tests for certificate-type routing, archival file creation, versioned PDF retrieval, and section configuration
-- [ ] T027 Add performance-oriented report tests to confirm standard certificate generation remains practical under normal local conditions
-- [ ] T028 Add architecture verification tests or documentation checks for master data, standards, watermark, and template version concepts
+- [X] T025 Add report rendering tests that validate branding, section presence, QR placement, and repeatability table output
+- [X] T026 Add regression tests for certificate-type routing, archival file creation, versioned PDF retrieval, and section configuration
+- [X] T027 Add performance-oriented report tests to confirm standard certificate generation remains practical under normal local conditions
+- [X] T028 Add architecture verification tests or documentation checks for master data, standards, watermark, and template version concepts
 
 ## Dependencies
 

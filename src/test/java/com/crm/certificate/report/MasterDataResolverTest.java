@@ -64,4 +64,19 @@ class MasterDataResolverTest {
         assertThat(resolved.approvalStatus()).isEqualTo("APPROVED");
         assertThat(resolved.jrxmlPath()).isEqualTo("reports/custom-hv1-template.jrxml");
     }
+
+    @Test
+    void snapshotRetainsWatermarkTemplateAndMasterDataConcepts() {
+        ReportMasterDataProperties properties = new ReportMasterDataProperties();
+
+        ReportMasterDataSnapshot snapshot = new MasterDataResolver(properties).resolve();
+
+        assertThat(snapshot.organizationProfile().organizationName()).isEqualTo("CRM Laboratory Services");
+        assertThat(snapshot.brandingAsset().watermarkPath()).isEqualTo("/static/images/watermark.png");
+        assertThat(snapshot.templateVersion().templateCode()).isEqualTo("CERT");
+        assertThat(snapshot.templateVersion().published()).isTrue();
+        assertThat(snapshot.watermarkProfile().displayText()).isEqualTo("Approved");
+        assertThat(snapshot.certificateTypes()).isNotEmpty();
+        assertThat(snapshot.measurementUnits()).isNotEmpty();
+    }
 }

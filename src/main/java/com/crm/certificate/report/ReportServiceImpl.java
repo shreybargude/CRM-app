@@ -85,7 +85,7 @@ public class ReportServiceImpl implements ReportService {
             CertificateReportContext context = reportContextBuilder.build(certificate);
             JasperPrint print = JasperFillManager.fillReport(
                 getCompiledReport(),
-                buildParameters(context),
+                buildParameters(context, certificate.getId()),
                 new JREmptyDataSource(1)
             );
             return JasperExportManager.exportReportToPdf(print);
@@ -303,8 +303,12 @@ public class ReportServiceImpl implements ReportService {
         }
     }
 
-    private Map<String, Object> buildParameters(CertificateReportContext context) {
+    private Map<String, Object> buildParameters(CertificateReportContext context, Long certificateId) {
         Map<String, Object> parameters = new HashMap<>();
+        List<CertificateFile> revisionHistory = certificateId == null
+            ? List.of()
+            : certificateFileRepository.findByCertificateIdOrderByVersionDesc(certificateId);
+        int nextVersion = revisionHistory.isEmpty() ? 1 : revisionHistory.get(0).getFileVersion() + 1;
         parameters.put("certificateNumber", context.summary().certificateNumber());
         parameters.put("serialNumber", context.summary().serialNumber());
         parameters.put("issueDate", context.summary().issueDate() == null ? "" : context.summary().issueDate().toString());
@@ -351,6 +355,8 @@ public class ReportServiceImpl implements ReportService {
         parameters.put("verificationUrl", context.verificationInformation().verificationUrl());
         parameters.put("qrCodeImage", buildQrCodeImage(context.verificationInformation().qrPayload()));
         parameters.put("watermarkText", resolveWatermarkText(context.summary().status(), context));
+        parameters.put("revisionSummary", buildRevisionSummary(revisionHistory, nextVersion));
+        parameters.put("revisionHistorySummary", buildRevisionHistorySummary(revisionHistory));
         parameters.put("technicalSpecificationsDataSource", new JRMapCollectionDataSource(toTechnicalSpecificationMaps(context)));
         parameters.put("repeatabilityDataSource", new JRMapCollectionDataSource(toMeasurementMaps(context)));
         parameters.put("sectionsDataSource", new JRMapCollectionDataSource(toSectionMaps(context)));
@@ -358,6 +364,29 @@ public class ReportServiceImpl implements ReportService {
         parameters.put("repeatabilitySubreport", getCompiledRepeatabilityReport());
         parameters.put("sectionsSubreport", getCompiledSectionsReport());
         return parameters;
+    }
+
+    private String buildRevisionSummary(List<CertificateFile> revisionHistory, int nextVersion) {
+        if (revisionHistory.isEmpty()) {
+            return "Revision: Initial issue";
+        }
+        CertificateFile previousRevision = revisionHistory.get(0);
+        return "Revision: v" + nextVersion + " replaces v" + previousRevision.getFileVersion();
+    }
+
+    private String buildRevisionHistorySummary(List<CertificateFile> revisionHistory) {
+        if (revisionHistory.isEmpty()) {
+            return "Revision history: No superseded revisions on record";
+        }
+        CertificateFile previousRevision = revisionHistory.get(0);
+        String generatedAt = previousRevision.getGeneratedAt() == null
+            ? "unknown date"
+            : DATE_TIME_FORMATTER.format(previousRevision.getGeneratedAt());
+        return "Revision history: " + revisionHistory.size()
+            + " prior revision(s); latest superseded version v"
+            + previousRevision.getFileVersion()
+            + " generated "
+            + generatedAt;
     }
 
     private String buildMeasurementsText(CertificateReportContext context) {
