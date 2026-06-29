@@ -33,6 +33,7 @@ import net.sf.jasperreports.engine.JasperPrint;
 import net.sf.jasperreports.engine.JasperReport;
 import net.sf.jasperreports.engine.JRException;
 import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.data.JRMapCollectionDataSource;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,6 +52,8 @@ public class ReportServiceImpl implements ReportService {
     private final CertificateReportContextBuilder reportContextBuilder;
 
     private volatile JasperReport cachedReport;
+    private volatile JasperReport cachedTechnicalSpecificationsReport;
+    private volatile JasperReport cachedRepeatabilityReport;
 
     public ReportServiceImpl(
         CertificateRepository certificateRepository,
@@ -234,12 +237,49 @@ public class ReportServiceImpl implements ReportService {
         }
     }
 
+    private JasperReport getCompiledTechnicalSpecificationsReport() {
+        JasperReport report = cachedTechnicalSpecificationsReport;
+        if (report != null) {
+            return report;
+        }
+
+        synchronized (this) {
+            if (cachedTechnicalSpecificationsReport == null) {
+                cachedTechnicalSpecificationsReport = compileFragment("reports/fragments/technical-specifications-fragment.jrxml");
+            }
+            return cachedTechnicalSpecificationsReport;
+        }
+    }
+
+    private JasperReport getCompiledRepeatabilityReport() {
+        JasperReport report = cachedRepeatabilityReport;
+        if (report != null) {
+            return report;
+        }
+
+        synchronized (this) {
+            if (cachedRepeatabilityReport == null) {
+                cachedRepeatabilityReport = compileFragment("reports/fragments/repeatability-table-fragment.jrxml");
+            }
+            return cachedRepeatabilityReport;
+        }
+    }
+
     private JasperReport compileReport() {
         ClassPathResource resource = new ClassPathResource("reports/certificate-template.jrxml");
         try (InputStream inputStream = resource.getInputStream()) {
             return JasperCompileManager.compileReport(inputStream);
         } catch (IOException | JRException ex) {
             throw new PdfGenerationException("Unable to load certificate report template", ex);
+        }
+    }
+
+    private JasperReport compileFragment(String path) {
+        ClassPathResource resource = new ClassPathResource(path);
+        try (InputStream inputStream = resource.getInputStream()) {
+            return JasperCompileManager.compileReport(inputStream);
+        } catch (IOException | JRException ex) {
+            throw new PdfGenerationException("Unable to load certificate report fragment: " + path, ex);
         }
     }
 
@@ -257,8 +297,14 @@ public class ReportServiceImpl implements ReportService {
         parameters.put("signatoryName", context.signatoryInformation().name());
         parameters.put("signatoryTitle", context.signatoryInformation().title());
         parameters.put("signaturePath", context.signatoryInformation().signaturePath());
+        parameters.put("certificateType", context.templateVersion().templateCode());
+        parameters.put("organizationBrandingText", buildOrganizationBrandingText(context));
+        parameters.put("accreditationText", buildAccreditationText(context));
+        parameters.put("standardsText", buildStandardsText(context));
         parameters.put("measurementsText", buildMeasurementsText(context));
-        parameters.put("generatedAt", DATE_TIME_FORMATTER.format(java.time.LocalDateTime.now()));
+        String generatedDate = DATE_TIME_FORMATTER.format(java.time.LocalDateTime.now());
+        parameters.put("generatedAt", generatedDate);
+        parameters.put("generatedDate", generatedDate);
         parameters.put("organizationName", context.organizationProfile().organizationName());
         parameters.put("organizationAddress", context.organizationProfile().organizationAddress());
         parameters.put("organizationWebsite", context.organizationProfile().organizationWebsite());
@@ -280,6 +326,10 @@ public class ReportServiceImpl implements ReportService {
         parameters.put("qrPayload", context.verificationInformation().qrPayload());
         parameters.put("verificationUrl", context.verificationInformation().verificationUrl());
         parameters.put("watermarkText", context.footer().watermarkText());
+        parameters.put("technicalSpecificationsDataSource", new JRMapCollectionDataSource(toTechnicalSpecificationMaps(context)));
+        parameters.put("repeatabilityDataSource", new JRMapCollectionDataSource(toMeasurementMaps(context)));
+        parameters.put("technicalSpecificationsSubreport", getCompiledTechnicalSpecificationsReport());
+        parameters.put("repeatabilitySubreport", getCompiledRepeatabilityReport());
         return parameters;
     }
 
@@ -295,6 +345,55 @@ public class ReportServiceImpl implements ReportService {
             .flatMap(group -> group.measurements().stream())
             .map(this::formatMeasurement)
             .collect(Collectors.joining("\n"));
+    }
+
+    private String buildOrganizationBrandingText(CertificateReportContext context) {
+        return context.organizationProfile().organizationName() + " | " + context.organizationProfile().organizationWebsite();
+    }
+
+    private String buildAccreditationText(CertificateReportContext context) {
+        return context.accreditationProfile().accreditationBody()
+            + " "
+            + context.accreditationProfile().accreditationNumber()
+            + " | "
+            + context.accreditationProfile().accreditationScope();
+    }
+
+    private String buildStandardsText(CertificateReportContext context) {
+        if (context.standardsReferences().isEmpty()) {
+            return "Standards references not configured.";
+        }
+
+        return context.standardsReferences().stream()
+            .map(reference -> reference.standardCode() + " - " + reference.description())
+            .collect(Collectors.joining(" | "));
+    }
+
+    private List<Map<String, ?>> toTechnicalSpecificationMaps(CertificateReportContext context) {
+        return context.technicalSpecifications().stream()
+            .map(spec -> {
+                Map<String, Object> row = new HashMap<>();
+                row.put("name", spec.name());
+                row.put("value", spec.value());
+                row.put("unit", spec.unit());
+                row.put("displayOrder", spec.displayOrder());
+                row.put("visible", spec.visible());
+                return row;
+            })
+            .collect(Collectors.toList());
+    }
+
+    private List<Map<String, ?>> toMeasurementMaps(CertificateReportContext context) {
+        return context.measurementGroups().stream()
+            .flatMap(group -> group.measurements().stream())
+            .map(measurement -> {
+                Map<String, Object> row = new HashMap<>();
+                row.put("location", measurement.location());
+                row.put("diagonalReading", measurement.diagonalReading());
+                row.put("hardnessValue", measurement.hardnessValue());
+                return row;
+            })
+            .collect(Collectors.toList());
     }
 
     private String formatMeasurement(ReportMeasurement measurement) {
@@ -348,5 +447,3 @@ public class ReportServiceImpl implements ReportService {
         return (actor == null || actor.isBlank()) ? AuditActions.SYSTEM_ACTOR : actor;
     }
 }
-
-

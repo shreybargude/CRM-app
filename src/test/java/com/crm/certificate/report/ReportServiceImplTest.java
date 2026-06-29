@@ -19,6 +19,7 @@ import com.crm.certificate.repository.CertificateFileRepository;
 import com.crm.certificate.repository.CertificateRepository;
 import com.crm.certificate.service.AuditService;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.Optional;
@@ -48,6 +49,7 @@ class ReportServiceImplTest {
             reportContextBuilder()
         );
         Certificate certificate = sampleCertificate();
+        byte[] pdfBytes = service.generateCertificatePdf(certificate);
 
         given(certificateRepository.findById(1L)).willReturn(Optional.of(certificate));
         given(certificateFileRepository.findFirstByCertificate_IdOrderByFileVersionDesc(1L)).willReturn(Optional.empty());
@@ -59,6 +61,7 @@ class ReportServiceImplTest {
 
         var response = assertTimeoutPreemptively(Duration.ofSeconds(10), () -> service.generateAndSavePdf(1L));
 
+        assertThat(new String(pdfBytes, StandardCharsets.ISO_8859_1)).startsWith("%PDF");
         assertThat(response.getFileName()).isEqualTo("DMT-HV1-2026-001-v1.pdf");
         assertThat(response.getFileSize()).isPositive();
         verify(auditService).logAuditEvent(1L, "PDF_GENERATED", "system",

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="technical-specifications-fragment"
+              pageWidth="503"
+              pageHeight="160"
+              columnWidth="503"
+              leftMargin="0"
+              rightMargin="0"
+              topMargin="0"
+              bottomMargin="0"
+              whenNoDataType="AllSectionsNoDetail"
+              uuid="77777777-7777-7777-7777-777777777771">
+    <field name="name" class="java.lang.String"/>
+    <field name="value" class="java.lang.String"/>
+    <field name="unit" class="java.lang.String"/>
+    <field name="displayOrder" class="java.lang.Integer"/>
+    <field name="visible" class="java.lang.Boolean"/>
+    <columnHeader>
+        <band height="18">
+            <staticText>
+                <reportElement x="0" y="0" width="225" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="77777777-7777-7777-7777-777777777772"/>
+                <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
+                <textElement><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[Parameter]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="225" y="0" width="185" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="77777777-7777-7777-7777-777777777773"/>
+                <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
+                <textElement><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[Value]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="410" y="0" width="93" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="77777777-7777-7777-7777-777777777774"/>
+                <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
+                <textElement><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[Unit]]></text>
+            </staticText>
+        </band>
+    </columnHeader>
+    <detail>
+        <band height="18">
+            <textField>
+                <reportElement x="0" y="0" width="225" height="16" uuid="77777777-7777-7777-7777-777777777775"/>
+                <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{name}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="225" y="0" width="185" height="16" uuid="77777777-7777-7777-7777-777777777776"/>
+                <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{value}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="410" y="0" width="93" height="16" uuid="77777777-7777-7777-7777-777777777777"/>
+                <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{unit}]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+    <noData>
+        <band height="18">
+            <staticText>
+                <reportElement x="0" y="0" width="503" height="16" uuid="77777777-7777-7777-7777-777777777778"/>
+                <textElement textAlignment="Center">
+                    <font size="8" isItalic="true"/>
+                </textElement>
+                <text><![CDATA[No technical specification data available.]]></text>
+            </staticText>
+        </band>
+    </noData>
+</jasperReport>

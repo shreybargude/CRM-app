@@ -9,10 +9,10 @@
 
 ## Phase 1 - Professional Report Foundation
 
-- [ ] T005 Create or refine the base professional certificate JRXML layout for A4 output with branded header, summary, and certificate identity sections
-- [ ] T006 Add reusable report fragments or subreports for measurement results and repeatability tables
-- [ ] T007 Add report parameters for organization branding, accreditation text, certificate type, standards references, and generated date
-- [ ] T008 Add page numbers, header/footer structure, and print-optimized spacing for multi-page output
+- [X] T005 Create or refine the base professional certificate JRXML layout for A4 output with branded header, summary, and certificate identity sections
+- [X] T006 Add reusable report fragments or subreports for measurement results and repeatability tables
+- [X] T007 Add report parameters for organization branding, accreditation text, certificate type, standards references, and generated date
+- [X] T008 Add page numbers, header/footer structure, and print-optimized spacing for multi-page output
 
 ## Phase 2 - Verification and Signatory Experience
 

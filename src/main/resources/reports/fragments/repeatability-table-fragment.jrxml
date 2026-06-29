@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="repeatability-table-fragment"
+              pageWidth="503"
+              pageHeight="160"
+              columnWidth="503"
+              leftMargin="0"
+              rightMargin="0"
+              topMargin="0"
+              bottomMargin="0"
+              whenNoDataType="AllSectionsNoDetail"
+              uuid="88888888-8888-8888-8888-888888888881">
+    <field name="location" class="java.lang.String"/>
+    <field name="diagonalReading" class="java.math.BigDecimal"/>
+    <field name="hardnessValue" class="java.math.BigDecimal"/>
+    <columnHeader>
+        <band height="18">
+            <staticText>
+                <reportElement x="0" y="0" width="200" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="88888888-8888-8888-8888-888888888882"/>
+                <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
+                <textElement><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[Location]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="200" y="0" width="160" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="88888888-8888-8888-8888-888888888883"/>
+                <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
+                <textElement><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[Diagonal Reading]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="360" y="0" width="143" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="88888888-8888-8888-8888-888888888884"/>
+                <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
+                <textElement><font size="8" isBold="true"/></textElement>
+                <text><![CDATA[Hardness Value]]></text>
+            </staticText>
+        </band>
+    </columnHeader>
+    <detail>
+        <band height="18">
+            <textField>
+                <reportElement x="0" y="0" width="200" height="16" uuid="88888888-8888-8888-8888-888888888885"/>
+                <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
+                <textElement><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{location}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="200" y="0" width="160" height="16" uuid="88888888-8888-8888-8888-888888888886"/>
+                <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
+                <textElement textAlignment="Right"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{diagonalReading} == null ? "" : $F{diagonalReading}.stripTrailingZeros().toPlainString()]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="360" y="0" width="143" height="16" uuid="88888888-8888-8888-8888-888888888887"/>
+                <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
+                <textElement textAlignment="Right"><font size="8"/></textElement>
+                <textFieldExpression><![CDATA[$F{hardnessValue} == null ? "" : $F{hardnessValue}.stripTrailingZeros().toPlainString()]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+    <noData>
+        <band height="18">
+            <staticText>
+                <reportElement x="0" y="0" width="503" height="16" uuid="88888888-8888-8888-8888-888888888888"/>
+                <textElement textAlignment="Center">
+                    <font size="8" isItalic="true"/>
+                </textElement>
+                <text><![CDATA[No repeatability measurements recorded.]]></text>
+            </staticText>
+        </band>
+    </noData>
+</jasperReport>
