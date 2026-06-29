@@ -26,7 +26,10 @@
     <parameter name="standardsText" class="java.lang.String"/>
     <parameter name="signatoryName" class="java.lang.String"/>
     <parameter name="signatoryTitle" class="java.lang.String"/>
+    <parameter name="signatoryQualification" class="java.lang.String"/>
+    <parameter name="signatoryApprovalStatus" class="java.lang.String"/>
     <parameter name="signaturePath" class="java.lang.String"/>
+    <parameter name="signatureDisplayText" class="java.lang.String"/>
     <parameter name="measurementsText" class="java.lang.String"/>
     <parameter name="generatedAt" class="java.lang.String"/>
     <parameter name="generatedDate" class="java.lang.String"/>
@@ -50,11 +53,23 @@
     <parameter name="templateJrxmlPath" class="java.lang.String"/>
     <parameter name="qrPayload" class="java.lang.String"/>
     <parameter name="verificationUrl" class="java.lang.String"/>
+    <parameter name="qrCodeImage" class="java.awt.Image"/>
     <parameter name="watermarkText" class="java.lang.String"/>
     <parameter name="technicalSpecificationsSubreport" class="net.sf.jasperreports.engine.JasperReport"/>
     <parameter name="repeatabilitySubreport" class="net.sf.jasperreports.engine.JasperReport"/>
     <parameter name="technicalSpecificationsDataSource" class="net.sf.jasperreports.engine.JRDataSource"/>
     <parameter name="repeatabilityDataSource" class="net.sf.jasperreports.engine.JRDataSource"/>
+    <background>
+        <band height="790">
+            <textField isBlankWhenNull="true">
+                <reportElement x="0" y="280" width="535" height="130" forecolor="#E7ECE8" uuid="99999999-9999-9999-9999-999999999991"/>
+                <textElement textAlignment="Center" verticalAlignment="Middle">
+                    <font size="44" isBold="true" pdfFontName="Helvetica" isPdfEmbedded="false"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$P{watermarkText}]]></textFieldExpression>
+            </textField>
+        </band>
+    </background>
     <title>
         <band height="108" splitType="Stretch">
             <frame>
@@ -121,7 +136,7 @@
         </band>
     </title>
     <detail>
-        <band height="640" splitType="Stretch">
+        <band height="760" splitType="Stretch">
             <frame>
                 <reportElement x="0" y="0" width="535" height="116" mode="Opaque" backcolor="#F7FAF8" uuid="22222222-2222-2222-2222-222222222221"/>
                 <box>
@@ -330,6 +345,98 @@
                     <dataSourceExpression><![CDATA[$P{repeatabilityDataSource}]]></dataSourceExpression>
                     <subreportExpression><![CDATA[$P{repeatabilitySubreport}]]></subreportExpression>
                 </subreport>
+            </frame>
+            <frame>
+                <reportElement x="0" y="640" width="260" height="108" mode="Opaque" backcolor="#F8FBF9" uuid="66666666-6666-6666-6666-666666666671"/>
+                <box>
+                    <pen lineWidth="0.5" lineColor="#D2E1DA"/>
+                </box>
+                <staticText>
+                    <reportElement x="14" y="10" width="200" height="14" uuid="66666666-6666-6666-6666-666666666672"/>
+                    <textElement>
+                        <font size="10" isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[Verification QR]]></text>
+                </staticText>
+                <image scaleImage="RetainShape" onErrorType="Blank">
+                    <reportElement x="14" y="28" width="72" height="72" uuid="66666666-6666-6666-6666-666666666673"/>
+                    <imageExpression><![CDATA[$P{qrCodeImage}]]></imageExpression>
+                </image>
+                <textField>
+                    <reportElement x="94" y="28" width="150" height="18" uuid="66666666-6666-6666-6666-666666666674"/>
+                    <textElement>
+                        <font size="8" isBold="true"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[$P{verificationUrl}]]></textFieldExpression>
+                </textField>
+                <textField>
+                    <reportElement x="94" y="48" width="150" height="32" uuid="66666666-6666-6666-6666-666666666675"/>
+                    <textElement>
+                        <font size="7"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[$P{qrPayload}]]></textFieldExpression>
+                </textField>
+            </frame>
+            <frame>
+                <reportElement x="275" y="640" width="260" height="108" mode="Opaque" backcolor="#F8FBF9" uuid="77777777-7777-7777-7777-777777777781"/>
+                <box>
+                    <pen lineWidth="0.5" lineColor="#D2E1DA"/>
+                </box>
+                <staticText>
+                    <reportElement x="14" y="10" width="200" height="14" uuid="77777777-7777-7777-7777-777777777782"/>
+                    <textElement>
+                        <font size="10" isBold="true"/>
+                    </textElement>
+                    <text><![CDATA[Authorized Signatory]]></text>
+                </staticText>
+                <textField>
+                    <reportElement x="14" y="28" width="140" height="14" uuid="77777777-7777-7777-7777-777777777783"/>
+                    <textElement>
+                        <font size="9" isBold="true"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[$P{signatoryName}]]></textFieldExpression>
+                </textField>
+                <textField>
+                    <reportElement x="14" y="44" width="140" height="14" uuid="77777777-7777-7777-7777-777777777784"/>
+                    <textElement>
+                        <font size="8"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[$P{signatoryTitle}]]></textFieldExpression>
+                </textField>
+                <textField>
+                    <reportElement x="14" y="58" width="140" height="14" uuid="77777777-7777-7777-7777-777777777785"/>
+                    <textElement>
+                        <font size="8"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[$P{signatoryQualification}]]></textFieldExpression>
+                </textField>
+                <textField>
+                    <reportElement x="14" y="72" width="140" height="12" uuid="77777777-7777-7777-7777-777777777786"/>
+                    <textElement>
+                        <font size="8"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[$P{signatoryApprovalStatus}]]></textFieldExpression>
+                </textField>
+                <frame>
+                    <reportElement x="160" y="24" width="86" height="56" mode="Opaque" backcolor="#FFFFFF" uuid="77777777-7777-7777-7777-777777777787"/>
+                    <box>
+                        <pen lineWidth="0.4" lineColor="#BFCFC6"/>
+                    </box>
+                    <staticText>
+                        <reportElement x="8" y="8" width="70" height="14" uuid="77777777-7777-7777-7777-777777777788"/>
+                        <textElement textAlignment="Center">
+                            <font size="7" isBold="true"/>
+                        </textElement>
+                        <text><![CDATA[Signature]]></text>
+                    </staticText>
+                    <textField>
+                        <reportElement x="8" y="24" width="70" height="20" uuid="77777777-7777-7777-7777-777777777789"/>
+                        <textElement textAlignment="Center">
+                            <font size="7"/>
+                        </textElement>
+                        <textFieldExpression><![CDATA[$P{signatureDisplayText}]]></textFieldExpression>
+                    </textField>
+                </frame>
             </frame>
         </band>
     </detail>

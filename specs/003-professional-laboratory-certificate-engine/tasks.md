@@ -16,10 +16,10 @@
 
 ## Phase 2 - Verification and Signatory Experience
 
-- [ ] T009 Add QR verification rendering that points to the existing certificate verification workflow
-- [ ] T010 Implement signatory block rendering with signatory name, title, qualification, approval state, and signature image or placeholder support
-- [ ] T011 Add watermark support for Draft, Approved, Cancelled, Confidential, Internal, and Superseded report states
-- [ ] T012 Ensure PDF output remains archival compatible through the existing certificate file versioning flow
+- [X] T009 Add QR verification rendering that points to the existing certificate verification workflow
+- [X] T010 Implement signatory block rendering with signatory name, title, qualification, approval state, and signature image or placeholder support
+- [X] T011 Add watermark support for Draft, Approved, Cancelled, Confidential, Internal, and Superseded report states
+- [X] T012 Ensure PDF output remains archival compatible through the existing certificate file versioning flow
 
 ## Phase 3 - Technical Certificate Layout
 

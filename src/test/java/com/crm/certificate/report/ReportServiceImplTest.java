@@ -10,6 +10,7 @@ import com.crm.certificate.entity.Certificate;
 import com.crm.certificate.entity.CertificateFile;
 import com.crm.certificate.entity.CertificateStatus;
 import com.crm.certificate.entity.CertificateTemplate;
+import com.crm.certificate.entity.CertificateFile;
 import com.crm.certificate.report.builder.CertificateReportContextBuilder;
 import com.crm.certificate.report.metadata.ReportMasterDataProperties;
 import com.crm.certificate.report.resolver.BrandingResolver;
@@ -50,22 +51,34 @@ class ReportServiceImplTest {
         );
         Certificate certificate = sampleCertificate();
         byte[] pdfBytes = service.generateCertificatePdf(certificate);
+        CertificateFile existingVersion = CertificateFile.builder()
+            .id(9L)
+            .fileVersion(1)
+            .fileName("DMT-HV1-2026-001-v1.pdf")
+            .build();
 
         given(certificateRepository.findById(1L)).willReturn(Optional.of(certificate));
-        given(certificateFileRepository.findFirstByCertificate_IdOrderByFileVersionDesc(1L)).willReturn(Optional.empty());
+        given(certificateFileRepository.findFirstByCertificate_IdOrderByFileVersionDesc(1L))
+            .willReturn(Optional.empty(), Optional.of(existingVersion));
         given(certificateFileRepository.save(any(CertificateFile.class))).willAnswer(invocation -> {
             CertificateFile file = invocation.getArgument(0);
             file.setId(10L);
             return file;
         });
 
-        var response = assertTimeoutPreemptively(Duration.ofSeconds(10), () -> service.generateAndSavePdf(1L));
+        var firstResponse = assertTimeoutPreemptively(Duration.ofSeconds(10), () -> service.generateAndSavePdf(1L));
+        var secondResponse = assertTimeoutPreemptively(Duration.ofSeconds(10), () -> service.generateAndSavePdf(1L));
 
         assertThat(new String(pdfBytes, StandardCharsets.ISO_8859_1)).startsWith("%PDF");
-        assertThat(response.getFileName()).isEqualTo("DMT-HV1-2026-001-v1.pdf");
-        assertThat(response.getFileSize()).isPositive();
+        assertThat(firstResponse.getFileName()).isEqualTo("DMT-HV1-2026-001-v1.pdf");
+        assertThat(firstResponse.getFileVersion()).isEqualTo(1);
+        assertThat(secondResponse.getFileName()).isEqualTo("DMT-HV1-2026-001-v2.pdf");
+        assertThat(secondResponse.getFileVersion()).isEqualTo(2);
+        assertThat(secondResponse.getFileSize()).isPositive();
         verify(auditService).logAuditEvent(1L, "PDF_GENERATED", "system",
             "Generated PDF version 1 for certificate DMT-HV1-2026-001");
+        verify(auditService).logAuditEvent(1L, "PDF_GENERATED", "system",
+            "Generated PDF version 2 for certificate DMT-HV1-2026-001");
     }
 
     private Certificate sampleCertificate() {

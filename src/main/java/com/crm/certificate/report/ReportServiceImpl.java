@@ -15,12 +15,17 @@ import com.crm.certificate.repository.CertificateRepository;
 import com.crm.certificate.service.AuditActions;
 import com.crm.certificate.service.AuditService;
 import com.crm.certificate.service.ReportService;
+import com.google.zxing.BarcodeFormat;
+import com.google.zxing.WriterException;
+import com.google.zxing.client.j2se.MatrixToImageWriter;
+import com.google.zxing.qrcode.QRCodeWriter;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.MessageFormat;
 import java.time.format.DateTimeFormatter;
+import java.awt.image.BufferedImage;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -296,7 +301,10 @@ public class ReportServiceImpl implements ReportService {
         parameters.put("templateCode", context.summary().templateCode());
         parameters.put("signatoryName", context.signatoryInformation().name());
         parameters.put("signatoryTitle", context.signatoryInformation().title());
+        parameters.put("signatoryQualification", context.signatoryInformation().qualification());
+        parameters.put("signatoryApprovalStatus", context.signatoryInformation().approvalStatus());
         parameters.put("signaturePath", context.signatoryInformation().signaturePath());
+        parameters.put("signatureDisplayText", buildSignatureDisplayText(context.signatoryInformation().signaturePath()));
         parameters.put("certificateType", context.templateVersion().templateCode());
         parameters.put("organizationBrandingText", buildOrganizationBrandingText(context));
         parameters.put("accreditationText", buildAccreditationText(context));
@@ -325,7 +333,8 @@ public class ReportServiceImpl implements ReportService {
         parameters.put("templateJrxmlPath", context.templateVersion().jrxmlPath());
         parameters.put("qrPayload", context.verificationInformation().qrPayload());
         parameters.put("verificationUrl", context.verificationInformation().verificationUrl());
-        parameters.put("watermarkText", context.footer().watermarkText());
+        parameters.put("qrCodeImage", buildQrCodeImage(context.verificationInformation().qrPayload()));
+        parameters.put("watermarkText", resolveWatermarkText(context.summary().status(), context));
         parameters.put("technicalSpecificationsDataSource", new JRMapCollectionDataSource(toTechnicalSpecificationMaps(context)));
         parameters.put("repeatabilityDataSource", new JRMapCollectionDataSource(toMeasurementMaps(context)));
         parameters.put("technicalSpecificationsSubreport", getCompiledTechnicalSpecificationsReport());
@@ -367,6 +376,35 @@ public class ReportServiceImpl implements ReportService {
         return context.standardsReferences().stream()
             .map(reference -> reference.standardCode() + " - " + reference.description())
             .collect(Collectors.joining(" | "));
+    }
+
+    private String buildSignatureDisplayText(String signaturePath) {
+        return StringUtils.hasText(signaturePath) ? "Signature on file" : "Signature pending";
+    }
+
+    private BufferedImage buildQrCodeImage(String payload) {
+        String effectivePayload = StringUtils.hasText(payload) ? payload : "CERT:UNKNOWN";
+        try {
+            return MatrixToImageWriter.toBufferedImage(
+                new QRCodeWriter().encode(effectivePayload, BarcodeFormat.QR_CODE, 120, 120)
+            );
+        } catch (WriterException ex) {
+            throw new PdfGenerationException("Unable to generate QR code image", ex);
+        }
+    }
+
+    private String resolveWatermarkText(String status, CertificateReportContext context) {
+        if (!StringUtils.hasText(status)) {
+            return context.watermarkInformation().displayText();
+        }
+
+        return switch (status) {
+            case "DRAFT" -> "DRAFT";
+            case "APPROVED" -> "APPROVED";
+            case "PDF_GENERATED" -> "APPROVED";
+            case "ARCHIVED" -> "ARCHIVED";
+            default -> context.watermarkInformation().displayText();
+        };
     }
 
     private List<Map<String, ?>> toTechnicalSpecificationMaps(CertificateReportContext context) {
