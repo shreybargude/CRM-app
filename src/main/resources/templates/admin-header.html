@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<header th:fragment="header" class="app-header navbar navbar-expand-lg navbar-dark">
+    <div class="container-fluid">
+        <a class="navbar-brand d-flex align-items-center gap-3" th:href="@{/admin}">
+            <span class="brand-mark">AD</span>
+            <span class="brand-text">
+                <span class="d-block fw-semibold" th:text="${applicationName}">CRM Certificate Management</span>
+                <small class="text-uppercase opacity-75">Administration &amp; Master Data</small>
+            </span>
+        </a>
+        <div class="d-flex align-items-center gap-3 ms-auto">
+            <div class="text-end d-none d-md-block">
+                <div class="small text-uppercase opacity-75">Logged in as</div>
+                <div class="fw-semibold" th:text="${currentUser}">admin</div>
+            </div>
+            <span class="badge text-bg-light text-uppercase">Admin</span>
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-light btn-sm">Logout</button>
+            </form>
+        </div>
+    </div>
+</header>
+</body>
+</html>

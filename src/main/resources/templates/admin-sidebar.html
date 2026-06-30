@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<aside th:fragment="sidebar(activeSection)" class="app-sidebar">
+    <div class="small text-uppercase text-muted fw-semibold mb-3">Administration</div>
+    <nav class="nav flex-column gap-2">
+        <a class="nav-link" th:href="@{/admin}" th:classappend="${activeSection == 'dashboard'} ? ' active' : ''">
+            Dashboard
+        </a>
+        <a class="nav-link" th:href="@{/dashboard}" th:classappend="${activeSection == 'operations'} ? ' active' : ''">
+            Certificate Operations
+        </a>
+        <a class="nav-link" th:href="@{/certificates}" th:classappend="${activeSection == 'certificates'} ? ' active' : ''">
+            Certificates
+        </a>
+        <a class="nav-link" th:href="@{/verification}" th:classappend="${activeSection == 'verification'} ? ' active' : ''">
+            Verification
+        </a>
+    </nav>
+    <div class="mt-4 p-3 rounded-4 bg-light border">
+        <div class="small text-muted text-uppercase fw-semibold mb-2">Foundation</div>
+        <div class="small text-secondary">
+            Administration screens will surface master-data controls in later phases while preserving the operational certificate workspace.
+        </div>
+    </div>
+</aside>
+</body>
+</html>

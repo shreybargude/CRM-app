@@ -84,6 +84,11 @@ public class SecurityConfig {
                 .hasAnyRole("OPERATOR", "ADMIN")
                 .requestMatchers(AntPathRequestMatcher.antMatcher("/certificates/**"))
                 .authenticated()
+                .requestMatchers(
+                    AntPathRequestMatcher.antMatcher("/admin"),
+                    AntPathRequestMatcher.antMatcher("/admin/**")
+                )
+                .hasRole("ADMIN")
                 .anyRequest()
                 .authenticated())
             .formLogin(Customizer.withDefaults())

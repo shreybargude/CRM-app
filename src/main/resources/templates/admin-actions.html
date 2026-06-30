@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="actionList(actions)" class="vstack gap-3">
+    <a class="text-decoration-none" th:each="action : ${actions}" th:href="${action.href}">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body d-flex align-items-center justify-content-between gap-3">
+                <div>
+                    <div class="fw-semibold" th:text="${action.label}">Action</div>
+                    <div class="small text-muted" th:text="${action.description}">Description</div>
+                </div>
+                <span class="btn btn-sm" th:classappend="' ' + ${action.buttonClass}">Open</span>
+            </div>
+        </div>
+    </a>
+</div>
+</body>
+</html>
