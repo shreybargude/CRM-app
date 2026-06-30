@@ -1,6 +1,7 @@
 package com.crm.certificate.report;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.lenient;
 
 import com.crm.certificate.entity.Certificate;
 import com.crm.certificate.entity.CertificateStatus;
@@ -8,12 +9,15 @@ import com.crm.certificate.entity.CertificateTemplate;
 import com.crm.certificate.entity.RepeatabilityMeasurement;
 import com.crm.certificate.report.builder.CertificateReportContextBuilder;
 import com.crm.certificate.report.context.CertificateReportContext;
+import com.crm.certificate.report.metadata.OrganizationProfile;
 import com.crm.certificate.report.metadata.ReportMasterDataProperties;
 import com.crm.certificate.report.resolver.BrandingResolver;
 import com.crm.certificate.report.resolver.MasterDataResolver;
 import com.crm.certificate.report.resolver.TemplateResolver;
+import com.crm.certificate.admin.service.OrganizationProfileService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import static org.mockito.Mockito.mock;
 import org.junit.jupiter.api.Test;
 
 class CertificateReportContextBuilderTest {
@@ -42,7 +46,14 @@ class CertificateReportContextBuilderTest {
 
     private CertificateReportContextBuilder builder() {
         ReportMasterDataProperties properties = new ReportMasterDataProperties();
-        MasterDataResolver masterDataResolver = new MasterDataResolver(properties);
+        OrganizationProfileService organizationProfileService = mock(OrganizationProfileService.class);
+        lenient().when(organizationProfileService.toReportProfile()).thenReturn(new OrganizationProfile(
+            "CRM Laboratory Services",
+            "Quality Control Division",
+            "https://example.com",
+            "quality@example.com"
+        ));
+        MasterDataResolver masterDataResolver = new MasterDataResolver(properties, organizationProfileService);
         TemplateResolver templateResolver = new TemplateResolver(masterDataResolver);
         BrandingResolver brandingResolver = new BrandingResolver(masterDataResolver);
         return new CertificateReportContextBuilder(templateResolver, brandingResolver, masterDataResolver);

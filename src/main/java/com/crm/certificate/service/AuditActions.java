@@ -8,6 +8,7 @@ public final class AuditActions {
     public static final String VIEW = "VIEW";
     public static final String SEARCH = "SEARCH";
     public static final String ARCHIVE = "ARCHIVE";
+    public static final String DEACTIVATE = "DEACTIVATE";
     public static final String REVOKE = "REVOKE";
     public static final String VERIFY = "VERIFY";
     public static final String GENERATE_PDF = "GENERATE_PDF";

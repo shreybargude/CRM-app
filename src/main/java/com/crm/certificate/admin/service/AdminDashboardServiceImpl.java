@@ -6,6 +6,7 @@ import com.crm.certificate.admin.dto.AdminQuickAction;
 import com.crm.certificate.entity.AuditEvent;
 import com.crm.certificate.report.metadata.ReportMasterDataProperties;
 import com.crm.certificate.service.AuditService;
+import com.crm.certificate.admin.service.OrganizationProfileService;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
@@ -18,10 +19,16 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
 
     private final AuditService auditService;
     private final ReportMasterDataProperties reportMasterDataProperties;
+    private final OrganizationProfileService organizationProfileService;
 
-    public AdminDashboardServiceImpl(AuditService auditService, ReportMasterDataProperties reportMasterDataProperties) {
+    public AdminDashboardServiceImpl(
+        AuditService auditService,
+        ReportMasterDataProperties reportMasterDataProperties,
+        OrganizationProfileService organizationProfileService
+    ) {
         this.auditService = auditService;
         this.reportMasterDataProperties = reportMasterDataProperties;
+        this.organizationProfileService = organizationProfileService;
     }
 
     @Override
@@ -33,8 +40,9 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
         List<AdminDashboardCard> cards = new ArrayList<>();
         cards.add(buildConfiguredCard(
             "Organization Profile",
-            isConfigured(reportMasterDataProperties.getOrganizationName())
-                && isConfigured(reportMasterDataProperties.getOrganizationAddress()),
+            organizationProfileService.getCurrentProfileView()
+                .map(profile -> isConfigured(profile.laboratoryName()) && isConfigured(profile.formattedAddress()))
+                .orElse(false),
             "Laboratory identity and contact details",
             "Configured",
             "Incomplete"

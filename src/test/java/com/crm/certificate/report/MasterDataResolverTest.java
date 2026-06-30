@@ -1,9 +1,13 @@
 package com.crm.certificate.report;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.BDDMockito.given;
+import static org.mockito.Mockito.mock;
 
 import com.crm.certificate.entity.CertificateTemplate;
+import com.crm.certificate.admin.service.OrganizationProfileService;
 import com.crm.certificate.report.metadata.ReportMasterDataProperties;
+import com.crm.certificate.report.metadata.OrganizationProfile;
 import com.crm.certificate.report.metadata.ReportMasterDataSnapshot;
 import com.crm.certificate.report.metadata.ReportTemplateVersion;
 import com.crm.certificate.report.resolver.MasterDataResolver;
@@ -26,7 +30,7 @@ class MasterDataResolverTest {
             "ASTM E384|2019|Microindentation hardness|ASTM"
         ));
 
-        ReportMasterDataSnapshot snapshot = new MasterDataResolver(properties).resolve();
+        ReportMasterDataSnapshot snapshot = new MasterDataResolver(properties, organizationProfileService()).resolve();
 
         assertThat(snapshot.sections()).hasSize(3);
         assertThat(snapshot.sections().get(0).sectionCode()).isEqualTo("HEADER");
@@ -44,7 +48,7 @@ class MasterDataResolverTest {
     @Test
     void resolvesTemplateMetadataAndOverridesJrxmlPathFromCertificateTemplate() {
         ReportMasterDataProperties properties = new ReportMasterDataProperties();
-        TemplateResolver templateResolver = new TemplateResolver(new MasterDataResolver(properties));
+        TemplateResolver templateResolver = new TemplateResolver(new MasterDataResolver(properties, organizationProfileService()));
 
         CertificateTemplate template = CertificateTemplate.builder()
             .templateCode("HV1")
@@ -68,7 +72,7 @@ class MasterDataResolverTest {
     @Test
     void resolvesVersionedTemplateDescriptorFromCertificateTemplate() {
         ReportMasterDataProperties properties = new ReportMasterDataProperties();
-        TemplateResolver templateResolver = new TemplateResolver(new MasterDataResolver(properties));
+        TemplateResolver templateResolver = new TemplateResolver(new MasterDataResolver(properties, organizationProfileService()));
 
         CertificateTemplate template = CertificateTemplate.builder()
             .templateCode("HV1")
@@ -92,7 +96,7 @@ class MasterDataResolverTest {
     void snapshotRetainsWatermarkTemplateAndMasterDataConcepts() {
         ReportMasterDataProperties properties = new ReportMasterDataProperties();
 
-        ReportMasterDataSnapshot snapshot = new MasterDataResolver(properties).resolve();
+        ReportMasterDataSnapshot snapshot = new MasterDataResolver(properties, organizationProfileService()).resolve();
 
         assertThat(snapshot.organizationProfile().organizationName()).isEqualTo("CRM Laboratory Services");
         assertThat(snapshot.brandingAsset().watermarkPath()).isEqualTo("/static/images/watermark.png");
@@ -101,5 +105,16 @@ class MasterDataResolverTest {
         assertThat(snapshot.watermarkProfile().displayText()).isEqualTo("Approved");
         assertThat(snapshot.certificateTypes()).isNotEmpty();
         assertThat(snapshot.measurementUnits()).isNotEmpty();
+    }
+
+    private OrganizationProfileService organizationProfileService() {
+        OrganizationProfileService service = mock(OrganizationProfileService.class);
+        given(service.toReportProfile()).willReturn(new OrganizationProfile(
+            "CRM Laboratory Services",
+            "Quality Control Division",
+            "https://example.com",
+            "quality@example.com"
+        ));
+        return service;
     }
 }

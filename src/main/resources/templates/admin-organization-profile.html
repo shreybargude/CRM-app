@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin-layout :: shell('Organization Profile', 'organization-profile', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="page-hero p-4 p-lg-5 mb-4">
+            <p class="text-uppercase small fw-semibold text-primary mb-2">Organization governance</p>
+            <h1 class="display-6 fw-bold mb-3">Organization profile</h1>
+            <p class="lead mb-0 text-secondary">
+                Maintain the laboratory identity used by downstream reporting and administration screens.
+            </p>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success shadow-sm" th:text="${successMessage}"></div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card card-section h-100">
+                    <div class="card-body p-4">
+                        <form th:action="@{/admin/organization-profile}" th:object="${organizationProfileForm}" method="post" class="vstack gap-3">
+                            <input type="hidden" th:field="*{id}">
+                            <input type="hidden" th:field="*{active}">
+
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label">Laboratory Name</label>
+                                    <input class="form-control" type="text" th:field="*{laboratoryName}">
+                                    <div th:replace="~{fragments/validation-fragments :: fieldError('laboratoryName')}"></div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Address Line 1</label>
+                                    <input class="form-control" type="text" th:field="*{addressLine1}">
+                                    <div th:replace="~{fragments/validation-fragments :: fieldError('addressLine1')}"></div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Address Line 2</label>
+                                    <input class="form-control" type="text" th:field="*{addressLine2}">
+                                    <div th:replace="~{fragments/validation-fragments :: fieldError('addressLine2')}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">City</label>
+                                    <input class="form-control" type="text" th:field="*{city}">
+                                    <div th:replace="~{fragments/validation-fragments :: fieldError('city')}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">State</label>
+                                    <input class="form-control" type="text" th:field="*{state}">
+                                    <div th:replace="~{fragments/validation-fragments :: fieldError('state')}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Postal Code</label>
+                                    <input class="form-control" type="text" th:field="*{postalCode}">
+                                    <div th:replace="~{fragments/validation-fragments :: fieldError('postalCode')}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Country</label>
+                                    <input class="form-control" type="text" th:field="*{country}">
+                                    <div th:replace="~{fragments/validation-fragments :: fieldError('country')}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Phone</label>
+                                    <input class="form-control" type="text" th:field="*{phone}">
+                                    <div th:replace="~{fragments/validation-fragments :: fieldError('phone')}"></div>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Email</label>
+                                    <input class="form-control" type="email" th:field="*{email}">
+                                    <div th:replace="~{fragments/validation-fragments :: fieldError('email')}"></div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Website</label>
+                                    <input class="form-control" type="text" th:field="*{website}">
+                                    <div th:replace="~{fragments/validation-fragments :: fieldError('website')}"></div>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Accreditation Summary</label>
+                                    <textarea class="form-control" rows="3" th:field="*{accreditationSummary}"></textarea>
+                                    <div th:replace="~{fragments/validation-fragments :: fieldError('accreditationSummary')}"></div>
+                                </div>
+                            </div>
+
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-brand" type="submit">Save Profile</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="card card-section h-100">
+                    <div class="card-body p-4">
+                        <h2 class="h4 fw-bold mb-3">Current profile</h2>
+                        <div th:if="${organizationProfileView != null}">
+                            <div class="mb-3">
+                                <div class="small text-uppercase text-muted fw-semibold">Status</div>
+                                <div th:text="${organizationProfileView.active() ? 'Active' : 'Inactive'}"></div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="small text-uppercase text-muted fw-semibold">Identity</div>
+                                <div class="fw-semibold" th:text="${organizationProfileView.laboratoryName()}"></div>
+                                <div class="text-muted" th:text="${organizationProfileView.formattedAddress()}"></div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="small text-uppercase text-muted fw-semibold">Contact</div>
+                                <div th:text="${organizationProfileView.phone()}"></div>
+                                <div th:text="${organizationProfileView.email()}"></div>
+                                <div th:text="${organizationProfileView.website()}"></div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="small text-uppercase text-muted fw-semibold">Accreditation</div>
+                                <div th:text="${organizationProfileView.accreditationSummary()}"></div>
+                            </div>
+                            <form th:if="${organizationProfileView.active()}" th:action="@{/admin/organization-profile/{id}/deactivate(id=${organizationProfileView.id()})}" method="post">
+                                <button class="btn btn-outline-danger" type="submit">Deactivate</button>
+                            </form>
+                        </div>
+                        <div class="alert alert-light border mb-0" th:if="${organizationProfileView == null}">
+                            No organization profile has been saved yet.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
+</html>

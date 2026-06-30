@@ -12,6 +12,7 @@ import com.crm.certificate.report.metadata.ReportTemplateVersion;
 import com.crm.certificate.report.metadata.SignatoryProfile;
 import com.crm.certificate.report.metadata.StandardsReference;
 import com.crm.certificate.report.metadata.WatermarkProfile;
+import com.crm.certificate.admin.service.OrganizationProfileService;
 import java.util.List;
 import java.util.stream.IntStream;
 import org.springframework.stereotype.Component;
@@ -21,18 +22,15 @@ import org.springframework.util.StringUtils;
 public class MasterDataResolver {
 
     private final ReportMasterDataProperties properties;
+    private final OrganizationProfileService organizationProfileService;
 
-    public MasterDataResolver(ReportMasterDataProperties properties) {
+    public MasterDataResolver(ReportMasterDataProperties properties, OrganizationProfileService organizationProfileService) {
         this.properties = properties;
+        this.organizationProfileService = organizationProfileService;
     }
 
     public ReportMasterDataSnapshot resolve() {
-        OrganizationProfile organizationProfile = new OrganizationProfile(
-            properties.getOrganizationName(),
-            properties.getOrganizationAddress(),
-            properties.getOrganizationWebsite(),
-            properties.getOrganizationEmail()
-        );
+        OrganizationProfile organizationProfile = organizationProfileService.toReportProfile();
 
         BrandingAsset brandingAsset = new BrandingAsset(
             properties.getLogoPath(),

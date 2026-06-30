@@ -4,6 +4,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.mock;
 
+import com.crm.certificate.admin.dto.OrganizationProfileView;
+import com.crm.certificate.admin.service.OrganizationProfileService;
 import com.crm.certificate.entity.AuditEvent;
 import com.crm.certificate.report.metadata.ReportMasterDataProperties;
 import com.crm.certificate.service.AuditService;
@@ -26,9 +28,26 @@ class AdminDashboardServiceImplTest {
         properties.setWatermarkPath("/static/images/watermark.png");
         properties.setTemplateCode("CERT");
 
+        OrganizationProfileService organizationProfileService = mock(OrganizationProfileService.class);
+        given(organizationProfileService.getCurrentProfileView()).willReturn(java.util.Optional.of(
+            OrganizationProfileView.builder()
+                .id(1L)
+                .laboratoryName("CRM Laboratory Services")
+                .addressLine1("Quality Control Division")
+                .city("Mumbai")
+                .state("MH")
+                .postalCode("400001")
+                .country("India")
+                .phone("+91-0000000000")
+                .email("quality@example.com")
+                .website("https://example.com")
+                .formattedAddress("Quality Control Division")
+                .active(true)
+                .build()
+        ));
         given(auditService.getRecentAuditEvents(8)).willReturn(List.of(sampleAuditEvent()));
 
-        AdminDashboardServiceImpl service = new AdminDashboardServiceImpl(auditService, properties);
+        AdminDashboardServiceImpl service = new AdminDashboardServiceImpl(auditService, properties, organizationProfileService);
 
         var overview = service.getDashboardOverview();
 
