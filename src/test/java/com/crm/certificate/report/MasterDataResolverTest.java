@@ -66,6 +66,29 @@ class MasterDataResolverTest {
     }
 
     @Test
+    void resolvesVersionedTemplateDescriptorFromCertificateTemplate() {
+        ReportMasterDataProperties properties = new ReportMasterDataProperties();
+        TemplateResolver templateResolver = new TemplateResolver(new MasterDataResolver(properties));
+
+        CertificateTemplate template = CertificateTemplate.builder()
+            .templateCode("HV1")
+            .templateName("Vickers Hardness HV1")
+            .jrxml(
+                "version=0.9|status=DRAFT|published=false|path=reports/archive/hv1-v09.jrxml;"
+                    + "version=1.0|status=ACTIVE|published=true|path=reports/current/hv1-v10.jrxml"
+            )
+            .active(true)
+            .build();
+
+        ReportTemplateVersion resolved = templateResolver.resolve(template);
+
+        assertThat(resolved.version()).isEqualTo("1.0");
+        assertThat(resolved.status()).isEqualTo("ACTIVE");
+        assertThat(resolved.published()).isTrue();
+        assertThat(resolved.jrxmlPath()).isEqualTo("reports/current/hv1-v10.jrxml");
+    }
+
+    @Test
     void snapshotRetainsWatermarkTemplateAndMasterDataConcepts() {
         ReportMasterDataProperties properties = new ReportMasterDataProperties();
 

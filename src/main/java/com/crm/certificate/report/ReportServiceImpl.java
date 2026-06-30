@@ -129,7 +129,7 @@ public class ReportServiceImpl implements ReportService {
         CertificateFile saved = certificateFileRepository.save(certificateFile);
         auditService.logAuditEvent(
             certificateId,
-            AuditActions.PDF_GENERATED,
+            AuditActions.GENERATE_PDF,
             resolveActor(actor),
             "Generated PDF version " + nextVersion + " for certificate " + certificate.getCertificateNumber()
         );
@@ -497,17 +497,142 @@ public class ReportServiceImpl implements ReportService {
     }
 
     private List<Map<String, ?>> toSectionMaps(CertificateReportContext context) {
-        return context.sections().stream()
-            .map(section -> {
+        Map<String, com.crm.certificate.report.metadata.ReportSectionDefinition> configuredSections = context.sections().stream()
+            .collect(Collectors.toMap(
+                section -> normalizeSectionCode(section.sectionCode()),
+                section -> section,
+                (left, right) -> left
+            ));
+
+        return buildRequiredSectionOrder().stream()
+            .map(sectionDescriptor -> {
+                com.crm.certificate.report.metadata.ReportSectionDefinition configured = configuredSections.get(sectionDescriptor.sectionCode());
+                boolean enabled = configured == null || configured.enabled();
                 Map<String, Object> row = new HashMap<>();
-                row.put("sectionCode", section.sectionCode());
-                row.put("sectionName", section.sectionName());
-                row.put("enabled", section.enabled());
-                row.put("displayOrder", section.displayOrder());
-                row.put("visibility", section.visibility());
+                row.put("sectionCode", sectionDescriptor.sectionCode());
+                row.put("sectionName", sectionDescriptor.sectionName());
+                row.put("sectionContent", buildSectionContent(sectionDescriptor.sectionCode(), context, enabled));
+                row.put("enabled", enabled);
+                row.put("displayOrder", configured == null ? sectionDescriptor.displayOrder() : configured.displayOrder());
+                row.put("visibility", configured == null ? (enabled ? "VISIBLE" : "HIDDEN") : configured.visibility());
                 return row;
             })
             .collect(Collectors.toList());
+    }
+
+    private List<SectionDescriptor> buildRequiredSectionOrder() {
+        return List.of(
+            new SectionDescriptor("CERTIFICATE_HEADER", "Certificate Header", 1),
+            new SectionDescriptor("CERTIFICATE_IDENTITY", "Certificate Identity", 2),
+            new SectionDescriptor("CERTIFICATE_SUMMARY", "Certificate Summary", 3),
+            new SectionDescriptor("PRODUCT_INFORMATION", "Product Information", 4),
+            new SectionDescriptor("PURPOSE", "Purpose", 5),
+            new SectionDescriptor("APPLICATION", "Application", 6),
+            new SectionDescriptor("SCOPE", "Scope", 7),
+            new SectionDescriptor("TRACEABILITY", "Traceability", 8),
+            new SectionDescriptor("MANUFACTURING_INFORMATION", "Manufacturing Information", 9),
+            new SectionDescriptor("ENVIRONMENTAL_CONDITIONS", "Environmental Conditions", 10),
+            new SectionDescriptor("TECHNICAL_CHARACTERISTICS", "Technical Characteristics", 11),
+            new SectionDescriptor("TECHNICAL_SPECIFICATIONS", "Technical Specifications", 12),
+            new SectionDescriptor("MEASUREMENT_RESULTS", "Measurement Results", 13),
+            new SectionDescriptor("REPEATABILITY_MEASUREMENTS", "Repeatability Measurements", 14),
+            new SectionDescriptor("STATISTICAL_SUMMARY", "Statistical Summary", 15),
+            new SectionDescriptor("INSTRUCTIONS_FOR_USE", "Instructions For Use", 16),
+            new SectionDescriptor("STORAGE_INFORMATION", "Storage Information", 17),
+            new SectionDescriptor("MARKING", "Marking", 18),
+            new SectionDescriptor("PACKAGING", "Packaging", 19),
+            new SectionDescriptor("GENERAL_COMMENTS", "General Comments", 20),
+            new SectionDescriptor("STANDARDS", "Standards", 21),
+            new SectionDescriptor("REFERENCES", "References", 22),
+            new SectionDescriptor("VERIFICATION_INFORMATION", "Verification Information", 23),
+            new SectionDescriptor("REVISION_INFORMATION", "Revision Information", 24),
+            new SectionDescriptor("AUTHORIZED_SIGNATORY", "Authorized Signatory", 25),
+            new SectionDescriptor("FOOTER", "Footer", 26)
+        );
+    }
+
+    private String buildSectionContent(String sectionCode, CertificateReportContext context, boolean enabled) {
+        if (!enabled) {
+            return "This section is disabled by configuration.";
+        }
+
+        return switch (normalizeSectionCode(sectionCode)) {
+            case "CERTIFICATE_HEADER" -> context.organizationProfile().organizationName()
+                + " | " + context.accreditationProfile().accreditationBody()
+                + " | " + context.templateVersion().templateCode();
+            case "CERTIFICATE_IDENTITY" -> "Certificate No. " + safeText(context.summary().certificateNumber())
+                + " | Serial No. " + safeText(context.summary().serialNumber());
+            case "CERTIFICATE_SUMMARY" -> "Issue Date: " + (context.summary().issueDate() == null ? "" : context.summary().issueDate())
+                + " | Status: " + safeText(context.summary().status());
+            case "PRODUCT_INFORMATION" -> "Product and specimen details are sourced from the existing certificate record.";
+            case "PURPOSE" -> "Issued to document the measured hardness result for laboratory review and accreditation use.";
+            case "APPLICATION" -> "Applicable to quality assurance, incoming inspection, and certificate verification workflows.";
+            case "SCOPE" -> safeText(context.accreditationProfile().accreditationScope());
+            case "TRACEABILITY" -> "Traceable to the configured standards references and certificate template metadata.";
+            case "MANUFACTURING_INFORMATION" -> "Manufacturing information is not captured in the current certificate record.";
+            case "ENVIRONMENTAL_CONDITIONS" -> "Environmental conditions are not configured for this certificate.";
+            case "TECHNICAL_CHARACTERISTICS" -> resolveCertificateTypeLayoutLabel(context.summary().templateCode()) + " | " + safeText(context.summary().templateCode());
+            case "TECHNICAL_SPECIFICATIONS" -> context.technicalSpecifications().isEmpty()
+                ? "No technical specification rows are available."
+                : context.technicalSpecifications().stream()
+                    .map(spec -> spec.name() + "=" + safeText(spec.value()) + (StringUtils.hasText(spec.unit()) ? " " + spec.unit() : ""))
+                    .collect(Collectors.joining(" | "));
+            case "MEASUREMENT_RESULTS" -> buildMeasurementsText(context);
+            case "REPEATABILITY_MEASUREMENTS" -> buildMeasurementsText(context);
+            case "STATISTICAL_SUMMARY" -> buildStatisticalSummary(context);
+            case "INSTRUCTIONS_FOR_USE" -> "No special instructions have been configured.";
+            case "STORAGE_INFORMATION" -> "Store the printed certificate in a controlled records archive.";
+            case "MARKING" -> "Marking requirements are not configured in the current data set.";
+            case "PACKAGING" -> "Packaging information is not configured in the current data set.";
+            case "GENERAL_COMMENTS" -> "No general comments supplied.";
+            case "STANDARDS" -> buildStandardsText(context);
+            case "REFERENCES" -> buildStandardsText(context);
+            case "VERIFICATION_INFORMATION" -> context.verificationInformation().verificationUrl()
+                + " | " + context.verificationInformation().qrPayload();
+            case "REVISION_INFORMATION" -> buildRevisionInformationText(context);
+            case "AUTHORIZED_SIGNATORY" -> context.signatoryInformation().name()
+                + " | " + context.signatoryInformation().title()
+                + " | " + context.signatoryInformation().approvalStatus();
+            case "FOOTER" -> context.footer().generatedAt() == null
+                ? "Generated certificate footer"
+                : "Generated " + DATE_TIME_FORMATTER.format(context.footer().generatedAt());
+            default -> "No data available.";
+        };
+    }
+
+    private String buildStatisticalSummary(CertificateReportContext context) {
+        long measurementCount = context.measurementGroups().stream()
+            .mapToLong(group -> group.measurements() == null ? 0 : group.measurements().size())
+            .sum();
+
+        if (measurementCount == 0) {
+            return "No statistical summary available.";
+        }
+
+        return "Measurement rows: " + measurementCount + " | Repeatability table available";
+    }
+
+    private String buildRevisionInformationText(CertificateReportContext context) {
+        StringBuilder builder = new StringBuilder();
+        if (context.footer().generatedAt() != null) {
+            builder.append("Generated ").append(DATE_TIME_FORMATTER.format(context.footer().generatedAt()));
+        } else {
+            builder.append("Generated certificate footer");
+        }
+        if (StringUtils.hasText(context.footer().pageLabel())) {
+            builder.append(" | ").append(context.footer().pageLabel());
+        }
+        if (StringUtils.hasText(context.footer().watermarkText())) {
+            builder.append(" | ").append(context.footer().watermarkText());
+        }
+        return builder.toString();
+    }
+
+    private String normalizeSectionCode(String sectionCode) {
+        return sectionCode == null ? "" : sectionCode.trim().toUpperCase();
+    }
+
+    private record SectionDescriptor(String sectionCode, String sectionName, int displayOrder) {
     }
 
     private String formatMeasurement(ReportMeasurement measurement) {

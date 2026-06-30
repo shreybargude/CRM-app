@@ -10,10 +10,33 @@ public final class AuditActions {
     public static final String ARCHIVE = "ARCHIVE";
     public static final String REVOKE = "REVOKE";
     public static final String VERIFY = "VERIFY";
-    public static final String PDF_GENERATED = "PDF_GENERATED";
-    public static final String PDF_PREVIEWED = "PDF_PREVIEWED";
-    public static final String PDF_DOWNLOADED = "PDF_DOWNLOADED";
-    public static final String PDF_PRINTED = "PDF_PRINTED";
+    public static final String GENERATE_PDF = "GENERATE_PDF";
+    public static final String DOWNLOAD_PDF = "DOWNLOAD_PDF";
+    public static final String PRINT_PDF = "PRINT_PDF";
+
+    /**
+     * @deprecated Use {@link #GENERATE_PDF} instead.
+     */
+    @Deprecated(forRemoval = false)
+    public static final String PDF_GENERATED = GENERATE_PDF;
+
+    /**
+     * @deprecated Use {@link #VIEW} for previewed PDF responses.
+     */
+    @Deprecated(forRemoval = false)
+    public static final String PDF_PREVIEWED = VIEW;
+
+    /**
+     * @deprecated Use {@link #DOWNLOAD_PDF} instead.
+     */
+    @Deprecated(forRemoval = false)
+    public static final String PDF_DOWNLOADED = DOWNLOAD_PDF;
+
+    /**
+     * @deprecated Use {@link #PRINT_PDF} instead.
+     */
+    @Deprecated(forRemoval = false)
+    public static final String PDF_PRINTED = PRINT_PDF;
 
     private AuditActions() {
     }

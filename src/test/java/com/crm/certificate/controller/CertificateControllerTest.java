@@ -207,7 +207,7 @@ class CertificateControllerTest {
             .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("inline")))
             .andExpect(content().bytes(samplePdfBytes()));
 
-        verify(auditService).logAuditEvent(eq(1L), eq("PDF_PREVIEWED"), eq("operator"), any(String.class));
+        verify(auditService).logAuditEvent(eq(1L), eq("VIEW"), eq("operator"), any(String.class));
     }
 
     @Test
@@ -221,7 +221,7 @@ class CertificateControllerTest {
             .andExpect(content().bytes(samplePdfBytes()));
 
         verify(reportService).generateAndSavePdf(1L, "operator");
-        verify(auditService).logAuditEvent(eq(1L), eq("PDF_PREVIEWED"), eq("operator"), any(String.class));
+        verify(auditService).logAuditEvent(eq(1L), eq("VIEW"), eq("operator"), any(String.class));
     }
 
     @Test
@@ -235,7 +235,7 @@ class CertificateControllerTest {
             .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("attachment")))
             .andExpect(content().bytes(samplePdfBytes()));
 
-        verify(auditService).logAuditEvent(eq(1L), eq("PDF_DOWNLOADED"), eq("operator"), any(String.class));
+        verify(auditService).logAuditEvent(eq(1L), eq("DOWNLOAD_PDF"), eq("operator"), any(String.class));
     }
 
     @Test
@@ -249,7 +249,7 @@ class CertificateControllerTest {
             .andExpect(header().string("X-Print-Mode", "true"))
             .andExpect(content().bytes(samplePdfBytes()));
 
-        verify(auditService).logAuditEvent(eq(1L), eq("PDF_PRINTED"), eq("operator"), any(String.class));
+        verify(auditService).logAuditEvent(eq(1L), eq("PRINT_PDF"), eq("operator"), any(String.class));
     }
 
     @Test
@@ -263,7 +263,7 @@ class CertificateControllerTest {
             .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("attachment")))
             .andExpect(content().bytes(samplePdfBytes()));
 
-        verify(auditService).logAuditEvent(eq(1L), eq("PDF_DOWNLOADED"), eq("operator"), any(String.class));
+        verify(auditService).logAuditEvent(eq(1L), eq("DOWNLOAD_PDF"), eq("operator"), any(String.class));
     }
 
     @Test
@@ -277,7 +277,7 @@ class CertificateControllerTest {
             .andExpect(header().string(HttpHeaders.CONTENT_DISPOSITION, containsString("inline")))
             .andExpect(content().bytes(samplePdfBytes()));
 
-        verify(auditService).logAuditEvent(eq(1L), eq("PDF_PREVIEWED"), eq("operator"), any(String.class));
+        verify(auditService).logAuditEvent(eq(1L), eq("VIEW"), eq("operator"), any(String.class));
     }
 
     @Test

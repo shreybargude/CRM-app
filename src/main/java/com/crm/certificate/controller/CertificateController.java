@@ -329,7 +329,9 @@ public class CertificateController {
     private ResponseEntity<byte[]> buildPdfResponse(Long id, Integer version, boolean attachment, boolean printMode, Principal principal) {
         String actor = resolveActor(principal);
         byte[] pdfBytes = resolvePdfBytes(id, version, actor);
-        String action = printMode ? AuditActions.PDF_PRINTED : (attachment ? AuditActions.PDF_DOWNLOADED : AuditActions.PDF_PREVIEWED);
+        String action = printMode
+            ? AuditActions.PRINT_PDF
+            : (attachment ? AuditActions.DOWNLOAD_PDF : AuditActions.VIEW);
         auditService.logAuditEvent(
             id,
             action,

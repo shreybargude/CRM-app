@@ -29,11 +29,22 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.lang.reflect.Method;
+import java.lang.reflect.InvocationTargetException;
 import net.sf.jasperreports.engine.data.JRMapCollectionDataSource;
+import net.sf.jasperreports.engine.JREmptyDataSource;
+import net.sf.jasperreports.engine.JasperFillManager;
+import net.sf.jasperreports.engine.JasperPrint;
+import net.sf.jasperreports.engine.JasperReport;
+import net.sf.jasperreports.engine.JRPrintElement;
+import net.sf.jasperreports.engine.JRPrintFrame;
+import net.sf.jasperreports.engine.JRPrintImage;
+import net.sf.jasperreports.engine.JRPrintPage;
+import net.sf.jasperreports.engine.JRPrintText;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.util.StringUtils;
 
 @ExtendWith(MockitoExtension.class)
 class ReportServiceImplTest {
@@ -85,9 +96,9 @@ class ReportServiceImplTest {
         assertThat(secondResponse.getFileName()).isEqualTo("DMT-HV1-2026-001-v2.pdf");
         assertThat(secondResponse.getFileVersion()).isEqualTo(2);
         assertThat(secondResponse.getFileSize()).isPositive();
-        verify(auditService).logAuditEvent(1L, "PDF_GENERATED", "system",
+        verify(auditService).logAuditEvent(1L, "GENERATE_PDF", "system",
             "Generated PDF version 1 for certificate DMT-HV1-2026-001");
-        verify(auditService).logAuditEvent(1L, "PDF_GENERATED", "system",
+        verify(auditService).logAuditEvent(1L, "GENERATE_PDF", "system",
             "Generated PDF version 2 for certificate DMT-HV1-2026-001");
     }
 
@@ -117,7 +128,7 @@ class ReportServiceImplTest {
         assertThat(parameters.get("qrCodeImage")).isNotNull();
         assertThat(parameters.get("revisionSummary")).isEqualTo("Revision: v2 replaces v1");
         assertThat(parameters.get("revisionHistorySummary").toString()).contains("latest superseded version v1");
-        assertThat(countRows(parameters.get("sectionsDataSource"))).isPositive();
+        assertThat(countRows(parameters.get("sectionsDataSource"))).isEqualTo(26);
         assertThat(countRows(parameters.get("repeatabilityDataSource"))).isEqualTo(1);
     }
 
@@ -185,6 +196,77 @@ class ReportServiceImplTest {
         assertThat(new String(pdfBytes, StandardCharsets.ISO_8859_1)).startsWith("%PDF");
     }
 
+    @Test
+    void renderedCertificatePdfContainsBrandingSectionsQrAndRepeatabilityContent() throws Exception {
+        ReportServiceImpl service = new ReportServiceImpl(
+            certificateRepository,
+            certificateFileRepository,
+            auditService,
+            reportContextBuilder()
+        );
+        Certificate certificate = sampleCertificate();
+        CertificateFile existingVersion = CertificateFile.builder()
+            .id(11L)
+            .fileVersion(1)
+            .fileName("DMT-HV1-2026-001-v1.pdf")
+            .generatedAt(LocalDateTime.of(2026, 6, 21, 8, 30))
+            .build();
+        given(certificateFileRepository.findByCertificateIdOrderByVersionDesc(1L)).willReturn(List.of(existingVersion));
+
+        JasperPrint print = renderReport(service, certificate, 1L);
+        byte[] pdfBytes = service.generateCertificatePdf(certificate);
+        String renderedText = flattenText(print);
+
+        assertThat(pdfBytes).isNotEmpty();
+        assertThat(new String(pdfBytes, StandardCharsets.ISO_8859_1)).startsWith("%PDF");
+        assertThat(print.getPages()).isNotEmpty();
+        assertThat(renderedText).contains("Professional Laboratory");
+        assertThat(renderedText).contains("CRM Laboratory Services");
+        assertThat(renderedText).contains("NABL");
+        assertThat(renderedText).contains("DMT-HV1-2026-001");
+        assertThat(renderedText).contains("SN-001");
+        assertThat(renderedText).contains("HV1");
+        assertThat(renderedText).contains("1.0");
+        assertThat(renderedText).contains("A4");
+        assertThat(renderedText).contains("Portrait");
+        assertThat(renderedText).contains("en");
+        assertThat(renderedText).contains("APPROVED");
+        assertThat(renderedText).contains("Verification QR");
+        assertThat(renderedText).contains("/verify/DMT-HV1-2026-001");
+        assertThat(renderedText).contains("Repeatability Measurements");
+        assertThat(renderedText).contains("Center");
+        assertThat(renderedText).contains("12.5");
+        assertThat(renderedText).contains("540");
+        assertThat(renderedText).contains("Report Sections");
+        assertThat(renderedText).contains("Certificate Header");
+        assertThat(renderedText).contains("Certificate Identity");
+        assertThat(renderedText).contains("Certificate Summary");
+        assertThat(renderedText).contains("Product Information");
+        assertThat(renderedText).contains("Purpose");
+        assertThat(renderedText).contains("Application");
+        assertThat(renderedText).contains("Scope");
+        assertThat(renderedText).contains("Traceability");
+        assertThat(renderedText).contains("Manufacturing Information");
+        assertThat(renderedText).contains("Environmental Conditions");
+        assertThat(renderedText).contains("Technical Characteristics");
+        assertThat(renderedText).contains("Technical Specifications");
+        assertThat(renderedText).contains("Measurement Results");
+        assertThat(renderedText).contains("Repeatability Measurements");
+        assertThat(renderedText).contains("Statistical Summary");
+        assertThat(renderedText).contains("Instructions For Use");
+        assertThat(renderedText).contains("Storage Information");
+        assertThat(renderedText).contains("Marking");
+        assertThat(renderedText).contains("Packaging");
+        assertThat(renderedText).contains("General Comments");
+        assertThat(renderedText).contains("Standards");
+        assertThat(renderedText).contains("References");
+        assertThat(renderedText).contains("Verification Information");
+        assertThat(renderedText).contains("Revision Information");
+        assertThat(renderedText).contains("Authorized Signatory");
+        assertThat(renderedText).contains("Footer");
+        assertThat(countImages(print)).isGreaterThan(0);
+    }
+
     private Certificate sampleCertificate() {
         Certificate certificate = Certificate.builder()
             .id(1L)
@@ -245,6 +327,65 @@ class ReportServiceImplTest {
             count++;
         }
         return count;
+    }
+
+    private JasperPrint renderReport(ReportServiceImpl service, Certificate certificate, Long certificateId) throws Exception {
+        JasperReport compiledReport = (JasperReport) invokePrivate(service, "getCompiledReport");
+        CertificateReportContext context = reportContextBuilder().build(certificate);
+        Map<String, Object> parameters = invokeBuildParameters(service, context, certificateId);
+        return JasperFillManager.fillReport(compiledReport, parameters, new JREmptyDataSource(1));
+    }
+
+    private String flattenText(JasperPrint print) {
+        StringBuilder builder = new StringBuilder();
+        for (JRPrintPage page : print.getPages()) {
+            collectText(page.getElements(), builder);
+        }
+        return builder.toString().replaceAll("\\s+", " ").trim();
+    }
+
+    private void collectText(List<JRPrintElement> elements, StringBuilder builder) {
+        for (JRPrintElement element : elements) {
+            if (element instanceof JRPrintText text) {
+                String value = text.getFullText();
+                if (StringUtils.hasText(value)) {
+                    builder.append(value).append('\n');
+                }
+            } else if (element instanceof JRPrintFrame frame) {
+                collectText(frame.getElements(), builder);
+            }
+        }
+    }
+
+    private long countImages(JasperPrint print) {
+        long[] count = new long[] {0L};
+        for (JRPrintPage page : print.getPages()) {
+            countImages(page.getElements(), count);
+        }
+        return count[0];
+    }
+
+    private void countImages(List<JRPrintElement> elements, long[] count) {
+        for (JRPrintElement element : elements) {
+            if (element instanceof JRPrintImage) {
+                count[0]++;
+            } else if (element instanceof JRPrintFrame frame) {
+                countImages(frame.getElements(), count);
+            }
+        }
+    }
+
+    private Object invokePrivate(ReportServiceImpl service, String methodName) throws Exception {
+        Method method = ReportServiceImpl.class.getDeclaredMethod(methodName);
+        method.setAccessible(true);
+        try {
+            return method.invoke(service);
+        } catch (InvocationTargetException ex) {
+            if (ex.getCause() instanceof Exception exception) {
+                throw exception;
+            }
+            throw ex;
+        }
     }
 
     private CertificateReportContextBuilder reportContextBuilder() {

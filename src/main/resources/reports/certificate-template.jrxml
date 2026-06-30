@@ -378,7 +378,7 @@
                     <textElement>
                         <font size="11" isBold="true"/>
                     </textElement>
-                    <text><![CDATA[Configured Sections]]></text>
+                    <text><![CDATA[Report Sections]]></text>
                 </staticText>
                 <subreport>
                     <reportElement x="16" y="168" width="503" height="8" uuid="44444444-4444-4444-4444-444444444445"/>

@@ -69,13 +69,31 @@ public class ReportMasterDataProperties {
     ));
 
     private List<String> sectionCodes = new ArrayList<>(List.of(
-        "HEADER",
-        "SUMMARY",
+        "CERTIFICATE_HEADER",
+        "CERTIFICATE_IDENTITY",
+        "CERTIFICATE_SUMMARY",
+        "PRODUCT_INFORMATION",
+        "PURPOSE",
+        "APPLICATION",
+        "SCOPE",
+        "TRACEABILITY",
+        "MANUFACTURING_INFORMATION",
+        "ENVIRONMENTAL_CONDITIONS",
+        "TECHNICAL_CHARACTERISTICS",
         "TECHNICAL_SPECIFICATIONS",
-        "MEASUREMENTS",
+        "MEASUREMENT_RESULTS",
+        "REPEATABILITY_MEASUREMENTS",
+        "STATISTICAL_SUMMARY",
+        "INSTRUCTIONS_FOR_USE",
+        "STORAGE_INFORMATION",
+        "MARKING",
+        "PACKAGING",
+        "GENERAL_COMMENTS",
         "STANDARDS",
-        "VERIFICATION",
-        "SIGNATORY",
+        "REFERENCES",
+        "VERIFICATION_INFORMATION",
+        "REVISION_INFORMATION",
+        "AUTHORIZED_SIGNATORY",
         "FOOTER"
     ));
 }
