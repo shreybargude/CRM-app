@@ -1,6 +1,7 @@
 package com.crm.certificate.report;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.lenient;
 
 import com.crm.certificate.entity.Certificate;
@@ -14,10 +15,13 @@ import com.crm.certificate.report.metadata.ReportMasterDataProperties;
 import com.crm.certificate.report.resolver.BrandingResolver;
 import com.crm.certificate.report.resolver.MasterDataResolver;
 import com.crm.certificate.report.resolver.TemplateResolver;
+import com.crm.certificate.admin.service.BrandingAssetResolver;
 import com.crm.certificate.admin.service.OrganizationProfileService;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 import static org.mockito.Mockito.mock;
+import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class CertificateReportContextBuilderTest {
@@ -52,10 +56,12 @@ class CertificateReportContextBuilderTest {
             "Quality Control Division",
             "https://example.com",
             "quality@example.com"
-        ));
-        MasterDataResolver masterDataResolver = new MasterDataResolver(properties, organizationProfileService);
+        )); 
+        BrandingAssetResolver brandingAssetResolver = mock(BrandingAssetResolver.class);
+        lenient().when(brandingAssetResolver.resolve(any())).thenReturn(java.util.Optional.empty());
+        MasterDataResolver masterDataResolver = new MasterDataResolver(properties, organizationProfileService, brandingAssetResolver);
         TemplateResolver templateResolver = new TemplateResolver(masterDataResolver);
-        BrandingResolver brandingResolver = new BrandingResolver(masterDataResolver);
+        BrandingResolver brandingResolver = new BrandingResolver(masterDataResolver, brandingAssetResolver);
         return new CertificateReportContextBuilder(templateResolver, brandingResolver, masterDataResolver);
     }
 

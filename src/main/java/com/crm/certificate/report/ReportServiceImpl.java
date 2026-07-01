@@ -10,6 +10,7 @@ import com.crm.certificate.exception.StorageException;
 import com.crm.certificate.report.builder.CertificateReportContextBuilder;
 import com.crm.certificate.report.context.CertificateReportContext;
 import com.crm.certificate.report.context.ReportMeasurement;
+import com.crm.certificate.report.resolver.BrandingResolver;
 import com.crm.certificate.repository.CertificateFileRepository;
 import com.crm.certificate.repository.CertificateRepository;
 import com.crm.certificate.service.AuditActions;
@@ -55,6 +56,7 @@ public class ReportServiceImpl implements ReportService {
     private final CertificateFileRepository certificateFileRepository;
     private final AuditService auditService;
     private final CertificateReportContextBuilder reportContextBuilder;
+    private final BrandingResolver brandingResolver;
 
     private volatile JasperReport cachedReport;
     private volatile JasperReport cachedTechnicalSpecificationsReport;
@@ -65,12 +67,14 @@ public class ReportServiceImpl implements ReportService {
         CertificateRepository certificateRepository,
         CertificateFileRepository certificateFileRepository,
         AuditService auditService,
-        CertificateReportContextBuilder reportContextBuilder
+        CertificateReportContextBuilder reportContextBuilder,
+        BrandingResolver brandingResolver
     ) {
         this.certificateRepository = certificateRepository;
         this.certificateFileRepository = certificateFileRepository;
         this.auditService = auditService;
         this.reportContextBuilder = reportContextBuilder;
+        this.brandingResolver = brandingResolver;
     }
 
     @Override
@@ -340,10 +344,15 @@ public class ReportServiceImpl implements ReportService {
         parameters.put("accreditationBody", context.accreditationProfile().accreditationBody());
         parameters.put("accreditationNumber", context.accreditationProfile().accreditationNumber());
         parameters.put("accreditationScope", context.accreditationProfile().accreditationScope());
-        parameters.put("logoPath", context.brandingAsset().logoPath());
-        parameters.put("headerImagePath", context.brandingAsset().headerImagePath());
-        parameters.put("footerImagePath", context.brandingAsset().footerImagePath());
-        parameters.put("watermarkPath", context.brandingAsset().watermarkPath());
+        var brandingAssets = brandingResolver.resolveAssets();
+        parameters.put("logoPath", brandingAssets.getOrDefault(com.crm.certificate.admin.entity.BrandingAssetType.LOGO,
+            new com.crm.certificate.admin.service.BrandingAssetResolver.ResolvedBrandingAsset(null, null, context.brandingAsset().logoPath())).source());
+        parameters.put("headerImagePath", brandingAssets.getOrDefault(com.crm.certificate.admin.entity.BrandingAssetType.HEADER_IMAGE,
+            new com.crm.certificate.admin.service.BrandingAssetResolver.ResolvedBrandingAsset(null, null, context.brandingAsset().headerImagePath())).source());
+        parameters.put("footerImagePath", brandingAssets.getOrDefault(com.crm.certificate.admin.entity.BrandingAssetType.FOOTER_IMAGE,
+            new com.crm.certificate.admin.service.BrandingAssetResolver.ResolvedBrandingAsset(null, null, context.brandingAsset().footerImagePath())).source());
+        parameters.put("watermarkPath", brandingAssets.getOrDefault(com.crm.certificate.admin.entity.BrandingAssetType.WATERMARK,
+            new com.crm.certificate.admin.service.BrandingAssetResolver.ResolvedBrandingAsset(null, null, context.brandingAsset().watermarkPath())).source());
         parameters.put("templateVersion", context.templateVersion().version());
         parameters.put("templateLanguage", context.templateVersion().language());
         parameters.put("templateOrientation", context.templateVersion().orientation());

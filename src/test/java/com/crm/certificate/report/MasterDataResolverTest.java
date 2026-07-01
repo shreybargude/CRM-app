@@ -6,6 +6,7 @@ import static org.mockito.Mockito.mock;
 
 import com.crm.certificate.entity.CertificateTemplate;
 import com.crm.certificate.admin.service.OrganizationProfileService;
+import com.crm.certificate.admin.service.BrandingAssetResolver;
 import com.crm.certificate.report.metadata.ReportMasterDataProperties;
 import com.crm.certificate.report.metadata.OrganizationProfile;
 import com.crm.certificate.report.metadata.ReportMasterDataSnapshot;
@@ -30,7 +31,7 @@ class MasterDataResolverTest {
             "ASTM E384|2019|Microindentation hardness|ASTM"
         ));
 
-        ReportMasterDataSnapshot snapshot = new MasterDataResolver(properties, organizationProfileService()).resolve();
+        ReportMasterDataSnapshot snapshot = new MasterDataResolver(properties, organizationProfileService(), brandingAssetResolver()).resolve();
 
         assertThat(snapshot.sections()).hasSize(3);
         assertThat(snapshot.sections().get(0).sectionCode()).isEqualTo("HEADER");
@@ -48,7 +49,7 @@ class MasterDataResolverTest {
     @Test
     void resolvesTemplateMetadataAndOverridesJrxmlPathFromCertificateTemplate() {
         ReportMasterDataProperties properties = new ReportMasterDataProperties();
-        TemplateResolver templateResolver = new TemplateResolver(new MasterDataResolver(properties, organizationProfileService()));
+        TemplateResolver templateResolver = new TemplateResolver(new MasterDataResolver(properties, organizationProfileService(), brandingAssetResolver()));
 
         CertificateTemplate template = CertificateTemplate.builder()
             .templateCode("HV1")
@@ -72,7 +73,7 @@ class MasterDataResolverTest {
     @Test
     void resolvesVersionedTemplateDescriptorFromCertificateTemplate() {
         ReportMasterDataProperties properties = new ReportMasterDataProperties();
-        TemplateResolver templateResolver = new TemplateResolver(new MasterDataResolver(properties, organizationProfileService()));
+        TemplateResolver templateResolver = new TemplateResolver(new MasterDataResolver(properties, organizationProfileService(), brandingAssetResolver()));
 
         CertificateTemplate template = CertificateTemplate.builder()
             .templateCode("HV1")
@@ -96,7 +97,7 @@ class MasterDataResolverTest {
     void snapshotRetainsWatermarkTemplateAndMasterDataConcepts() {
         ReportMasterDataProperties properties = new ReportMasterDataProperties();
 
-        ReportMasterDataSnapshot snapshot = new MasterDataResolver(properties, organizationProfileService()).resolve();
+        ReportMasterDataSnapshot snapshot = new MasterDataResolver(properties, organizationProfileService(), brandingAssetResolver()).resolve();
 
         assertThat(snapshot.organizationProfile().organizationName()).isEqualTo("CRM Laboratory Services");
         assertThat(snapshot.brandingAsset().watermarkPath()).isEqualTo("/static/images/watermark.png");
@@ -115,6 +116,12 @@ class MasterDataResolverTest {
             "https://example.com",
             "quality@example.com"
         ));
+        return service;
+    }
+
+    private BrandingAssetResolver brandingAssetResolver() {
+        BrandingAssetResolver service = mock(BrandingAssetResolver.class);
+        given(service.resolve(org.mockito.ArgumentMatchers.any())).willReturn(java.util.Optional.empty());
         return service;
     }
 }

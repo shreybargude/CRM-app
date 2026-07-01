@@ -19,6 +19,7 @@ import com.crm.certificate.report.metadata.ReportMasterDataProperties;
 import com.crm.certificate.report.resolver.BrandingResolver;
 import com.crm.certificate.report.resolver.MasterDataResolver;
 import com.crm.certificate.report.resolver.TemplateResolver;
+import com.crm.certificate.admin.service.BrandingAssetResolver;
 import com.crm.certificate.admin.service.OrganizationProfileService;
 import com.crm.certificate.repository.CertificateFileRepository;
 import com.crm.certificate.repository.CertificateRepository;
@@ -31,6 +32,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Collections;
 import java.lang.reflect.Method;
 import java.lang.reflect.InvocationTargetException;
 import net.sf.jasperreports.engine.data.JRMapCollectionDataSource;
@@ -69,7 +71,8 @@ class ReportServiceImplTest {
             certificateRepository,
             certificateFileRepository,
             auditService,
-            reportContextBuilder()
+            reportContextBuilder(),
+            brandingResolver()
         );
         Certificate certificate = sampleCertificate();
         given(certificateFileRepository.findByCertificateIdOrderByVersionDesc(1L)).willReturn(List.of());
@@ -113,7 +116,8 @@ class ReportServiceImplTest {
             certificateRepository,
             certificateFileRepository,
             auditService,
-            reportContextBuilder()
+            reportContextBuilder(),
+            brandingResolver()
         );
         Certificate certificate = sampleCertificate();
         CertificateReportContext context = reportContextBuilder().build(certificate);
@@ -143,7 +147,8 @@ class ReportServiceImplTest {
             certificateRepository,
             certificateFileRepository,
             auditService,
-            reportContextBuilder()
+            reportContextBuilder(),
+            brandingResolver()
         );
         Certificate certificate = sampleCertificate();
         certificate.setCertificateTemplate(CertificateTemplate.builder()
@@ -168,7 +173,8 @@ class ReportServiceImplTest {
             certificateRepository,
             certificateFileRepository,
             auditService,
-            reportContextBuilder()
+            reportContextBuilder(),
+            brandingResolver()
         );
         Certificate certificate = sampleCertificate();
         CertificateFile versionTwo = sampleCertificateFile(certificate, 2, "DMT-HV1-2026-001-v2.pdf");
@@ -192,7 +198,8 @@ class ReportServiceImplTest {
             certificateRepository,
             certificateFileRepository,
             auditService,
-            reportContextBuilder()
+            reportContextBuilder(),
+            brandingResolver()
         );
         given(certificateFileRepository.findByCertificateIdOrderByVersionDesc(1L)).willReturn(List.of());
 
@@ -207,7 +214,8 @@ class ReportServiceImplTest {
             certificateRepository,
             certificateFileRepository,
             auditService,
-            reportContextBuilder()
+            reportContextBuilder(),
+            brandingResolver()
         );
         Certificate certificate = sampleCertificate();
         CertificateFile existingVersion = CertificateFile.builder()
@@ -402,10 +410,27 @@ class ReportServiceImplTest {
             "https://example.com",
             "quality@example.com"
         ));
-        MasterDataResolver masterDataResolver = new MasterDataResolver(properties, organizationProfileService);
+        BrandingAssetResolver brandingAssetResolver = mock(BrandingAssetResolver.class);
+        lenient().when(brandingAssetResolver.resolve(any())).thenReturn(Optional.empty());
+        MasterDataResolver masterDataResolver = new MasterDataResolver(properties, organizationProfileService, brandingAssetResolver);
         TemplateResolver templateResolver = new TemplateResolver(masterDataResolver);
-        BrandingResolver brandingResolver = new BrandingResolver(masterDataResolver);
+        BrandingResolver brandingResolver = new BrandingResolver(masterDataResolver, brandingAssetResolver);
         return new CertificateReportContextBuilder(templateResolver, brandingResolver, masterDataResolver);
+    }
+
+    private BrandingResolver brandingResolver() {
+        ReportMasterDataProperties properties = new ReportMasterDataProperties();
+        OrganizationProfileService organizationProfileService = mock(OrganizationProfileService.class);
+        lenient().when(organizationProfileService.toReportProfile()).thenReturn(new OrganizationProfile(
+            "CRM Laboratory Services",
+            "Quality Control Division",
+            "https://example.com",
+            "quality@example.com"
+        ));
+        BrandingAssetResolver brandingAssetResolver = mock(BrandingAssetResolver.class);
+        lenient().when(brandingAssetResolver.resolve(any())).thenReturn(Optional.empty());
+        MasterDataResolver masterDataResolver = new MasterDataResolver(properties, organizationProfileService, brandingAssetResolver);
+        return new BrandingResolver(masterDataResolver, brandingAssetResolver);
     }
 }
 

@@ -13,6 +13,10 @@ import com.crm.certificate.report.metadata.SignatoryProfile;
 import com.crm.certificate.report.metadata.StandardsReference;
 import com.crm.certificate.report.metadata.WatermarkProfile;
 import com.crm.certificate.admin.service.OrganizationProfileService;
+import com.crm.certificate.admin.service.BrandingAssetResolver;
+import com.crm.certificate.admin.service.BrandingAssetResolver.ResolvedBrandingAsset;
+import com.crm.certificate.admin.entity.BrandingAssetType;
+import java.util.function.Function;
 import java.util.List;
 import java.util.stream.IntStream;
 import org.springframework.stereotype.Component;
@@ -23,21 +27,32 @@ public class MasterDataResolver {
 
     private final ReportMasterDataProperties properties;
     private final OrganizationProfileService organizationProfileService;
+    private final BrandingAssetResolver brandingAssetResolver;
 
-    public MasterDataResolver(ReportMasterDataProperties properties, OrganizationProfileService organizationProfileService) {
+    public MasterDataResolver(
+        ReportMasterDataProperties properties,
+        OrganizationProfileService organizationProfileService,
+        BrandingAssetResolver brandingAssetResolver
+    ) {
         this.properties = properties;
         this.organizationProfileService = organizationProfileService;
+        this.brandingAssetResolver = brandingAssetResolver;
     }
 
     public ReportMasterDataSnapshot resolve() {
         OrganizationProfile organizationProfile = organizationProfileService.toReportProfile();
+        String logoPath = resolvePath(BrandingAssetType.LOGO, properties.getLogoPath());
+        String headerPath = resolvePath(BrandingAssetType.HEADER_IMAGE, properties.getHeaderImagePath());
+        String footerPath = resolvePath(BrandingAssetType.FOOTER_IMAGE, properties.getFooterImagePath());
+        String watermarkPath = resolvePath(BrandingAssetType.WATERMARK, properties.getWatermarkPath());
+        String signaturePath = resolvePath(BrandingAssetType.SIGNATURE, properties.getSignaturePath());
 
         BrandingAsset brandingAsset = new BrandingAsset(
-            properties.getLogoPath(),
-            properties.getHeaderImagePath(),
-            properties.getFooterImagePath(),
-            properties.getWatermarkPath(),
-            properties.getSignaturePath()
+            logoPath,
+            headerPath,
+            footerPath,
+            watermarkPath,
+            signaturePath
         );
 
         AccreditationProfile accreditationProfile = new AccreditationProfile(
@@ -61,14 +76,14 @@ public class MasterDataResolver {
         WatermarkProfile watermarkProfile = new WatermarkProfile(
             "APPROVED",
             "Approved",
-            properties.getWatermarkPath()
+            watermarkPath
         );
 
         SignatoryProfile signatoryProfile = new SignatoryProfile(
             "Dr. Ada",
             "Laboratory Manager",
             "M.Sc. Physics",
-            properties.getSignaturePath(),
+            signaturePath,
             "APPROVED",
             true
         );
@@ -111,6 +126,13 @@ public class MasterDataResolver {
             standardsReferences,
             sections
         );
+    }
+
+    private String resolvePath(BrandingAssetType assetType, String fallbackPath) {
+        return brandingAssetResolver.resolve(assetType)
+            .map(ResolvedBrandingAsset::source)
+            .filter(StringUtils::hasText)
+            .orElse(fallbackPath);
     }
 
     private StandardsReference toStandardsReference(String definition) {
