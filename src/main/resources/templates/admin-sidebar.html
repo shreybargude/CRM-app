@@ -19,6 +19,15 @@
         <a class="nav-link" th:href="@{/admin/templates}" th:classappend="${activeSection == 'templates'} ? ' active' : ''">
             Templates
         </a>
+        <a class="nav-link" th:href="@{/admin/standards}" th:classappend="${activeSection == 'standards'} ? ' active' : ''">
+            Standards
+        </a>
+        <a class="nav-link" th:href="@{/admin/signatories}" th:classappend="${activeSection == 'signatories'} ? ' active' : ''">
+            Signatories
+        </a>
+        <a class="nav-link" th:href="@{/admin/accreditation}" th:classappend="${activeSection == 'accreditation'} ? ' active' : ''">
+            Accreditation
+        </a>
         <a class="nav-link" th:href="@{/dashboard}" th:classappend="${activeSection == 'operations'} ? ' active' : ''">
             Certificate Operations
         </a>

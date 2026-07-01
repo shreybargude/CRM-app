@@ -1,0 +1,12 @@
+package com.crm.certificate.admin.controller;
+import com.crm.certificate.admin.dto.*; import com.crm.certificate.admin.service.*; import com.crm.certificate.service.*; import jakarta.validation.Valid; import java.security.Principal; import org.springframework.stereotype.Controller; import org.springframework.ui.Model; import org.springframework.validation.BindingResult; import org.springframework.web.bind.annotation.*;
+@Controller @RequestMapping("/admin/accreditation")
+public class AccreditationController { private final AccreditationProfileService service; private final AuditService audit; public AccreditationController(AccreditationProfileService service, AuditService audit){this.service=service;this.audit=audit;}
+ @GetMapping public String view(Model m, Principal p){m.addAttribute("accreditation", service.search(null,null,0,20).stream().findFirst().orElse(AccreditationProfileForm.builder().build())); audit.logAuditEvent(null,AuditActions.VIEW,actor(p),"Viewed accreditation"); return "admin-accreditation";}
+ @GetMapping("/new") public String create(Model m){m.addAttribute("accreditationForm", AccreditationProfileForm.builder().active(true).build()); return "admin-accreditation-form";}
+ @PostMapping public String save(@Valid @ModelAttribute("accreditationForm") AccreditationProfileForm f, BindingResult br, Principal p, org.springframework.web.servlet.mvc.support.RedirectAttributes ra){ if(br.hasErrors()) return "admin-accreditation-form"; service.save(f,actor(p)); ra.addFlashAttribute("successMessage","Accreditation saved successfully."); return "redirect:/admin/accreditation";}
+ @GetMapping("/{id}") public String viewOne(@PathVariable Long id, Model m, Principal p){m.addAttribute("accreditation", service.get(id)); audit.logAuditEvent(id,AuditActions.VIEW,actor(p),"Viewed accreditation"); return "admin-accreditation";}
+ @GetMapping("/{id}/edit") public String edit(@PathVariable Long id, Model m){m.addAttribute("accreditationForm", service.get(id)); return "admin-accreditation-form";}
+ @PostMapping("/{id}/activate") public String activate(@PathVariable Long id, Principal p){service.activate(id,actor(p)); return "redirect:/admin/accreditation/"+id;}
+ @PostMapping("/{id}/deactivate") public String deactivate(@PathVariable Long id, Principal p){service.deactivate(id,actor(p)); return "redirect:/admin/accreditation/"+id;}
+ private String actor(Principal p){ return p==null?AuditActions.SYSTEM_ACTOR:p.getName();}}

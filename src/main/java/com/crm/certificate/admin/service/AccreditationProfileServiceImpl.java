@@ -1,0 +1,13 @@
+package com.crm.certificate.admin.service;
+import com.crm.certificate.admin.dto.*; import com.crm.certificate.admin.entity.*; import com.crm.certificate.admin.repository.*; import com.crm.certificate.service.*; import org.springframework.data.domain.*; import org.springframework.stereotype.*; import org.springframework.transaction.annotation.Transactional;
+@Service @Transactional
+public class AccreditationProfileServiceImpl implements AccreditationProfileService {
+  private final AccreditationProfileRepository repo; private final AuditService audit;
+  public AccreditationProfileServiceImpl(AccreditationProfileRepository repo, AuditService audit){this.repo=repo;this.audit=audit;}
+  public Page<AccreditationProfileForm> search(String body,String number,int page,int size){ return repo.findAll(PageRequest.of(Math.max(page,0),Math.max(size,1))).map(this::toForm); }
+  @Transactional(readOnly=true) public AccreditationProfileForm get(Long id){ return toForm(repo.findById(id).orElseThrow()); }
+  public AccreditationProfileForm save(AccreditationProfileForm form,String actor){ AccreditationProfileEntity e=form.getId()==null?new AccreditationProfileEntity():repo.findById(form.getId()).orElseGet(AccreditationProfileEntity::new); boolean create=e.getId()==null; e.setAccreditationBody(form.getAccreditationBody()); e.setAccreditationNumber(form.getAccreditationNumber()); e.setScope(form.getScope()); e.setEffectiveDate(form.getEffectiveDate()); e.setExpiryDate(form.getExpiryDate()); e.setActive(Boolean.TRUE.equals(form.getActive())); e.setUpdatedBy(actor); if(create)e.setCreatedBy(actor); var s=repo.save(e); audit.logAuditEvent(null, create?AuditActions.CREATE:AuditActions.UPDATE, actor, (create?"Created":"Updated")+" accreditation "+s.getAccreditationNumber()); return toForm(s); }
+  public AccreditationProfileForm activate(Long id,String actor){ var e=repo.findById(id).orElseThrow(); e.setActive(true); e.setUpdatedBy(actor); var s=repo.save(e); audit.logAuditEvent(null,AuditActions.ACTIVATE,actor,"Activated accreditation "+s.getAccreditationNumber()); return toForm(s); }
+  public AccreditationProfileForm deactivate(Long id,String actor){ var e=repo.findById(id).orElseThrow(); e.setActive(false); e.setUpdatedBy(actor); var s=repo.save(e); audit.logAuditEvent(null,AuditActions.DEACTIVATE,actor,"Deactivated accreditation "+s.getAccreditationNumber()); return toForm(s); }
+  private AccreditationProfileForm toForm(AccreditationProfileEntity e){ return AccreditationProfileForm.builder().id(e.getId()).accreditationBody(e.getAccreditationBody()).accreditationNumber(e.getAccreditationNumber()).scope(e.getScope()).effectiveDate(e.getEffectiveDate()).expiryDate(e.getExpiryDate()).active(Boolean.TRUE.equals(e.getActive())).build(); }
+}
