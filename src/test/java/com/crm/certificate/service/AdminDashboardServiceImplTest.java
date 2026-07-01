@@ -6,6 +6,7 @@ import static org.mockito.Mockito.mock;
 
 import com.crm.certificate.admin.dto.OrganizationProfileView;
 import com.crm.certificate.admin.service.OrganizationProfileService;
+import com.crm.certificate.admin.repository.*;
 import com.crm.certificate.entity.AuditEvent;
 import com.crm.certificate.report.metadata.ReportMasterDataProperties;
 import com.crm.certificate.service.AuditService;
@@ -29,6 +30,11 @@ class AdminDashboardServiceImplTest {
         properties.setTemplateCode("CERT");
 
         OrganizationProfileService organizationProfileService = mock(OrganizationProfileService.class);
+        StandardReferenceRepository standardReferenceRepository = mock(StandardReferenceRepository.class);
+        SignatoryProfileRepository signatoryProfileRepository = mock(SignatoryProfileRepository.class);
+        AccreditationProfileRepository accreditationProfileRepository = mock(AccreditationProfileRepository.class);
+        ReportSectionDefinitionRepository reportSectionDefinitionRepository = mock(ReportSectionDefinitionRepository.class);
+        WatermarkProfileRepository watermarkProfileRepository = mock(WatermarkProfileRepository.class);
         given(organizationProfileService.getCurrentProfileView()).willReturn(java.util.Optional.of(
             OrganizationProfileView.builder()
                 .id(1L)
@@ -46,14 +52,28 @@ class AdminDashboardServiceImplTest {
                 .build()
         ));
         given(auditService.getRecentAuditEvents(8)).willReturn(List.of(sampleAuditEvent()));
+        given(standardReferenceRepository.count()).willReturn(8L);
+        given(signatoryProfileRepository.count()).willReturn(2L);
+        given(accreditationProfileRepository.count()).willReturn(1L);
+        given(reportSectionDefinitionRepository.count()).willReturn(18L);
+        given(watermarkProfileRepository.count()).willReturn(3L);
 
-        AdminDashboardServiceImpl service = new AdminDashboardServiceImpl(auditService, properties, organizationProfileService);
+        AdminDashboardServiceImpl service = new AdminDashboardServiceImpl(
+            auditService,
+            properties,
+            organizationProfileService,
+            standardReferenceRepository,
+            signatoryProfileRepository,
+            accreditationProfileRepository,
+            reportSectionDefinitionRepository,
+            watermarkProfileRepository
+        );
 
         var overview = service.getDashboardOverview();
 
         assertThat(overview.summaryCards()).hasSizeGreaterThanOrEqualTo(9);
         assertThat(overview.recentActivity()).hasSize(1);
-        assertThat(overview.quickActions()).hasSize(3);
+        assertThat(overview.quickActions()).hasSizeGreaterThanOrEqualTo(9);
         assertThat(overview.summaryCards().get(0).title()).isEqualTo("Organization Profile");
         assertThat(overview.summaryCards().get(0).value()).isEqualTo("Configured");
     }

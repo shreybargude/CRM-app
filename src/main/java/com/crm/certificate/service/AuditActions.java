@@ -12,6 +12,8 @@ public final class AuditActions {
     public static final String ACTIVATE = "ACTIVATE";
     public static final String UPLOAD = "UPLOAD";
     public static final String UPLOAD_SIGNATURE = "UPLOAD_SIGNATURE";
+    public static final String PREVIEW = "PREVIEW";
+    public static final String REORDER = "REORDER";
     public static final String REVOKE = "REVOKE";
     public static final String VERIFY = "VERIFY";
     public static final String GENERATE_PDF = "GENERATE_PDF";
