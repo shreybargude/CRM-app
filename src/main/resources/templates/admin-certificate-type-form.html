@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin-layout :: shell('Certificate Type', 'certificate-types', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="card card-section">
+            <div class="card-body p-4">
+                <form th:action="@{/admin/certificate-types}" th:object="${certificateTypeForm}" method="post" class="row g-3">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="col-md-4">
+                        <label class="form-label">Type Code</label>
+                        <input class="form-control" th:field="*{typeCode}">
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('typeCode')}" th:errors="*{typeCode}"></div>
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Type Name</label>
+                        <input class="form-control" th:field="*{typeName}">
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('typeName')}" th:errors="*{typeName}"></div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Description</label>
+                        <textarea class="form-control" rows="3" th:field="*{description}"></textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Layout Key</label>
+                        <input class="form-control" th:field="*{layoutKey}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Default Template Code</label>
+                        <input class="form-control" th:field="*{defaultTemplateCode}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Default Watermark State</label>
+                        <input class="form-control" th:field="*{defaultWatermarkState}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Display Order</label>
+                        <input class="form-control" type="number" th:field="*{displayOrder}">
+                        <div class="invalid-feedback d-block" th:if="${#fields.hasErrors('displayOrder')}" th:errors="*{displayOrder}"></div>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" th:field="*{active}">
+                            <label class="form-check-label">Active</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Notes</label>
+                        <textarea class="form-control" rows="3" th:field="*{notes}"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <button class="btn btn-brand" type="submit">Save</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/admin/certificate-types}">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
+</html>

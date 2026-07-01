@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin-layout :: shell('Certificate Types', 'certificate-types', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="page-hero p-4 p-lg-5 mb-4">
+            <p class="text-uppercase small fw-semibold text-primary mb-2">Master data</p>
+            <h1 class="display-6 fw-bold mb-3">Certificate types</h1>
+            <p class="lead mb-0 text-secondary">Manage hardness and reporting certificate type metadata.</p>
+        </div>
+        <div th:if="${successMessage}" class="alert alert-success shadow-sm" th:text="${successMessage}"></div>
+        <div class="card card-section mb-4">
+            <div class="card-body p-4">
+                <form class="row g-3" th:action="@{/admin/certificate-types}" method="get">
+                    <div class="col-md-4"><input class="form-control" name="typeCode" th:value="${search.typeCode}" placeholder="Search by code"></div>
+                    <div class="col-md-4"><input class="form-control" name="typeName" th:value="${search.typeName}" placeholder="Search by name"></div>
+                    <div class="col-md-2"><select class="form-select" name="sortBy"><option value="displayOrder">Display order</option><option value="typeCode">Type code</option><option value="typeName">Type name</option></select></div>
+                    <div class="col-md-2"><select class="form-select" name="sortOrder"><option value="ASC">Asc</option><option value="DESC">Desc</option></select></div>
+                    <div class="col-12"><button class="btn btn-brand" type="submit">Search</button> <a class="btn btn-outline-secondary" th:href="@{/admin/certificate-types/new}">Create</a></div>
+                </form>
+            </div>
+        </div>
+        <div class="card card-section">
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead><tr><th>Code</th><th>Name</th><th>Order</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody>
+                        <tr th:each="type : ${certificateTypes}">
+                            <td th:text="${type.typeCode()}"></td>
+                            <td th:text="${type.typeName()}"></td>
+                            <td th:text="${type.displayOrder()}"></td>
+                            <td><span class="badge" th:classappend="${type.active() ? ' bg-success' : ' bg-secondary'}" th:text="${type.active() ? 'Active' : 'Inactive'}"></span></td>
+                            <td class="d-flex gap-2">
+                                <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/certificate-types/{id}(id=${type.id()})}">View</a>
+                                <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/certificate-types/{id}/edit(id=${type.id()})}">Edit</a>
+                                <form th:if="${type.active()}" th:action="@{/admin/certificate-types/{id}/deactivate(id=${type.id()})}" method="post"><button class="btn btn-sm btn-outline-danger" type="submit">Deactivate</button></form>
+                                <form th:if="${!type.active()}" th:action="@{/admin/certificate-types/{id}/activate(id=${type.id()})}" method="post"><button class="btn btn-sm btn-outline-success" type="submit">Activate</button></form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
+</html>

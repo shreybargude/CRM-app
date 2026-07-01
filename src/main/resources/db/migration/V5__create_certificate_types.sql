@@ -1,0 +1,21 @@
+CREATE TABLE IF NOT EXISTS certificate_types (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  type_code VARCHAR(100) NOT NULL,
+  type_name VARCHAR(255) NOT NULL,
+  description VARCHAR(1000),
+  layout_key VARCHAR(100),
+  default_template_code VARCHAR(100),
+  default_watermark_state VARCHAR(50),
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  display_order INT NOT NULL,
+  notes VARCHAR(1000),
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  created_by VARCHAR(255),
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  updated_by VARCHAR(255),
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_certificate_type_code (type_code),
+  UNIQUE KEY uq_certificate_type_display_order (display_order),
+  KEY idx_certificate_type_active (active),
+  KEY idx_certificate_type_name (type_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
