@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin-layout :: shell('Template', 'templates', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="card card-section">
+            <div class="card-body p-4">
+                <form th:action="@{/admin/templates}" th:object="${templateForm}" method="post" enctype="multipart/form-data" class="row g-3">
+                    <input type="hidden" th:field="*{id}">
+                    <div class="col-md-4"><label class="form-label">Template Code</label><input class="form-control" th:field="*{templateCode}"><div class="invalid-feedback d-block" th:errors="*{templateCode}"></div></div>
+                    <div class="col-md-8"><label class="form-label">Template Name</label><input class="form-control" th:field="*{templateName}"><div class="invalid-feedback d-block" th:errors="*{templateName}"></div></div>
+                    <div class="col-md-4"><label class="form-label">Certificate Type</label><input class="form-control" th:field="*{certificateType}"><div class="invalid-feedback d-block" th:errors="*{certificateType}"></div></div>
+                    <div class="col-md-4"><label class="form-label">Version</label><input class="form-control" th:field="*{version}"><div class="invalid-feedback d-block" th:errors="*{version}"></div></div>
+                    <div class="col-md-4"><label class="form-label">Effective Date</label><input class="form-control" type="date" th:field="*{effectiveDate}"><div class="invalid-feedback d-block" th:errors="*{effectiveDate}"></div></div>
+                    <div class="col-md-6"><label class="form-label">JRXML Upload</label><input class="form-control" type="file" th:field="*{jrxmlFile}" accept=".jrxml,text/xml,application/xml"></div>
+                    <div class="col-md-6"><label class="form-label">Notes</label><input class="form-control" th:field="*{notes}"></div>
+                    <div class="col-md-4"><div class="form-check mt-4"><input class="form-check-input" type="checkbox" th:field="*{active}"><label class="form-check-label">Active</label></div></div>
+                    <div class="col-md-4"><div class="form-check mt-4"><input class="form-check-input" type="checkbox" th:field="*{published}"><label class="form-check-label">Published</label></div></div>
+                    <div class="col-md-4"><div class="form-check mt-4"><input class="form-check-input" type="checkbox" th:field="*{previewAvailable}"><label class="form-check-label">Preview Available</label></div></div>
+                    <div class="col-12"><button class="btn btn-brand" type="submit">Save</button></div>
+                </form>
+            </div>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
+</html>

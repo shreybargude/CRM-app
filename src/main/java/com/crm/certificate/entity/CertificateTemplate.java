@@ -2,6 +2,7 @@ package com.crm.certificate.entity;
 
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.*;
@@ -33,6 +34,23 @@ public class CertificateTemplate {
     @Lob
     @Column(name = "jrxml", columnDefinition = "MEDIUMTEXT")
     private String jrxml;
+
+    @Column(name = "version", length = 50)
+    private String version;
+
+    @Column(name = "effective_date")
+    private LocalDate effectiveDate;
+
+    @Column(name = "published", nullable = false)
+    @Builder.Default
+    private Boolean published = false;
+
+    @Column(name = "preview_available", nullable = false)
+    @Builder.Default
+    private Boolean previewAvailable = false;
+
+    @Column(name = "notes", length = 1000)
+    private String notes;
 
     @Column(name = "active", nullable = false)
     @Builder.Default

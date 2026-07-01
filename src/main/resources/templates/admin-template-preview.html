@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin-layout :: shell('Template Preview', 'templates', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="card card-section">
+            <div class="card-body p-4">
+                <h1 class="h4">Template Preview</h1>
+                <p th:text="${template.templateCode()}"></p>
+                <p th:text="${template.version()}"></p>
+            </div>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
+</html>

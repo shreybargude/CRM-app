@@ -2,6 +2,7 @@ package com.crm.certificate.repository;
 
 import com.crm.certificate.entity.CertificateTemplate;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -10,7 +11,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface CertificateTemplateRepository extends JpaRepository<CertificateTemplate, Long> {
+public interface CertificateTemplateRepository extends JpaRepository<CertificateTemplate, Long>, JpaSpecificationExecutor<CertificateTemplate> {
 
     /**
      * Find template by unique code (HV1, HV5, HV10, etc.)

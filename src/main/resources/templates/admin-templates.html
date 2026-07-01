@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin-layout :: shell('Templates', 'templates', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="card card-section">
+            <div class="card-body p-4">
+                <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+                <a class="btn btn-brand mb-3" th:href="@{/admin/templates/new}">Create Template</a>
+                <table class="table align-middle">
+                    <thead><tr><th>Code</th><th>Name</th><th>Version</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody>
+                        <tr th:each="template : ${pageData.content}">
+                            <td th:text="${template.templateCode()}"></td>
+                            <td th:text="${template.templateName()}"></td>
+                            <td th:text="${template.version()}"></td>
+                            <td><span class="badge" th:classappend="${template.active() ? ' bg-success' : ' bg-secondary'}" th:text="${template.active() ? 'Active' : 'Inactive'}"></span></td>
+                            <td class="d-flex gap-2">
+                                <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/templates/{id}(id=${template.id()})}">View</a>
+                                <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/templates/{id}/edit(id=${template.id()})}">Edit</a>
+                                <a class="btn btn-sm btn-outline-info" th:href="@{/admin/templates/{id}/preview(id=${template.id()})}">Preview</a>
+                                <form th:if="${template.active()}" th:action="@{/admin/templates/{id}/deactivate(id=${template.id()})}" method="post"><button class="btn btn-sm btn-outline-danger" type="submit">Deactivate</button></form>
+                                <form th:if="${!template.active()}" th:action="@{/admin/templates/{id}/activate(id=${template.id()})}" method="post"><button class="btn btn-sm btn-outline-success" type="submit">Activate</button></form>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
+</html>
