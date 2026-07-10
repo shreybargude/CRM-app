@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin-layout :: shell('Template Version', 'templates', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="card card-section">
+            <div class="card-body p-4">
+                <h1 class="h4" th:text="${history.templateName()}"></h1>
+                <dl class="row">
+                    <dt class="col-sm-3">Code</dt><dd class="col-sm-9" th:text="${history.templateCode()}"></dd>
+                    <dt class="col-sm-3">Version</dt><dd class="col-sm-9" th:text="${history.version()}"></dd>
+                    <dt class="col-sm-3">Action</dt><dd class="col-sm-9" th:text="${history.snapshotAction()}"></dd>
+                    <dt class="col-sm-3">Active</dt><dd class="col-sm-9" th:text="${history.active() ? 'Yes' : 'No'}"></dd>
+                    <dt class="col-sm-3">Published</dt><dd class="col-sm-9" th:text="${history.published() ? 'Yes' : 'No'}"></dd>
+                    <dt class="col-sm-3">Created</dt><dd class="col-sm-9" th:text="${#temporals.format(history.createdAt(), 'dd MMM yyyy HH:mm')}"></dd>
+                </dl>
+                <a class="btn btn-outline-secondary" th:href="@{/admin/templates/{id}/history(id=${history.templateId()})}">Back to history</a>
+            </div>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
+</html>

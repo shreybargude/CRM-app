@@ -12,9 +12,24 @@
                     <dt class="col-sm-3">Published</dt><dd class="col-sm-9" th:text="${template.published()}"></dd>
                     <dt class="col-sm-3">In Use</dt><dd class="col-sm-9" th:text="${template.inUse()}"></dd>
                 </dl>
-                <div class="d-flex gap-2">
+                <div class="d-flex gap-2 flex-wrap">
                     <a class="btn btn-outline-secondary" th:href="@{/admin/templates/{id}/edit(id=${template.id()})}">Edit</a>
                     <a class="btn btn-outline-info" th:href="@{/admin/templates/{id}/preview(id=${template.id()})}">Preview</a>
+                    <a class="btn btn-outline-primary" th:href="@{/admin/templates/{id}/history(id=${template.id()})}">History</a>
+                </div>
+                <div class="mt-4">
+                    <form class="row g-2 align-items-end" th:action="@{/admin/templates/{id}/upload(id=${template.id()})}" method="post" enctype="multipart/form-data">
+                        <div class="col-md-8">
+                            <label class="form-label">Upload JRXML</label>
+                            <input class="form-control" type="file" name="jrxmlFile" accept=".jrxml,text/xml,application/xml">
+                        </div>
+                        <div class="col-md-4">
+                            <button class="btn btn-brand w-100" type="submit">Upload</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="mt-3">
+                    <a class="btn btn-outline-primary" th:href="@{/admin/templates}">Back</a>
                 </div>
             </div>
         </div>

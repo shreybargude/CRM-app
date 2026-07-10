@@ -7,6 +7,8 @@ import static org.mockito.Mockito.mock;
 import com.crm.certificate.entity.CertificateTemplate;
 import com.crm.certificate.admin.service.OrganizationProfileService;
 import com.crm.certificate.admin.service.BrandingAssetResolver;
+import com.crm.certificate.admin.entity.ReportSectionDefinitionEntity;
+import com.crm.certificate.admin.repository.ReportSectionDefinitionRepository;
 import com.crm.certificate.report.metadata.ReportMasterDataProperties;
 import com.crm.certificate.report.metadata.OrganizationProfile;
 import com.crm.certificate.report.metadata.ReportMasterDataSnapshot;
@@ -44,6 +46,39 @@ class MasterDataResolverTest {
         assertThat(snapshot.standardsReferences().get(0).standardCode()).isEqualTo("ISO 6507-1");
         assertThat(snapshot.standardsReferences().get(0).revision()).isEqualTo("2022");
         assertThat(snapshot.standardsReferences().get(0).standardBody()).isEqualTo("ISO");
+    }
+
+    @Test
+    void resolvesAdminManagedSectionsWhenAvailable() {
+        ReportMasterDataProperties properties = new ReportMasterDataProperties();
+        ReportSectionDefinitionRepository repository = org.mockito.Mockito.mock(ReportSectionDefinitionRepository.class);
+        given(repository.findAll()).willReturn(List.of(
+            ReportSectionDefinitionEntity.builder()
+                .sectionCode("CERTIFICATE_HEADER")
+                .sectionName("Header Section")
+                .displayOrder(3)
+                .enabled(true)
+                .visible(true)
+                .active(true)
+                .build(),
+            ReportSectionDefinitionEntity.builder()
+                .sectionCode("CERTIFICATE_SUMMARY")
+                .sectionName("Summary Section")
+                .displayOrder(2)
+                .enabled(false)
+                .visible(false)
+                .active(true)
+                .build()
+        ));
+
+        ReportMasterDataSnapshot snapshot = new MasterDataResolver(properties, organizationProfileService(), brandingAssetResolver(), repository).resolve();
+
+        assertThat(snapshot.sections()).hasSize(26);
+        assertThat(snapshot.sections().get(0).sectionCode()).isEqualTo("CERTIFICATE_HEADER");
+        assertThat(snapshot.sections().get(0).displayOrder()).isEqualTo(3);
+        assertThat(snapshot.sections().get(0).sectionName()).isEqualTo("Header Section");
+        assertThat(snapshot.sections().get(2).enabled()).isFalse();
+        assertThat(snapshot.sections().get(2).visibility()).isEqualTo("HIDDEN");
     }
 
     @Test

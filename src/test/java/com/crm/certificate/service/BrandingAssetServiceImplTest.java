@@ -1,6 +1,7 @@
 package com.crm.certificate.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
@@ -51,6 +52,22 @@ class BrandingAssetServiceImplTest {
         assertThat(view.assetType()).isEqualTo(BrandingAssetType.LOGO);
         verify(auditService).logAuditEvent(null, "CREATE", "admin", "Created branding asset LOGO:logo.png");
         verify(auditService).logAuditEvent(null, "UPLOAD", "admin", "Uploaded branding asset LOGO:logo.png");
+    }
+
+    @Test
+    void rejectsEmptyBrandingAssetUpload() {
+        BrandingAssetServiceImpl service = new BrandingAssetServiceImpl(repository, auditService);
+        MockMultipartFile file = new MockMultipartFile("file", "logo.png", "image/png", new byte[0]);
+        BrandingAssetForm form = BrandingAssetForm.builder()
+            .assetType(BrandingAssetType.LOGO)
+            .file(file)
+            .active(true)
+            .displayOrder(1)
+            .build();
+
+        assertThatThrownBy(() -> service.save(form, "admin"))
+            .isInstanceOf(IllegalArgumentException.class)
+            .hasMessageContaining("file is required");
     }
 
     @Test

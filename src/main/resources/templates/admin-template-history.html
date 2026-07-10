@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{admin-layout :: shell('Template History', 'templates', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="card card-section">
+            <div class="card-body p-4">
+                <h1 class="h4" th:text="${template.templateName()}">Template History</h1>
+                <p class="text-muted mb-3" th:text="${template.templateCode()}"></p>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead><tr><th>Snapshot</th><th>Version</th><th>Active</th><th>Published</th><th>Created</th><th>Action</th></tr></thead>
+                        <tbody>
+                            <tr th:each="history : ${templateHistory}">
+                                <td th:text="${history.snapshotAction()}"></td>
+                                <td th:text="${history.version()}"></td>
+                                <td><span class="badge" th:classappend="${history.active() ? ' bg-success' : ' bg-secondary'}" th:text="${history.active() ? 'Active' : 'Inactive'}"></span></td>
+                                <td th:text="${history.published()}"></td>
+                                <td th:text="${#temporals.format(history.createdAt(), 'dd MMM yyyy HH:mm')}"></td>
+                                <td><a class="btn btn-sm btn-outline-primary" th:href="@{/admin/templates/history/{historyId}(historyId=${history.id()})}">View</a></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
+</html>

@@ -1,6 +1,7 @@
 package com.crm.certificate.admin.controller;
 
 import com.crm.certificate.admin.dto.TemplateForm;
+import com.crm.certificate.admin.dto.TemplateHistoryView;
 import com.crm.certificate.admin.service.TemplateService;
 import com.crm.certificate.service.AuditActions;
 import com.crm.certificate.service.AuditService;
@@ -26,6 +27,8 @@ public class TemplateController {
     @PostMapping("/{id}/activate") public String activate(@PathVariable Long id, Principal p, RedirectAttributes ra){ templateService.activate(id, actor(p)); ra.addFlashAttribute("successMessage","Template activated successfully."); return "redirect:/admin/templates/"+id; }
     @PostMapping("/{id}/deactivate") public String deactivate(@PathVariable Long id, Principal p, RedirectAttributes ra){ templateService.deactivate(id, actor(p)); ra.addFlashAttribute("successMessage","Template deactivated successfully."); return "redirect:/admin/templates/"+id; }
     @GetMapping("/{id}/preview") public String preview(@PathVariable Long id, Principal p, Model m){ m.addAttribute("template", templateService.preview(id, actor(p))); return "admin-template-preview"; }
+    @GetMapping("/{id}/history") public String history(@PathVariable Long id, Principal p, Model m){ m.addAttribute("templateHistory", templateService.getTemplateHistory(id)); m.addAttribute("template", templateService.getTemplate(id)); auditService.logAuditEvent(id, AuditActions.VIEW, actor(p), "Viewed template history"); return "admin-template-history"; }
+    @GetMapping("/history/{historyId}") public String historyEntry(@PathVariable Long historyId, Principal p, Model m){ TemplateHistoryView history = templateService.getTemplateHistoryEntry(historyId); m.addAttribute("history", history); auditService.logAuditEvent(history.templateId(), AuditActions.VIEW, actor(p), "Viewed template version history entry"); return "admin-template-history-view"; }
     @PostMapping("/{id}/upload") public String upload(@PathVariable Long id, @ModelAttribute("templateForm") TemplateForm form, Principal p, RedirectAttributes ra){ templateService.uploadTemplate(id, form, actor(p)); ra.addFlashAttribute("successMessage","JRXML uploaded successfully."); return "redirect:/admin/templates/"+id; }
     private String actor(Principal p){ return p == null ? AuditActions.SYSTEM_ACTOR : p.getName(); }
     private TemplateForm toForm(com.crm.certificate.admin.dto.TemplateView v){ return TemplateForm.builder().id(v.id()).templateCode(v.templateCode()).templateName(v.templateName()).certificateType(v.certificateType()).version(v.version()).effectiveDate(v.effectiveDate()).published(v.published()).active(v.active()).previewAvailable(v.previewAvailable()).notes(v.notes()).build(); }

@@ -10,6 +10,8 @@ public final class AuditActions {
     public static final String ARCHIVE = "ARCHIVE";
     public static final String DEACTIVATE = "DEACTIVATE";
     public static final String ACTIVATE = "ACTIVATE";
+    public static final String ENABLE = "ENABLE";
+    public static final String DISABLE = "DISABLE";
     public static final String UPLOAD = "UPLOAD";
     public static final String UPLOAD_SIGNATURE = "UPLOAD_SIGNATURE";
     public static final String PREVIEW = "PREVIEW";

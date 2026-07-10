@@ -95,6 +95,9 @@ public class BrandingAssetServiceImpl implements BrandingAssetService {
 
     private void applyForm(BrandingAssetEntity entity, BrandingAssetForm form, String actor) {
         MultipartFile file = form.getFile();
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Branding asset file is required.");
+        }
         entity.setAssetType(form.getAssetType());
         entity.setAssetName(StringUtils.hasText(file.getOriginalFilename()) ? file.getOriginalFilename() : form.getAssetType().name().toLowerCase());
         entity.setAssetPath("/admin/branding-assets/" + entity.getAssetType() + "/" + entity.getAssetName());

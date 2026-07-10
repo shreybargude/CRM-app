@@ -60,6 +60,12 @@ class AdminDashboardControllerTest {
             .andExpect(status().isForbidden());
     }
 
+    @Test
+    void dashboardRedirectsUnauthenticatedUsersToLogin() throws Exception {
+        mockMvc.perform(get("/admin"))
+            .andExpect(status().isUnauthorized());
+    }
+
     private AdminDashboardViewModel sampleDashboard() {
         return new AdminDashboardViewModel(
             List.of(
