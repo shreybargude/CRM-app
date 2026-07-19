@@ -290,7 +290,7 @@ public class ReportServiceImpl implements ReportService {
     }
 
     private JasperReport compileReport() {
-        ClassPathResource resource = new ClassPathResource("reports/certificate-template.jrxml");
+        ClassPathResource resource = new ClassPathResource("reports/certificate-template-v2.jrxml");
         try (InputStream inputStream = resource.getInputStream()) {
             return JasperCompileManager.compileReport(inputStream);
         } catch (IOException | JRException ex) {

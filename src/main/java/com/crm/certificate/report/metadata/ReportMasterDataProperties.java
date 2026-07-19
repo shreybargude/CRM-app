@@ -36,7 +36,7 @@ public class ReportMasterDataProperties {
     private String templatePaperSize = "A4";
     private boolean templatePublished = true;
     private String templateApprovalStatus = "APPROVED";
-    private String templateJrxmlPath = "reports/certificate-template.jrxml";
+    private String templateJrxmlPath = "reports/certificate-template-v2.jrxml";
 
     private String verificationBaseUrl = "/verify/%s";
 

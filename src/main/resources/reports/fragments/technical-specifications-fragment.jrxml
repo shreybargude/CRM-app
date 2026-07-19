@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+﻿<?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
@@ -12,49 +12,72 @@
               bottomMargin="0"
               whenNoDataType="AllSectionsNoDetail"
               uuid="77777777-7777-7777-7777-777777777771">
+    <style name="ReportTitle" fontSize="20" isBold="true" forecolor="#173E32"/>
+    <style name="ReportSubtitle" fontSize="9" forecolor="#4A5D54"/>
+    <style name="SectionHeading" fontSize="11" isBold="true" forecolor="#173E32"/>
+    <style name="BodyText" fontSize="9" forecolor="#24322E"/>
+    <style name="TableHeader" fontSize="8" isBold="true" forecolor="#FFFFFF" backcolor="#173E32"/>
+    <style name="TableCell" fontSize="8" forecolor="#24322E"/>
+    <style name="MetadataLabel" fontSize="8" isBold="true" forecolor="#173E32"/>
+    <style name="MetadataValue" fontSize="9" forecolor="#24322E"/>
+    <style name="Footer" fontSize="8" forecolor="#6A7A73"/>
+    <style name="Caption" fontSize="7" isItalic="true" forecolor="#6A7A73"/>
     <field name="name" class="java.lang.String"/>
     <field name="value" class="java.lang.String"/>
     <field name="unit" class="java.lang.String"/>
     <field name="displayOrder" class="java.lang.Integer"/>
     <field name="visible" class="java.lang.Boolean"/>
     <columnHeader>
-        <band height="18">
+        <band height="28">
             <staticText>
-                <reportElement x="0" y="0" width="225" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="77777777-7777-7777-7777-777777777772"/>
-                <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
-                <textElement><font size="8" isBold="true"/></textElement>
+                <reportElement x="0" y="0" width="503" height="14" mode="Opaque" backcolor="#EEF3EF" style="SectionHeading" uuid="77777777-7777-7777-7777-777777777771"/>
+                <textElement verticalAlignment="Middle">
+                    <font/>
+                </textElement>
+                <text><![CDATA[TECHNICAL SPECIFICATIONS]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="0" y="18" width="243" height="9" mode="Opaque" backcolor="#DDE8E1" style="TableHeader" uuid="77777777-7777-7777-7777-777777777772"/>
+                <box><pen lineWidth="0.4" lineColor="#BFCFC6"/></box>
+                <textElement verticalAlignment="Middle">
+                    <font/>
+                </textElement>
                 <text><![CDATA[Parameter]]></text>
             </staticText>
             <staticText>
-                <reportElement x="225" y="0" width="185" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="77777777-7777-7777-7777-777777777773"/>
-                <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
-                <textElement><font size="8" isBold="true"/></textElement>
-                <text><![CDATA[Value]]></text>
+                <reportElement x="243" y="18" width="180" height="9" mode="Opaque" backcolor="#DDE8E1" style="TableHeader" uuid="77777777-7777-7777-7777-777777777773"/>
+                <box><pen lineWidth="0.4" lineColor="#BFCFC6"/></box>
+                <textElement verticalAlignment="Middle">
+                    <font/>
+                </textElement>
+                <text><![CDATA[Specification]]></text>
             </staticText>
             <staticText>
-                <reportElement x="410" y="0" width="93" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="77777777-7777-7777-7777-777777777774"/>
-                <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
-                <textElement><font size="8" isBold="true"/></textElement>
+                <reportElement x="423" y="18" width="80" height="9" mode="Opaque" backcolor="#DDE8E1" style="TableHeader" uuid="77777777-7777-7777-7777-777777777774"/>
+                <box><pen lineWidth="0.4" lineColor="#BFCFC6"/></box>
+                <textElement verticalAlignment="Middle">
+                    <font/>
+                </textElement>
                 <text><![CDATA[Unit]]></text>
             </staticText>
         </band>
     </columnHeader>
     <detail>
-        <band height="18">
+        <band height="20">
             <textField>
-                <reportElement x="0" y="0" width="225" height="16" uuid="77777777-7777-7777-7777-777777777775"/>
+                <reportElement x="0" y="0" width="243" height="18" mode="Opaque" backcolor="#FFFFFF" uuid="77777777-7777-7777-7777-777777777775"/>
                 <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
                 <textElement><font size="8"/></textElement>
                 <textFieldExpression><![CDATA[$F{name}]]></textFieldExpression>
             </textField>
             <textField>
-                <reportElement x="225" y="0" width="185" height="16" uuid="77777777-7777-7777-7777-777777777776"/>
+                <reportElement x="243" y="0" width="180" height="18" mode="Opaque" backcolor="#FFFFFF" uuid="77777777-7777-7777-7777-777777777776"/>
                 <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
                 <textElement><font size="8"/></textElement>
                 <textFieldExpression><![CDATA[$F{value}]]></textFieldExpression>
             </textField>
             <textField>
-                <reportElement x="410" y="0" width="93" height="16" uuid="77777777-7777-7777-7777-777777777777"/>
+                <reportElement x="423" y="0" width="80" height="18" mode="Opaque" backcolor="#FFFFFF" uuid="77777777-7777-7777-7777-777777777777"/>
                 <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
                 <textElement><font size="8"/></textElement>
                 <textFieldExpression><![CDATA[$F{unit}]]></textFieldExpression>
@@ -62,9 +85,9 @@
         </band>
     </detail>
     <noData>
-        <band height="18">
+        <band height="24">
             <staticText>
-                <reportElement x="0" y="0" width="503" height="16" uuid="77777777-7777-7777-7777-777777777778"/>
+                <reportElement x="0" y="0" width="503" height="20" uuid="77777777-7777-7777-7777-777777777778"/>
                 <textElement textAlignment="Center">
                     <font size="8" isItalic="true"/>
                 </textElement>
@@ -73,3 +96,6 @@
         </band>
     </noData>
 </jasperReport>
+
+
+

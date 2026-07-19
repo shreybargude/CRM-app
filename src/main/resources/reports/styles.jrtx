@@ -1,0 +1,18 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<jasperTemplate xmlns="http://jasperreports.sourceforge.net/jasperreports/template"
+                xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/template http://jasperreports.sourceforge.net/xsd/jaspertemplate.xsd">
+    <style name="ReportTitle" fontSize="20" isBold="true" forecolor="#173E32"/>
+    <style name="ReportSubtitle" fontSize="9" forecolor="#4A5D54"/>
+    <style name="SectionHeading" fontSize="11" isBold="true" forecolor="#173E32"/>
+    <style name="BodyText" fontSize="9" forecolor="#24322E"/>
+    <style name="TableHeader" fontSize="8" isBold="true" forecolor="#FFFFFF" backcolor="#173E32"/>
+    <style name="TableCell" fontSize="8" forecolor="#24322E"/>
+    <style name="MetadataLabel" fontSize="8" isBold="true" forecolor="#173E32"/>
+    <style name="MetadataValue" fontSize="9" forecolor="#24322E"/>
+    <style name="Footer" fontSize="8" forecolor="#6A7A73"/>
+    <style name="Caption" fontSize="7" isItalic="true" forecolor="#6A7A73"/>
+</jasperTemplate>
+
+
+
