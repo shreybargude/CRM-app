@@ -45,6 +45,7 @@ class AdminDashboardSmokeTest {
         assertThat(dashboardResponse.getBody()).contains("Configuration completeness");
         assertThat(dashboardResponse.getBody()).contains("Organization Profile");
         assertThat(dashboardResponse.getBody()).contains("Branding Assets");
+        assertThat(dashboardResponse.getBody()).contains("/admin/report-content");
         assertThat(dashboardResponse.getBody()).contains("/admin/organization-profile");
         assertThat(dashboardResponse.getBody()).contains("/admin/templates");
         assertThat(dashboardResponse.getBody()).contains("/admin/watermarks");

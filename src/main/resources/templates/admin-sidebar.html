@@ -7,6 +7,9 @@
         <a class="nav-link" th:href="@{/admin}" th:classappend="${activeSection == 'dashboard'} ? ' active' : ''">
             Dashboard
         </a>
+        <a class="nav-link" th:href="@{/admin/report-content}" th:classappend="${activeSection == 'report-content'} ? ' active' : ''">
+            Report Content
+        </a>
         <a class="nav-link" th:href="@{/admin/organization-profile}" th:classappend="${activeSection == 'organization-profile'} ? ' active' : ''">
             Organization Profile
         </a>

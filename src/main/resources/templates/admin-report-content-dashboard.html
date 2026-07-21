@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin-layout :: shell('Report Content Dashboard', 'report-content', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="page-hero p-4 p-lg-5 mb-4">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <p class="text-uppercase small fw-semibold text-primary mb-2">Report content governance</p>
+                    <h1 class="display-6 fw-bold mb-3">Report Content Dashboard</h1>
+                    <p class="lead mb-0 text-secondary">
+                        Track phase-one readiness, review recent audit activity, and move between the administration workspace and the certificate workspace.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                        <a class="btn btn-brand btn-lg" th:href="@{/admin}">Administration Dashboard</a>
+                        <a class="btn btn-outline-primary btn-lg" href="#summary">Summary</a>
+                        <a class="btn btn-outline-secondary btn-lg" href="#activity">Activity</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="summary" class="row g-3 g-xl-4 mb-4">
+            <div class="col-md-6 col-xl-4 col-xxl-3" th:each="card : ${dashboard.summaryCards}">
+                <div class="metric-card h-100 p-4">
+                    <div class="metric-label mb-2" th:text="${card.title}">Summary</div>
+                    <div class="metric-value mb-2" th:text="${card.value}">Ready</div>
+                    <span class="badge" th:classappend="' ' + ${card.badgeClass}" th:text="${card.badgeText}">Ready</span>
+                    <p class="text-muted small mt-3 mb-0" th:text="${card.description}">Description</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-xl-7" id="activity">
+                <div class="card card-section h-100">
+                    <div class="card-header bg-white border-0 p-4 pb-0">
+                        <h2 class="h4 fw-bold mb-1">Recent report-content activity</h2>
+                        <p class="text-muted mb-0">The dashboard reads from the existing audit source until governed content is introduced in later phases.</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="vstack gap-3" th:if="${!#lists.isEmpty(dashboard.recentActivity)}">
+                            <div class="activity-item" th:each="event : ${dashboard.recentActivity}">
+                                <div class="d-flex justify-content-between gap-3">
+                                    <div>
+                                        <div class="fw-semibold" th:text="${event.action}">VIEW</div>
+                                        <div class="text-muted small">
+                                            <span th:text="${event.actor}">admin</span>
+                                            <span class="mx-2">&middot;</span>
+                                            <span th:text="${#temporals.format(event.timestamp, 'dd MMM yyyy, HH:mm')}">30 Jun 2026</span>
+                                        </div>
+                                    </div>
+                                    <span class="badge text-bg-light align-self-start" th:text="${event.certificate != null ? event.certificate.certificateNumber : 'Report Content'}">REPORT</span>
+                                </div>
+                                <div class="small text-secondary mt-2" th:text="${event.details}">Activity detail</div>
+                            </div>
+                        </div>
+                        <div class="alert alert-light border mb-0" th:if="${#lists.isEmpty(dashboard.recentActivity)}">
+                            No report-content audit activity is available yet.
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-5">
+                <div class="card card-section h-100">
+                    <div class="card-header bg-white border-0 p-4 pb-0">
+                        <h2 class="h4 fw-bold mb-1">Quick actions</h2>
+                        <p class="text-muted mb-0">Use the shared navigation entry points while Phase 1 remains scaffolded.</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <div th:replace="~{admin-actions :: actionList(${dashboard.quickActions})}"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
+</html>
