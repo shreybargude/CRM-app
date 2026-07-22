@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin-layout :: shell('Report Content Preview', 'report-content', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="page-hero p-4 p-lg-5 mb-4">
+            <p class="text-uppercase small fw-semibold text-primary mb-2">Report content governance</p>
+            <h1 class="display-6 fw-bold mb-3" th:text="${reportContent.contentCode}">Preview</h1>
+            <p class="lead mb-0 text-secondary">This preview is read-only and uses the existing composition and renderer infrastructure.</p>
+        </div>
+
+        <div class="card card-section mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge text-bg-light" th:text="${reportContent.contentScope}"></span>
+                    <span class="badge text-bg-light" th:text="${reportContent.sectionRequirement}"></span>
+                    <span class="badge text-bg-light" th:text="${reportContent.renderType}"></span>
+                    <span class="badge" th:classappend="${reportContent.statusBadgeClass()}" th:text="${reportContent.status}"></span>
+                </div>
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Content name</dt><dd class="col-sm-9" th:text="${reportContent.contentName}"></dd>
+                    <dt class="col-sm-3">Certificate type</dt><dd class="col-sm-9" th:text="${reportContent.certificateTypeCode != null ? reportContent.certificateTypeCode + ' - ' + reportContent.certificateTypeName : 'Global'}"></dd>
+                    <dt class="col-sm-3">Section</dt><dd class="col-sm-9" th:text="${reportContent.sectionCode + ' - ' + reportContent.sectionName}"></dd>
+                    <dt class="col-sm-3">Version</dt><dd class="col-sm-9" th:text="${reportContent.versionNumber}"></dd>
+                    <dt class="col-sm-3">Effective from</dt><dd class="col-sm-9" th:text="${reportContent.effectiveFrom != null ? #temporals.format(reportContent.effectiveFrom, 'dd MMM yyyy') : 'Any date'}"></dd>
+                    <dt class="col-sm-3">Effective to</dt><dd class="col-sm-9" th:text="${reportContent.effectiveTo != null ? #temporals.format(reportContent.effectiveTo, 'dd MMM yyyy') : 'Open-ended'}"></dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card card-section mb-4" th:each="section : ${preview.renderedSections}">
+            <div class="card-header bg-white border-0 p-4 pb-0">
+                <h2 class="h4 fw-bold mb-1" th:text="${section.sectionName}">Section</h2>
+                <p class="text-muted mb-0">
+                    <span th:text="${section.sectionCode}">SECTION</span>
+                    <span class="mx-1">&middot;</span>
+                    <span th:text="${section.renderType}">PARAGRAPH</span>
+                    <span class="mx-1">&middot;</span>
+                    <span th:text="${section.sectionRequirement}">OPTIONAL</span>
+                </p>
+            </div>
+            <div class="card-body p-4">
+                <div class="vstack gap-3">
+                    <div class="border rounded-4 p-3 bg-light" th:each="block : ${section.blocks}">
+                        <div class="small text-uppercase text-muted fw-semibold mb-2">
+                            <span th:text="${block.sequence}">1</span>
+                            <span class="mx-1">&middot;</span>
+                            <span th:text="${block.blockType}">PARAGRAPH</span>
+                        </div>
+                        <div th:if="${block.blockType == T(com.crm.certificate.reportcontent.enums.ReportContentBlockType).IMAGE}" class="text-center">
+                            <img class="img-fluid rounded-3 border bg-white p-2" th:src="${block.imagePath}" th:alt="${block.altText}" style="max-height: 260px;">
+                            <div class="small text-muted mt-2" th:text="${block.contentType}"></div>
+                        </div>
+                        <div th:if="${block.blockType != T(com.crm.certificate.reportcontent.enums.ReportContentBlockType).IMAGE}" th:utext="${block.textContent}"></div>
+                    </div>
+                    <div class="alert alert-light border mb-0" th:if="${#lists.isEmpty(section.blocks)}">
+                        This section has no renderable blocks.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-section mb-4" th:if="${#lists.isEmpty(preview.renderedSections)}">
+            <div class="card-body p-4">
+                <div class="alert alert-light border mb-0">
+                    No rendered sections were available for this version.
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-outline-secondary" th:href="@{/admin/report-content/{id}(id=${reportContent.definitionId},versionNumber=${reportContent.versionNumber})}">Back to details</a>
+            <a class="btn btn-outline-primary" th:href="@{/admin/report-content/{id}/versions(id=${reportContent.definitionId})}">Version history</a>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
+</html>

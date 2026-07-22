@@ -22,6 +22,7 @@ public record ReportContentView(
     ReportContentScope contentScope,
     Long certificateTypeId,
     String certificateTypeCode,
+    String certificateTypeName,
     Long reportSectionId,
     String sectionCode,
     String sectionName,
@@ -38,6 +39,8 @@ public record ReportContentView(
     String richTextContent,
     LocalDate effectiveFrom,
     LocalDate effectiveTo,
+    String createdBy,
+    String updatedBy,
     List<ReportContentBlockView> blocks
 ) {
 
@@ -64,6 +67,139 @@ public record ReportContentView(
         return blocks.stream().anyMatch(ReportContentBlockView::isRenderable);
     }
 
+    public String statusBadgeClass() {
+        if (status == null) {
+            return "text-bg-secondary";
+        }
+        return switch (status) {
+            case DRAFT -> "text-bg-secondary";
+            case REVIEW -> "text-bg-warning";
+            case APPROVED -> "text-bg-info";
+            case ACTIVE -> "text-bg-success";
+            case SUPERSEDED -> "text-bg-dark";
+            case ARCHIVED -> "text-bg-light";
+        };
+    }
+
+    public boolean editable() {
+        return status == ReportContentStatus.DRAFT
+            || status == ReportContentStatus.REVIEW
+            || status == ReportContentStatus.APPROVED;
+    }
+
+    public boolean activatable() {
+        return status == ReportContentStatus.APPROVED;
+    }
+
+    public boolean deactivatable() {
+        return status == ReportContentStatus.APPROVED
+            || status == ReportContentStatus.ACTIVE;
+    }
+
+    public Long getDefinitionId() {
+        return definitionId;
+    }
+
+    public String getContentCode() {
+        return contentCode;
+    }
+
+    public String getContentName() {
+        return contentName;
+    }
+
+    public ReportContentScope getContentScope() {
+        return contentScope;
+    }
+
+    public Long getCertificateTypeId() {
+        return certificateTypeId;
+    }
+
+    public String getCertificateTypeCode() {
+        return certificateTypeCode;
+    }
+
+    public String getCertificateTypeName() {
+        return certificateTypeName;
+    }
+
+    public Long getReportSectionId() {
+        return reportSectionId;
+    }
+
+    public String getSectionCode() {
+        return sectionCode;
+    }
+
+    public String getSectionName() {
+        return sectionName;
+    }
+
+    public SectionRequirement getSectionRequirement() {
+        return sectionRequirement;
+    }
+
+    public ReportRenderType getRenderType() {
+        return renderType;
+    }
+
+    public Integer getDisplayOrder() {
+        return displayOrder;
+    }
+
+    public Boolean getVisible() {
+        return visible;
+    }
+
+    public Boolean getActive() {
+        return active;
+    }
+
+    public Integer getVersionNumber() {
+        return versionNumber;
+    }
+
+    public ReportContentStatus getStatus() {
+        return status;
+    }
+
+    public ReportContentFormat getContentFormat() {
+        return contentFormat;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getSummary() {
+        return summary;
+    }
+
+    public String getRichTextContent() {
+        return richTextContent;
+    }
+
+    public LocalDate getEffectiveFrom() {
+        return effectiveFrom;
+    }
+
+    public LocalDate getEffectiveTo() {
+        return effectiveTo;
+    }
+
+    public String getCreatedBy() {
+        return createdBy;
+    }
+
+    public String getUpdatedBy() {
+        return updatedBy;
+    }
+
+    public List<ReportContentBlockView> getBlocks() {
+        return blocks;
+    }
+
     public static ReportContentView from(ReportContentVersionEntity version) {
         Objects.requireNonNull(version, "version");
         var definition = version.getReportContentDefinition();
@@ -76,6 +212,7 @@ public record ReportContentView(
             definition.getContentScope(),
             certificateType == null ? null : certificateType.getId(),
             certificateType == null ? null : certificateType.getTypeCode(),
+            certificateType == null ? null : certificateType.getTypeName(),
             reportSection == null ? null : reportSection.getId(),
             reportSection == null ? null : reportSection.getSectionCode(),
             reportSection == null ? null : reportSection.getSectionName(),
@@ -92,6 +229,8 @@ public record ReportContentView(
             version.getRichTextContent(),
             version.getEffectiveFrom(),
             version.getEffectiveTo(),
+            version.getCreatedBy(),
+            version.getUpdatedBy(),
             version.getBlocks() == null
                 ? List.of()
                 : version.getBlocks().stream().map(ReportContentBlockView::from).toList()

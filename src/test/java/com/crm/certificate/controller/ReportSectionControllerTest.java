@@ -2,6 +2,7 @@ package com.crm.certificate.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -44,7 +45,7 @@ class ReportSectionControllerTest {
         given(service.save(any(ReportSectionForm.class), any())).willReturn(ReportSectionForm.builder().id(1L).build());
         given(repository.existsBySectionCodeAndIdNot("HEADER", null)).willReturn(false);
         given(repository.existsByDisplayOrderAndIdNot(1, null)).willReturn(false);
-        mockMvc.perform(post("/admin/report-sections").param("sectionCode", "HEADER").param("sectionName", "Header").param("displayOrder", "1"))
+        mockMvc.perform(post("/admin/report-sections").with(csrf()).param("sectionCode", "HEADER").param("sectionName", "Header").param("displayOrder", "1"))
             .andExpect(status().is3xxRedirection());
     }
 
@@ -52,7 +53,7 @@ class ReportSectionControllerTest {
     @WithMockUser(roles = "ADMIN")
     void saveShowsValidationErrors() throws Exception {
         given(repository.existsBySectionCodeAndIdNot("HEADER", null)).willReturn(true);
-        mockMvc.perform(post("/admin/report-sections").param("sectionCode", "HEADER").param("sectionName", "Header").param("displayOrder", "1"))
+        mockMvc.perform(post("/admin/report-sections").with(csrf()).param("sectionCode", "HEADER").param("sectionName", "Header").param("displayOrder", "1"))
             .andExpect(status().isOk())
             .andExpect(view().name("admin-report-section-form"));
     }

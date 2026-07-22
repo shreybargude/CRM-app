@@ -43,4 +43,40 @@ public record ComposedReportSection(
     public boolean isRequired() {
         return sectionRequirement == SectionRequirement.REQUIRED;
     }
+
+    public Long getReportSectionId() {
+        return reportSectionId;
+    }
+
+    public String getSectionCode() {
+        return sectionCode;
+    }
+
+    public String getSectionName() {
+        return sectionName;
+    }
+
+    public SectionRequirement getSectionRequirement() {
+        return sectionRequirement;
+    }
+
+    public ReportRenderType getRenderType() {
+        return renderType;
+    }
+
+    public Integer getDisplayOrder() {
+        return displayOrder;
+    }
+
+    public Boolean getVisible() {
+        return visible;
+    }
+
+    public List<ReportContentView> getContentViews() {
+        return contentViews;
+    }
+
+    public List<ReportContentBlockView> getBlocks() {
+        return blocks;
+    }
 }

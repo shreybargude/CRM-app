@@ -14,6 +14,10 @@ public interface ReportContentGovernanceService {
 
     ReportContentDefinitionEntity createDefinition(ReportContentDefinitionRequest request, String actor);
 
+    ReportContentDefinitionEntity updateDefinition(Long definitionId, ReportContentDefinitionRequest request, String actor);
+
+    ReportContentDefinitionEntity reorderDefinition(Long definitionId, Integer displayOrder, String actor);
+
     ReportContentVersionEntity createInitialVersion(
         Long definitionId,
         ReportContentVersionRequest request,

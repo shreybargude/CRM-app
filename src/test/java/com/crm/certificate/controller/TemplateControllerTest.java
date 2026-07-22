@@ -2,6 +2,7 @@ package com.crm.certificate.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -52,7 +53,7 @@ class TemplateControllerTest {
     void saveRedirects() throws Exception {
         given(templateService.saveTemplate(any(), any())).willReturn(sample());
 
-        mockMvc.perform(post("/admin/templates")
+        mockMvc.perform(post("/admin/templates").with(csrf())
                 .param("templateCode", "HV1")
                 .param("templateName", "HV1")
                 .param("certificateType", "HV1")

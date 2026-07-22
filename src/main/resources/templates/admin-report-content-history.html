@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin-layout :: shell('Report Content History', 'report-content', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="page-hero p-4 p-lg-5 mb-4">
+            <p class="text-uppercase small fw-semibold text-primary mb-2">Report content governance</p>
+            <h1 class="display-6 fw-bold mb-3" th:text="${history.currentView.contentCode}">History</h1>
+            <p class="lead mb-0 text-secondary" th:text="${history.currentView.contentName}">Version history</p>
+        </div>
+
+        <div class="card card-section mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge text-bg-light" th:text="${history.currentView.contentScope}"></span>
+                    <span class="badge text-bg-light" th:text="${history.currentView.renderType}"></span>
+                    <span class="badge" th:classappend="${history.currentView.statusBadgeClass()}" th:text="${history.currentView.status}"></span>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-primary" th:href="@{/admin/report-content/{id}(id=${history.currentView.definitionId},versionNumber=${history.currentView.versionNumber})}">Back to details</a>
+                    <a class="btn btn-outline-info" th:href="@{/admin/report-content/{id}/preview(id=${history.currentView.definitionId},versionNumber=${history.currentView.versionNumber})}">Preview current</a>
+                    <a class="btn btn-outline-success" th:href="@{/admin/report-content/{id}/edit(id=${history.currentView.definitionId},versionNumber=${history.currentView.versionNumber})}" th:if="${history.currentView.editable()}">Edit current</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-section">
+            <div class="card-header bg-white border-0 p-4 pb-0">
+                <h2 class="h4 fw-bold mb-1">Version timeline</h2>
+                <p class="text-muted mb-0">Historical versions remain available for preview and lifecycle management.</p>
+            </div>
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                        <tr>
+                            <th>Version</th>
+                            <th>Status</th>
+                            <th>Effective dates</th>
+                            <th>Audit</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="entry : ${history.versions}">
+                            <td>
+                                <div class="fw-semibold" th:text="${entry.versionNumber}">1</div>
+                                <div class="text-muted small" th:text="${entry.current ? 'Current version' : 'Historical version'}"></div>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="${entry.statusBadgeClass()}" th:text="${entry.status}"></span>
+                            </td>
+                            <td>
+                                <div class="small" th:text="${entry.effectiveFrom != null ? #temporals.format(entry.effectiveFrom, 'dd MMM yyyy') : 'Any date'}"></div>
+                                <div class="small text-muted" th:text="${entry.effectiveTo != null ? #temporals.format(entry.effectiveTo, 'dd MMM yyyy') : 'Open-ended'}"></div>
+                            </td>
+                            <td>
+                                <div class="small" th:text="${entry.createdAt != null ? #temporals.format(entry.createdAt, 'dd MMM yyyy, HH:mm') : '-'}"></div>
+                                <div class="small text-muted" th:text="${entry.updatedAt != null ? #temporals.format(entry.updatedAt, 'dd MMM yyyy, HH:mm') : '-'}"></div>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/report-content/{id}(id=${history.currentView.definitionId},versionNumber=${entry.versionNumber})}">View</a>
+                                    <a class="btn btn-sm btn-outline-info" th:href="@{/admin/report-content/{id}/preview(id=${history.currentView.definitionId},versionNumber=${entry.versionNumber})}">Preview</a>
+                                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/report-content/{id}/edit(id=${history.currentView.definitionId},versionNumber=${entry.versionNumber})}" th:if="${entry.editable()}">Edit</a>
+                                    <form th:if="${entry.activatable()}" th:action="@{/admin/report-content/{id}/activate(id=${history.currentView.definitionId})}" method="post" class="d-inline">
+                                        <input type="hidden" name="versionNumber" th:value="${entry.versionNumber}">
+                                        <button class="btn btn-sm btn-outline-success" type="submit">Activate</button>
+                                    </form>
+                                    <form th:if="${entry.deactivatable()}" th:action="@{/admin/report-content/{id}/deactivate(id=${history.currentView.definitionId})}" method="post" class="d-inline">
+                                        <input type="hidden" name="versionNumber" th:value="${entry.versionNumber}">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Deactivate</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(history.versions)}">
+                            <td colspan="5">
+                                <div class="alert alert-light border mb-0">No version history is available.</div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
+</html>

@@ -2,6 +2,7 @@ package com.crm.certificate.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -45,7 +46,7 @@ class WatermarkControllerTest {
         given(service.save(any(WatermarkProfileForm.class), any())).willReturn(WatermarkProfileForm.builder().id(1L).build());
         given(repository.existsByWatermarkCodeAndIdNot("DRAFT", null)).willReturn(false);
         MockMultipartFile file = new MockMultipartFile("watermarkFile", "watermark.png", "image/png", new byte[] {1, 2, 3});
-        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/admin/watermarks").file(file).param("watermarkCode", "DRAFT").param("displayText", "Draft").param("displayOrder", "1"))
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart("/admin/watermarks").file(file).with(csrf()).param("watermarkCode", "DRAFT").param("displayText", "Draft").param("displayOrder", "1"))
             .andExpect(status().is3xxRedirection());
     }
 
@@ -53,7 +54,7 @@ class WatermarkControllerTest {
     @WithMockUser(roles = "ADMIN")
     void saveShowsValidationErrors() throws Exception {
         given(repository.existsByWatermarkCodeAndIdNot("DRAFT", null)).willReturn(true);
-        mockMvc.perform(post("/admin/watermarks").param("watermarkCode", "DRAFT").param("displayText", "Draft").param("displayOrder", "1"))
+        mockMvc.perform(post("/admin/watermarks").with(csrf()).param("watermarkCode", "DRAFT").param("displayText", "Draft").param("displayOrder", "1"))
             .andExpect(status().isOk())
             .andExpect(view().name("admin-watermark-form"));
     }

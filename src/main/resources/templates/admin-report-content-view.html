@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin-layout :: shell('Report Content Details', 'report-content', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="page-hero p-4 p-lg-5 mb-4">
+            <p class="text-uppercase small fw-semibold text-primary mb-2">Report content governance</p>
+            <h1 class="display-6 fw-bold mb-3" th:text="${reportContent.contentCode}">Content code</h1>
+            <p class="lead mb-0 text-secondary" th:text="${reportContent.contentName}">Content name</p>
+        </div>
+
+        <div th:if="${successMessage}" class="alert alert-success shadow-sm" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger shadow-sm" th:text="${errorMessage}"></div>
+
+        <div class="card card-section mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap gap-2 mb-3">
+                    <span class="badge text-bg-light" th:text="${reportContent.contentScope}">Scope</span>
+                    <span class="badge text-bg-light" th:text="${reportContent.sectionRequirement}">Requirement</span>
+                    <span class="badge text-bg-light" th:text="${reportContent.renderType}">Render type</span>
+                    <span class="badge" th:classappend="${reportContent.statusBadgeClass()}" th:text="${reportContent.status}">Status</span>
+                </div>
+
+                <dl class="row mb-0">
+                    <dt class="col-sm-3">Code</dt><dd class="col-sm-9" th:text="${reportContent.contentCode}"></dd>
+                    <dt class="col-sm-3">Name</dt><dd class="col-sm-9" th:text="${reportContent.contentName}"></dd>
+                    <dt class="col-sm-3">Certificate type</dt><dd class="col-sm-9" th:text="${reportContent.certificateTypeCode != null ? reportContent.certificateTypeCode + ' - ' + reportContent.certificateTypeName : 'Global'}"></dd>
+                    <dt class="col-sm-3">Section</dt><dd class="col-sm-9" th:text="${reportContent.sectionCode + ' - ' + reportContent.sectionName}"></dd>
+                    <dt class="col-sm-3">Version</dt><dd class="col-sm-9" th:text="${reportContent.versionNumber}"></dd>
+                    <dt class="col-sm-3">Display order</dt><dd class="col-sm-9" th:text="${reportContent.displayOrder}"></dd>
+                    <dt class="col-sm-3">Visible</dt><dd class="col-sm-9" th:text="${reportContent.visible ? 'Yes' : 'No'}"></dd>
+                    <dt class="col-sm-3">Enabled</dt><dd class="col-sm-9" th:text="${reportContent.active ? 'Yes' : 'No'}"></dd>
+                    <dt class="col-sm-3">Content format</dt><dd class="col-sm-9" th:text="${reportContent.contentFormat}"></dd>
+                    <dt class="col-sm-3">Effective from</dt><dd class="col-sm-9" th:text="${reportContent.effectiveFrom != null ? #temporals.format(reportContent.effectiveFrom, 'dd MMM yyyy') : 'Any date'}"></dd>
+                    <dt class="col-sm-3">Effective to</dt><dd class="col-sm-9" th:text="${reportContent.effectiveTo != null ? #temporals.format(reportContent.effectiveTo, 'dd MMM yyyy') : 'Open-ended'}"></dd>
+                    <dt class="col-sm-3">Created by</dt><dd class="col-sm-9" th:text="${reportContent.createdBy != null ? reportContent.createdBy : 'system'}"></dd>
+                    <dt class="col-sm-3">Updated by</dt><dd class="col-sm-9" th:text="${reportContent.updatedBy != null ? reportContent.updatedBy : 'system'}"></dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card card-section mb-4">
+            <div class="card-header bg-white border-0 p-4 pb-0">
+                <h2 class="h4 fw-bold mb-1">Actions</h2>
+                <p class="text-muted mb-0">The available actions depend on the current lifecycle state and the ADMIN role.</p>
+            </div>
+            <div class="card-body p-4">
+                <div class="d-flex flex-wrap gap-2">
+                    <a class="btn btn-outline-secondary" th:href="@{/admin/report-content/{id}/edit(id=${reportContent.definitionId},versionNumber=${reportContent.versionNumber})}" th:if="${reportContent.status != T(com.crm.certificate.reportcontent.enums.ReportContentStatus).ACTIVE and reportContent.status != T(com.crm.certificate.reportcontent.enums.ReportContentStatus).ARCHIVED}">Edit</a>
+                    <a class="btn btn-outline-info" th:href="@{/admin/report-content/{id}/preview(id=${reportContent.definitionId},versionNumber=${reportContent.versionNumber})}">Preview</a>
+                    <a class="btn btn-outline-dark" th:href="@{/admin/report-content/{id}/versions(id=${reportContent.definitionId})}">History</a>
+                    <form th:if="${reportContent.status == T(com.crm.certificate.reportcontent.enums.ReportContentStatus).APPROVED}" th:action="@{/admin/report-content/{id}/activate(id=${reportContent.definitionId})}" method="post" class="d-inline">
+                        <input type="hidden" name="versionNumber" th:value="${reportContent.versionNumber}">
+                        <button class="btn btn-outline-success" type="submit">Activate</button>
+                    </form>
+                    <form th:if="${reportContent.status == T(com.crm.certificate.reportcontent.enums.ReportContentStatus).APPROVED or reportContent.status == T(com.crm.certificate.reportcontent.enums.ReportContentStatus).ACTIVE}" th:action="@{/admin/report-content/{id}/deactivate(id=${reportContent.definitionId})}" method="post" class="d-inline">
+                        <input type="hidden" name="versionNumber" th:value="${reportContent.versionNumber}">
+                        <button class="btn btn-outline-danger" type="submit">Deactivate</button>
+                    </form>
+                    <a class="btn btn-outline-primary ms-auto" th:href="@{/admin/report-content}">Back to catalogue</a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-section mb-4">
+            <div class="card-header bg-white border-0 p-4 pb-0">
+                <h2 class="h4 fw-bold mb-1">Ordered blocks</h2>
+                <p class="text-muted mb-0">This is the version currently shown in the administration workspace.</p>
+            </div>
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                        <tr>
+                            <th>Sequence</th>
+                            <th>Type</th>
+                            <th>Text</th>
+                            <th>Image path</th>
+                            <th>Visible</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="block : ${reportContent.blocks}">
+                            <td th:text="${block.sequence}"></td>
+                            <td th:text="${block.blockType}"></td>
+                            <td>
+                                <div th:if="${block.textContent != null}" th:utext="${block.textContent}"></div>
+                                <span th:if="${block.textContent == null and block.blockType == T(com.crm.certificate.reportcontent.enums.ReportContentBlockType).IMAGE}" class="text-muted">Image block</span>
+                            </td>
+                            <td th:text="${block.imagePath}"></td>
+                            <td th:text="${block.visible ? 'Yes' : 'No'}"></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(reportContent.blocks)}">
+                            <td colspan="5">
+                                <div class="alert alert-light border mb-0">This version does not contain any renderable blocks yet.</div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-section">
+            <div class="card-header bg-white border-0 p-4 pb-0">
+                <h2 class="h4 fw-bold mb-1">Version timeline</h2>
+                <p class="text-muted mb-0">Historical versions remain available for preview and lifecycle control.</p>
+            </div>
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                        <tr>
+                            <th>Version</th>
+                            <th>Status</th>
+                            <th>Effective dates</th>
+                            <th>Audit</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="entry : ${history.versions}">
+                            <td>
+                                <div class="fw-semibold" th:text="${entry.versionNumber}">1</div>
+                                <div class="text-muted small" th:text="${entry.current ? 'Current version' : 'Historical version'}"></div>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="${entry.statusBadgeClass()}" th:text="${entry.status}">STATUS</span>
+                            </td>
+                            <td>
+                                <div class="small" th:text="${entry.effectiveFrom != null ? #temporals.format(entry.effectiveFrom, 'dd MMM yyyy') : 'Any date'}"></div>
+                                <div class="small text-muted" th:text="${entry.effectiveTo != null ? #temporals.format(entry.effectiveTo, 'dd MMM yyyy') : 'Open-ended'}"></div>
+                            </td>
+                            <td>
+                                <div class="small" th:text="${entry.createdAt != null ? #temporals.format(entry.createdAt, 'dd MMM yyyy, HH:mm') : '-'}"></div>
+                                <div class="small text-muted" th:text="${entry.updatedAt != null ? #temporals.format(entry.updatedAt, 'dd MMM yyyy, HH:mm') : '-'}"></div>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/report-content/{id}(id=${reportContent.definitionId},versionNumber=${entry.versionNumber})}">View</a>
+                                    <a class="btn btn-sm btn-outline-info" th:href="@{/admin/report-content/{id}/preview(id=${reportContent.definitionId},versionNumber=${entry.versionNumber})}">Preview</a>
+                                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/report-content/{id}/edit(id=${reportContent.definitionId},versionNumber=${entry.versionNumber})}" th:if="${entry.editable()}">Edit</a>
+                                    <form th:if="${entry.activatable()}" th:action="@{/admin/report-content/{id}/activate(id=${reportContent.definitionId})}" method="post" class="d-inline">
+                                        <input type="hidden" name="versionNumber" th:value="${entry.versionNumber}">
+                                        <button class="btn btn-sm btn-outline-success" type="submit">Activate</button>
+                                    </form>
+                                    <form th:if="${entry.deactivatable()}" th:action="@{/admin/report-content/{id}/deactivate(id=${reportContent.definitionId})}" method="post" class="d-inline">
+                                        <input type="hidden" name="versionNumber" th:value="${entry.versionNumber}">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Deactivate</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(history.versions)}">
+                            <td colspan="5">
+                                <div class="alert alert-light border mb-0">No version history is available.</div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
+</html>

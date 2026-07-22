@@ -47,4 +47,40 @@ public record ReportContentBlockView(
             entity.getAltText()
         );
     }
+
+    public Long getId() {
+        return id;
+    }
+
+    public ReportContentBlockType getBlockType() {
+        return blockType;
+    }
+
+    public Integer getSequence() {
+        return sequence;
+    }
+
+    public String getTextContent() {
+        return textContent;
+    }
+
+    public Integer getBulletLevel() {
+        return bulletLevel;
+    }
+
+    public Boolean getVisible() {
+        return visible;
+    }
+
+    public String getImagePath() {
+        return imagePath;
+    }
+
+    public String getContentType() {
+        return contentType;
+    }
+
+    public String getAltText() {
+        return altText;
+    }
 }

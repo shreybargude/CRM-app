@@ -2,6 +2,7 @@ package com.crm.certificate.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -41,7 +42,7 @@ class AccreditationControllerTest {
     @WithMockUser(roles = "ADMIN")
     void saveRedirects() throws Exception {
         given(service.save(any(AccreditationProfileForm.class), any())).willReturn(AccreditationProfileForm.builder().id(1L).build());
-        mockMvc.perform(post("/admin/accreditation")
+        mockMvc.perform(post("/admin/accreditation").with(csrf())
                 .param("accreditationBody", "NABL")
                 .param("accreditationNumber", "ABC-123")
                 .param("scope", "Hardness testing"))
@@ -52,7 +53,7 @@ class AccreditationControllerTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     void saveValidationFails() throws Exception {
-        mockMvc.perform(post("/admin/accreditation"))
+        mockMvc.perform(post("/admin/accreditation").with(csrf()))
             .andExpect(status().isOk())
             .andExpect(view().name("admin-accreditation-form"));
     }

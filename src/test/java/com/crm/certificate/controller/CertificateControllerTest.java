@@ -7,6 +7,7 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
 import static org.hamcrest.Matchers.containsString;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -150,7 +151,7 @@ class CertificateControllerTest {
             .willReturn(sampleResponse(10L));
         given(certificateTemplateRepository.findAllOrderByTemplateCode()).willReturn(List.of(sampleTemplate()));
 
-        mockMvc.perform(post("/certificates")
+        mockMvc.perform(post("/certificates").with(csrf())
                 .param("certificateNumber", "DMT/HV1/2026/001")
                 .param("serialNumber", "SN-001")
                 .param("issueDate", "2026-06-21")
@@ -173,7 +174,7 @@ class CertificateControllerTest {
     void createCertificateShowsValidationErrorsForMissingFields() throws Exception {
         given(certificateTemplateRepository.findAllOrderByTemplateCode()).willReturn(List.of(sampleTemplate()));
 
-        mockMvc.perform(post("/certificates")
+        mockMvc.perform(post("/certificates").with(csrf())
                 .param("certificateNumber", "")
                 .param("serialNumber", ""))
             .andExpect(status().isOk())
@@ -327,7 +328,7 @@ class CertificateControllerTest {
             .willReturn(sampleResponse(1L));
         given(certificateTemplateRepository.findAllOrderByTemplateCode()).willReturn(List.of(sampleTemplate()));
 
-        mockMvc.perform(post("/certificates/1/edit")
+        mockMvc.perform(post("/certificates/1/edit").with(csrf())
                 .param("issueDate", "2026-06-22")
                 .param("assignedValue", "13.000000")
                 .param("uncertainty", "0.020000")

@@ -78,6 +78,59 @@ class RendererRegistryImplTest {
         assertThat(rendered.blocks()).extracting(RenderedReportBlock::sequence).containsExactly(1, 2);
     }
 
+    @Test
+    void bulletRendererProducesPresentationOutputOnly() {
+        assertRenderedSection(new BulletRenderer(), ReportRenderType.BULLET_LIST, block(1L, ReportContentBlockType.BULLET_LIST, 1, "Bullet", true));
+    }
+
+    @Test
+    void numberedListRendererProducesPresentationOutputOnly() {
+        assertRenderedSection(new NumberedListRenderer(), ReportRenderType.NUMBERED_LIST, block(1L, ReportContentBlockType.NUMBERED_LIST, 1, "Numbered", true));
+    }
+
+    @Test
+    void noteRendererProducesPresentationOutputOnly() {
+        assertRenderedSection(new NoteRenderer(), ReportRenderType.NOTE, block(1L, ReportContentBlockType.NOTE, 1, "Note", true));
+    }
+
+    @Test
+    void technicalSpecificationRendererProducesPresentationOutputOnly() {
+        assertRenderedSection(new TechnicalSpecificationRenderer(), ReportRenderType.TECHNICAL_SPECIFICATIONS, block(1L, ReportContentBlockType.PARAGRAPH, 1, "Technical", true));
+    }
+
+    @Test
+    void repeatabilityRendererProducesPresentationOutputOnly() {
+        assertRenderedSection(new RepeatabilityRenderer(), ReportRenderType.REPEATABILITY_TABLE, block(1L, ReportContentBlockType.PARAGRAPH, 1, "Repeatability", true));
+    }
+
+    @Test
+    void verificationRendererProducesPresentationOutputOnly() {
+        assertRenderedSection(new VerificationRenderer(), ReportRenderType.VERIFICATION, block(1L, ReportContentBlockType.PARAGRAPH, 1, "Verification", true));
+    }
+
+    @Test
+    void signatoryRendererProducesPresentationOutputOnly() {
+        assertRenderedSection(new SignatoryRenderer(), ReportRenderType.SIGNATORY, block(1L, ReportContentBlockType.PARAGRAPH, 1, "Signatory", true));
+    }
+
+    @Test
+    void imageRendererProducesPresentationOutputOnly() {
+        RenderedReportSection rendered = new ImageRenderer().render(section(ReportRenderType.IMAGE, List.of(
+            block(1L, ReportContentBlockType.IMAGE, 1, null, true, "/images/signature.png", "image/png", "Signature")
+        )));
+
+        assertThat(rendered.renderType()).isEqualTo(ReportRenderType.IMAGE);
+        assertThat(rendered.blocks()).hasSize(1);
+        assertThat(rendered.blocks().get(0).blockType()).isEqualTo(ReportContentBlockType.IMAGE);
+        assertThat(rendered.blocks().get(0).imagePath()).isEqualTo("/images/signature.png");
+        assertThat(rendered.blocks().get(0).altText()).isEqualTo("Signature");
+    }
+
+    @Test
+    void footerRendererProducesPresentationOutputOnly() {
+        assertRenderedSection(new FooterRenderer(), ReportRenderType.FOOTER, block(1L, ReportContentBlockType.PARAGRAPH, 1, "Footer", true));
+    }
+
     private RendererRegistryImpl registry() {
         return new RendererRegistryImpl(List.of(
             new ParagraphRenderer(),
@@ -107,7 +160,43 @@ class RendererRegistryImplTest {
         );
     }
 
+    private ComposedReportSection section(ReportRenderType renderType, List<ReportContentBlockView> blocks, SectionRequirement requirement) {
+        return new ComposedReportSection(
+            1L,
+            "SECTION",
+            "Section",
+            requirement,
+            renderType,
+            1,
+            Boolean.TRUE,
+            List.of(),
+            blocks
+        );
+    }
+
+    private void assertRenderedSection(ReportSectionRenderer renderer, ReportRenderType renderType, ReportContentBlockView block) {
+        RenderedReportSection rendered = renderer.render(section(renderType, List.of(block)));
+
+        assertThat(rendered.renderType()).isEqualTo(renderType);
+        assertThat(rendered.blocks()).hasSize(1);
+        assertThat(rendered.blocks().get(0).blockType()).isEqualTo(block.blockType());
+        assertThat(rendered.blocks().get(0).sequence()).isEqualTo(block.sequence());
+    }
+
     private ReportContentBlockView block(Long id, ReportContentBlockType blockType, int sequence, String textContent, boolean visible) {
         return new ReportContentBlockView(id, blockType, sequence, textContent, null, visible, null, null, null);
+    }
+
+    private ReportContentBlockView block(
+        Long id,
+        ReportContentBlockType blockType,
+        int sequence,
+        String textContent,
+        boolean visible,
+        String imagePath,
+        String contentType,
+        String altText
+    ) {
+        return new ReportContentBlockView(id, blockType, sequence, textContent, null, visible, imagePath, contentType, altText);
     }
 }

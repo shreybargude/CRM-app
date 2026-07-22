@@ -1,91 +1,57 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
-              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
-              name="sections-fragment"
-              pageWidth="503"
+<?xml version="1.0" encoding="UTF-8"?>
+    <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+                  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                  xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+                  name="sections-fragment"
+                  pageWidth="503"
               pageHeight="180"
               columnWidth="503"
               leftMargin="0"
               rightMargin="0"
               topMargin="0"
               bottomMargin="0"
-              whenNoDataType="AllSectionsNoDetail"
-              uuid="99999999-9999-9999-9999-999999999971">
+                  whenNoDataType="AllSectionsNoDetail"
+                  uuid="99999999-9999-9999-9999-999999999971">
+    <template><![CDATA["reports/styles.jrtx"]]></template>
     <field name="sectionCode" class="java.lang.String"/>
     <field name="sectionName" class="java.lang.String"/>
     <field name="sectionContent" class="java.lang.String"/>
     <field name="enabled" class="java.lang.Boolean"/>
     <field name="displayOrder" class="java.lang.Integer"/>
     <field name="visibility" class="java.lang.String"/>
-    <columnHeader>
-        <band height="18">
-            <staticText>
-                <reportElement x="0" y="0" width="120" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="99999999-9999-9999-9999-999999999972"/>
-                <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
-                <textElement><font size="8" isBold="true"/></textElement>
-                <text><![CDATA[Section]]></text>
-            </staticText>
-            <staticText>
-                <reportElement x="120" y="0" width="233" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="99999999-9999-9999-9999-999999999973"/>
-                <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
-                <textElement><font size="8" isBold="true"/></textElement>
-                <text><![CDATA[Details]]></text>
-            </staticText>
-            <staticText>
-                <reportElement x="353" y="0" width="70" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="99999999-9999-9999-9999-999999999974"/>
-                <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
-                <textElement><font size="8" isBold="true"/></textElement>
-                <text><![CDATA[State]]></text>
-            </staticText>
-            <staticText>
-                <reportElement x="423" y="0" width="80" height="16" mode="Opaque" backcolor="#EAF1EC" uuid="99999999-9999-9999-9999-999999999975"/>
-                <box><pen lineWidth="0.4" lineColor="#C2D3CA"/></box>
-                <textElement><font size="8" isBold="true"/></textElement>
-                <text><![CDATA[Order]]></text>
-            </staticText>
-        </band>
-    </columnHeader>
     <detail>
-        <band height="30" splitType="Stretch">
-            <textField isStretchWithOverflow="true">
-                <reportElement x="0" y="0" width="120" height="28" uuid="99999999-9999-9999-9999-999999999976"/>
-                <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
-                <textElement><font size="8" isBold="true"/></textElement>
-                <textFieldExpression><![CDATA[$F{sectionName}]]></textFieldExpression>
-            </textField>
-            <textField isStretchWithOverflow="true">
-                <reportElement x="120" y="0" width="233" height="28" uuid="99999999-9999-9999-9999-999999999977"/>
-                <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
-                <textElement><font size="8"/></textElement>
-                <textFieldExpression><![CDATA[$F{sectionContent}]]></textFieldExpression>
-            </textField>
-            <textField>
-                <reportElement x="353" y="0" width="70" height="28" uuid="99999999-9999-9999-9999-999999999978"/>
-                <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
-                <textElement><font size="8"/></textElement>
-                <textFieldExpression><![CDATA[$F{visibility}]]></textFieldExpression>
-            </textField>
-            <textField>
-                <reportElement x="423" y="0" width="80" height="28" uuid="99999999-9999-9999-9999-999999999979"/>
-                <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
-                <textElement textAlignment="Right"><font size="8"/></textElement>
-                <textFieldExpression><![CDATA[$F{displayOrder}]]></textFieldExpression>
-            </textField>
+        <band height="56" splitType="Stretch">
+            <frame>
+                <reportElement x="0" y="0" width="503" height="54" mode="Opaque" backcolor="#FFFFFF" uuid="99999999-9999-9999-9999-999999999972"/>
+                <box>
+                    <pen lineWidth="0.4" lineColor="#D7E4DE"/>
+                </box>
+                <textField isBlankWhenNull="true">
+                    <reportElement x="12" y="8" width="479" height="14" style="SectionHeading" uuid="99999999-9999-9999-9999-999999999973"/>
+                    <textElement>
+                        <font/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[$F{sectionName}]]></textFieldExpression>
+                </textField>
+                <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                    <reportElement x="12" y="24" width="479" height="24" style="BodyText" uuid="99999999-9999-9999-9999-999999999974"/>
+                    <textElement>
+                        <font size="8"/>
+                    </textElement>
+                    <textFieldExpression><![CDATA[$F{sectionContent}]]></textFieldExpression>
+                </textField>
+            </frame>
         </band>
     </detail>
     <noData>
         <band height="18">
             <staticText>
-                <reportElement x="0" y="0" width="503" height="16" uuid="99999999-9999-9999-9999-999999999980"/>
+                <reportElement x="0" y="0" width="503" height="16" uuid="99999999-9999-9999-9999-999999999975"/>
                 <textElement textAlignment="Center">
                     <font size="8" isItalic="true"/>
                 </textElement>
-                <text><![CDATA[No optional report sections configured.]]></text>
+                <text><![CDATA[No report content configured.]]></text>
             </staticText>
         </band>
     </noData>
 </jasperReport>
-
-
-

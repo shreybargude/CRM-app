@@ -1,5 +1,9 @@
 package com.crm.certificate.report;
 
+import com.crm.certificate.admin.entity.CertificateTypeEntity;
+import com.crm.certificate.admin.entity.ReportSectionDefinitionEntity;
+import com.crm.certificate.admin.repository.CertificateTypeRepository;
+import com.crm.certificate.admin.repository.ReportSectionDefinitionRepository;
 import com.crm.certificate.dto.CertificateFileResponse;
 import com.crm.certificate.entity.Certificate;
 import com.crm.certificate.entity.CertificateFile;
@@ -10,6 +14,19 @@ import com.crm.certificate.exception.StorageException;
 import com.crm.certificate.report.builder.CertificateReportContextBuilder;
 import com.crm.certificate.report.context.CertificateReportContext;
 import com.crm.certificate.report.context.ReportMeasurement;
+import com.crm.certificate.reportcontent.entity.ReportContentDefinitionEntity;
+import com.crm.certificate.reportcontent.entity.ReportContentVersionEntity;
+import com.crm.certificate.reportcontent.enums.ReportContentScope;
+import com.crm.certificate.reportcontent.enums.SectionRequirement;
+import com.crm.certificate.reportcontent.model.ComposedReportSection;
+import com.crm.certificate.reportcontent.model.ReportContentBlockView;
+import com.crm.certificate.reportcontent.model.ReportContentView;
+import com.crm.certificate.reportcontent.model.RenderedReportBlock;
+import com.crm.certificate.reportcontent.model.RenderedReportSection;
+import com.crm.certificate.reportcontent.repository.ReportContentDefinitionRepository;
+import com.crm.certificate.reportcontent.service.RendererSelectionService;
+import com.crm.certificate.reportcontent.service.ReportContentResolutionService;
+import com.crm.certificate.reportcontent.service.SectionCompositionService;
 import com.crm.certificate.report.resolver.BrandingResolver;
 import com.crm.certificate.repository.CertificateFileRepository;
 import com.crm.certificate.repository.CertificateRepository;
@@ -25,13 +42,18 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
 import java.text.MessageFormat;
+import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.awt.image.BufferedImage;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Comparator;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import org.springframework.data.domain.Sort;
 import net.sf.jasperreports.engine.JREmptyDataSource;
 import net.sf.jasperreports.engine.JasperCompileManager;
 import net.sf.jasperreports.engine.JasperExportManager;
@@ -57,6 +79,12 @@ public class ReportServiceImpl implements ReportService {
     private final AuditService auditService;
     private final CertificateReportContextBuilder reportContextBuilder;
     private final BrandingResolver brandingResolver;
+    private final CertificateTypeRepository certificateTypeRepository;
+    private final ReportSectionDefinitionRepository reportSectionDefinitionRepository;
+    private final ReportContentDefinitionRepository reportContentDefinitionRepository;
+    private final ReportContentResolutionService reportContentResolutionService;
+    private final SectionCompositionService sectionCompositionService;
+    private final RendererSelectionService rendererSelectionService;
 
     private volatile JasperReport cachedReport;
     private volatile JasperReport cachedTechnicalSpecificationsReport;
@@ -68,13 +96,25 @@ public class ReportServiceImpl implements ReportService {
         CertificateFileRepository certificateFileRepository,
         AuditService auditService,
         CertificateReportContextBuilder reportContextBuilder,
-        BrandingResolver brandingResolver
+        BrandingResolver brandingResolver,
+        CertificateTypeRepository certificateTypeRepository,
+        ReportSectionDefinitionRepository reportSectionDefinitionRepository,
+        ReportContentDefinitionRepository reportContentDefinitionRepository,
+        ReportContentResolutionService reportContentResolutionService,
+        SectionCompositionService sectionCompositionService,
+        RendererSelectionService rendererSelectionService
     ) {
         this.certificateRepository = certificateRepository;
         this.certificateFileRepository = certificateFileRepository;
         this.auditService = auditService;
         this.reportContextBuilder = reportContextBuilder;
         this.brandingResolver = brandingResolver;
+        this.certificateTypeRepository = certificateTypeRepository;
+        this.reportSectionDefinitionRepository = reportSectionDefinitionRepository;
+        this.reportContentDefinitionRepository = reportContentDefinitionRepository;
+        this.reportContentResolutionService = reportContentResolutionService;
+        this.sectionCompositionService = sectionCompositionService;
+        this.rendererSelectionService = rendererSelectionService;
     }
 
     @Override
@@ -506,24 +546,34 @@ public class ReportServiceImpl implements ReportService {
     }
 
     private List<Map<String, ?>> toSectionMaps(CertificateReportContext context) {
-        Map<String, com.crm.certificate.report.metadata.ReportSectionDefinition> configuredSections = context.sections().stream()
-            .collect(Collectors.toMap(
-                section -> normalizeSectionCode(section.sectionCode()),
-                section -> section,
-                (left, right) -> left
-            ));
+        List<ReportSectionDefinitionEntity> configuredSections = reportSectionDefinitionRepository.findAll(
+            Sort.by(Sort.Order.asc("displayOrder"), Sort.Order.asc("sectionCode"))
+        );
+        if (configuredSections.isEmpty()) {
+            return buildLegacySectionMaps(context);
+        }
 
+        String certificateTypeCode = context.summary().templateCode();
+        Optional<CertificateTypeEntity> certificateType = certificateTypeRepository.findByTypeCodeIgnoreCase(certificateTypeCode);
+
+        List<Map<String, ?>> rows = new ArrayList<>();
+        for (ReportSectionDefinitionEntity section : configuredSections) {
+            buildSectionMap(context, certificateTypeCode, certificateType.orElse(null), section)
+                .ifPresent(rows::add);
+        }
+        return rows;
+    }
+
+    private List<Map<String, ?>> buildLegacySectionMaps(CertificateReportContext context) {
         return buildRequiredSectionOrder().stream()
             .map(sectionDescriptor -> {
-                com.crm.certificate.report.metadata.ReportSectionDefinition configured = configuredSections.get(sectionDescriptor.sectionCode());
-                boolean enabled = configured == null || configured.enabled();
                 Map<String, Object> row = new HashMap<>();
                 row.put("sectionCode", sectionDescriptor.sectionCode());
                 row.put("sectionName", sectionDescriptor.sectionName());
-                row.put("sectionContent", buildSectionContent(sectionDescriptor.sectionCode(), context, enabled));
-                row.put("enabled", enabled);
-                row.put("displayOrder", configured == null ? sectionDescriptor.displayOrder() : configured.displayOrder());
-                row.put("visibility", configured == null ? (enabled ? "VISIBLE" : "HIDDEN") : configured.visibility());
+                row.put("sectionContent", buildSectionContent(sectionDescriptor.sectionCode(), context, true));
+                row.put("enabled", true);
+                row.put("displayOrder", sectionDescriptor.displayOrder());
+                row.put("visibility", "VISIBLE");
                 return row;
             })
             .collect(Collectors.toList());
@@ -558,6 +608,129 @@ public class ReportServiceImpl implements ReportService {
             new SectionDescriptor("AUTHORIZED_SIGNATORY", "Authorized Signatory", 25),
             new SectionDescriptor("FOOTER", "Footer", 26)
         );
+    }
+
+    private Optional<Map<String, ?>> buildSectionMap(
+        CertificateReportContext context,
+        String certificateTypeCode,
+        CertificateTypeEntity certificateType,
+        ReportSectionDefinitionEntity section
+    ) {
+        String sectionCode = normalizeSectionCode(section.getSectionCode());
+        boolean enabled = Boolean.TRUE.equals(section.getEnabled());
+        if (!enabled) {
+            if (Boolean.TRUE.equals(section.getRequiredFlag())) {
+                throw new PdfGenerationException("Required report section " + sectionCode + " is disabled.");
+            }
+            return Optional.empty();
+        }
+
+        List<ReportContentDefinitionEntity> specificDefinitions = certificateType == null
+            ? List.of()
+            : reportContentDefinitionRepository.findByContentScopeAndCertificateType_IdAndReportSection_IdAndActiveTrueOrderByDisplayOrderAscIdAsc(
+                ReportContentScope.CERTIFICATE_TYPE,
+                certificateType.getId(),
+                section.getId()
+            );
+        List<ReportContentDefinitionEntity> globalDefinitions = reportContentDefinitionRepository.findByContentScopeAndReportSection_IdAndActiveTrueOrderByDisplayOrderAscIdAsc(
+            ReportContentScope.GLOBAL,
+            section.getId()
+        );
+        if (specificDefinitions.isEmpty() && globalDefinitions.isEmpty()) {
+            return Optional.of(buildSectionRow(sectionCode, section.getSectionName(), true, section.getDisplayOrder(), section.getVisible(), buildSectionContent(sectionCode, context, true)));
+        }
+
+        List<ReportContentVersionEntity> resolvedVersions = reportContentResolutionService.resolveActiveContent(certificateTypeCode, sectionCode);
+        if (resolvedVersions.isEmpty()) {
+            boolean required = Stream.concat(specificDefinitions.stream(), globalDefinitions.stream())
+                .anyMatch(definition -> definition.getSectionRequirement() == SectionRequirement.REQUIRED);
+            if (required) {
+                throw new PdfGenerationException("Required report content is missing for section " + sectionCode + " and certificate type " + certificateTypeCode + ".");
+            }
+            return Optional.empty();
+        }
+
+        List<ReportContentView> resolvedViews = resolvedVersions.stream()
+            .map(ReportContentView::from)
+            .toList();
+        List<ComposedReportSection> composedSections = sectionCompositionService.composeSections(resolvedViews);
+        List<ComposedReportSection> renderableSections = sectionCompositionService.suppressEmptyOptionalSections(composedSections);
+        if (renderableSections.isEmpty()) {
+            boolean required = Stream.concat(specificDefinitions.stream(), globalDefinitions.stream())
+                .anyMatch(definition -> definition.getSectionRequirement() == SectionRequirement.REQUIRED);
+            if (required) {
+                throw new PdfGenerationException("Required report content is missing for section " + sectionCode + " and certificate type " + certificateTypeCode + ".");
+            }
+            return Optional.empty();
+        }
+
+        List<String> renderedBodies = renderableSections.stream()
+            .map(sectionComposition -> {
+                RenderedReportSection renderedSection = rendererSelectionService.render(sectionComposition.getRenderType(), sectionComposition);
+                return renderSectionBody(sectionComposition, renderedSection);
+            })
+            .filter(StringUtils::hasText)
+            .toList();
+        if (renderedBodies.isEmpty()) {
+            boolean required = Stream.concat(specificDefinitions.stream(), globalDefinitions.stream())
+                .anyMatch(definition -> definition.getSectionRequirement() == SectionRequirement.REQUIRED);
+            if (required) {
+                throw new PdfGenerationException("Required report content is missing for section " + sectionCode + " and certificate type " + certificateTypeCode + ".");
+            }
+            return Optional.empty();
+        }
+
+        String sectionContent = String.join("\n\n", renderedBodies);
+        return Optional.of(buildSectionRow(sectionCode, section.getSectionName(), true, section.getDisplayOrder(), section.getVisible(), sectionContent));
+    }
+
+    private Map<String, Object> buildSectionRow(
+        String sectionCode,
+        String sectionName,
+        boolean enabled,
+        Integer displayOrder,
+        Boolean visible,
+        String sectionContent
+    ) {
+        Map<String, Object> row = new HashMap<>();
+        row.put("sectionCode", sectionCode);
+        row.put("sectionName", sectionName);
+        row.put("sectionContent", sectionContent);
+        row.put("enabled", enabled);
+        row.put("displayOrder", displayOrder);
+        row.put("visibility", Boolean.TRUE.equals(visible) ? "VISIBLE" : "HIDDEN");
+        return row;
+    }
+
+    private String renderSectionBody(ComposedReportSection composedSection, RenderedReportSection renderedSection) {
+        String renderedBody = renderedSection.blocks().stream()
+            .filter(block -> Boolean.TRUE.equals(block.getVisible()))
+            .map(this::renderBlockText)
+            .filter(StringUtils::hasText)
+            .collect(Collectors.joining("\n"));
+        if (StringUtils.hasText(renderedBody)) {
+            return renderedBody;
+        }
+
+        return composedSection.contentViews().stream()
+            .map(ReportContentView::richTextContent)
+            .filter(StringUtils::hasText)
+            .collect(Collectors.joining("\n"));
+    }
+
+    private String renderBlockText(RenderedReportBlock block) {
+        if (block == null) {
+            return "";
+        }
+        return switch (block.getBlockType()) {
+            case PARAGRAPH, NOTE -> safeText(block.getTextContent());
+            case BULLET_LIST -> "• " + safeText(block.getTextContent());
+            case NUMBERED_LIST -> {
+                Integer sequence = block.getSequence();
+                yield (sequence == null ? "1" : sequence) + ". " + safeText(block.getTextContent());
+            }
+            case IMAGE -> StringUtils.hasText(block.getAltText()) ? block.getAltText() : "Image";
+        };
     }
 
     private String buildSectionContent(String sectionCode, CertificateReportContext context, boolean enabled) {
@@ -641,9 +814,6 @@ public class ReportServiceImpl implements ReportService {
         return sectionCode == null ? "" : sectionCode.trim().toUpperCase();
     }
 
-    private record SectionDescriptor(String sectionCode, String sectionName, int displayOrder) {
-    }
-
     private String formatMeasurement(ReportMeasurement measurement) {
         return MessageFormat.format(
             "Location: {0} | Diagonal: {1} | Hardness: {2}",
@@ -693,5 +863,8 @@ public class ReportServiceImpl implements ReportService {
 
     private String resolveActor(String actor) {
         return (actor == null || actor.isBlank()) ? AuditActions.SYSTEM_ACTOR : actor;
+    }
+
+    private record SectionDescriptor(String sectionCode, String sectionName, int displayOrder) {
     }
 }

@@ -59,6 +59,75 @@ class ReportContentGovernanceValidationAdditionalTest {
     private AuditService auditService;
 
     @Test
+    void createDefinitionRejectsCertificateTypeScopedContentWithoutCertificateType() {
+        ReportContentGovernanceService service = service();
+
+        ReportContentDefinitionRequest request = new ReportContentDefinitionRequest(
+            "purpose_block",
+            "Purpose block",
+            ReportContentScope.CERTIFICATE_TYPE,
+            null,
+            20L,
+            SectionRequirement.REQUIRED,
+            ReportRenderType.PARAGRAPH,
+            Boolean.TRUE,
+            1,
+            Boolean.TRUE
+        );
+
+        assertThatThrownBy(() -> service.createDefinition(request, "admin"))
+            .isInstanceOf(ReportContentValidationException.class)
+            .hasMessageContaining("Certificate type is required for certificate-type scoped content");
+        verify(reportSectionDefinitionRepository, never()).findById(any());
+        verify(certificateTypeRepository, never()).findById(any());
+    }
+
+    @Test
+    void createDefinitionRejectsGlobalContentWithCertificateTypeReference() {
+        ReportContentGovernanceService service = service();
+
+        ReportContentDefinitionRequest request = new ReportContentDefinitionRequest(
+            "purpose_block",
+            "Purpose block",
+            ReportContentScope.GLOBAL,
+            10L,
+            20L,
+            SectionRequirement.REQUIRED,
+            ReportRenderType.PARAGRAPH,
+            Boolean.TRUE,
+            1,
+            Boolean.TRUE
+        );
+
+        assertThatThrownBy(() -> service.createDefinition(request, "admin"))
+            .isInstanceOf(ReportContentValidationException.class)
+            .hasMessageContaining("Global content must not reference a certificate type");
+        verify(reportSectionDefinitionRepository, never()).findById(any());
+        verify(certificateTypeRepository, never()).findById(any());
+    }
+
+    @Test
+    void createInitialVersionRejectsInvalidEffectiveDateRange() {
+        ReportContentDefinitionEntity definition = definition();
+        given(definitionRepository.findById(1L)).willReturn(Optional.of(definition));
+        ReportContentGovernanceService service = service();
+
+        ReportContentVersionRequest request = new ReportContentVersionRequest(
+            "Title",
+            "Summary",
+            "<p>Markup</p>",
+            ReportContentFormat.STRUCTURED,
+            LocalDate.of(2026, 12, 31),
+            LocalDate.of(2026, 1, 1)
+        );
+
+        assertThatThrownBy(() -> service.createInitialVersion(1L, request, List.of(blockRequest(1, "Text")), "admin"))
+            .isInstanceOf(ReportContentValidationException.class)
+            .hasMessageContaining("Effective to date cannot be before the effective from date");
+        verify(versionRepository, never()).save(any());
+    }
+
+    @Test
     void createInitialVersionRejectsPlainTextMarkup() {
         ReportContentDefinitionEntity definition = definition();
         given(definitionRepository.findById(1L)).willReturn(Optional.of(definition));

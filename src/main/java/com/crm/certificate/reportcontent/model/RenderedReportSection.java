@@ -25,4 +25,36 @@ public record RenderedReportSection(
             visible = Boolean.TRUE;
         }
     }
+
+    public Long getReportSectionId() {
+        return reportSectionId;
+    }
+
+    public String getSectionCode() {
+        return sectionCode;
+    }
+
+    public String getSectionName() {
+        return sectionName;
+    }
+
+    public SectionRequirement getSectionRequirement() {
+        return sectionRequirement;
+    }
+
+    public ReportRenderType getRenderType() {
+        return renderType;
+    }
+
+    public Integer getDisplayOrder() {
+        return displayOrder;
+    }
+
+    public Boolean getVisible() {
+        return visible;
+    }
+
+    public List<RenderedReportBlock> getBlocks() {
+        return blocks;
+    }
 }

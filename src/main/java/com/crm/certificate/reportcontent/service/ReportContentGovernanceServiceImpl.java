@@ -99,6 +99,62 @@ public class ReportContentGovernanceServiceImpl implements ReportContentGovernan
     }
 
     @Override
+    public ReportContentDefinitionEntity updateDefinition(Long definitionId, ReportContentDefinitionRequest request, String actor) {
+        ReportContentDefinitionEntity definition = getDefinition(definitionId);
+        validateDefinitionRequest(request);
+        ensureContentCodeUnique(request.contentCode(), definition.getId());
+        ensureDisplayOrderAvailable(request, definition.getId());
+
+        ReportSectionDefinitionEntity reportSection = reportSectionDefinitionRepository.findById(request.reportSectionId())
+            .orElseThrow(() -> new ReportContentNotFoundException("Report section not found: " + request.reportSectionId()));
+        CertificateTypeEntity certificateType = resolveCertificateType(request.contentScope(), request.certificateTypeId());
+
+        definition.setContentCode(normalizeCode(request.contentCode()));
+        definition.setContentName(trimToNull(request.contentName()));
+        definition.setContentScope(request.contentScope());
+        definition.setCertificateType(certificateType);
+        definition.setReportSection(reportSection);
+        definition.setSectionRequirement(request.sectionRequirement());
+        definition.setRenderType(request.renderType());
+        definition.setVisible(request.visible() == null || request.visible());
+        definition.setDisplayOrder(request.displayOrder());
+        definition.setActive(request.active() == null || request.active());
+        definition.setUpdatedBy(resolveActor(actor));
+
+        ReportContentDefinitionEntity saved = definitionRepository.save(definition);
+        auditService.logAuditEvent(null, AuditActions.UPDATE, resolveActor(actor), "Updated report content definition " + saved.getContentCode());
+        return saved;
+    }
+
+    @Override
+    public ReportContentDefinitionEntity reorderDefinition(Long definitionId, Integer displayOrder, String actor) {
+        if (displayOrder == null || displayOrder < 1) {
+            throw new ReportContentValidationException("Display order must be a positive integer.");
+        }
+
+        ReportContentDefinitionEntity definition = getDefinition(definitionId);
+        ReportContentDefinitionRequest request = new ReportContentDefinitionRequest(
+            definition.getContentCode(),
+            definition.getContentName(),
+            definition.getContentScope(),
+            definition.getCertificateType() == null ? null : definition.getCertificateType().getId(),
+            definition.getReportSection() == null ? null : definition.getReportSection().getId(),
+            definition.getSectionRequirement(),
+            definition.getRenderType(),
+            definition.getVisible(),
+            displayOrder,
+            definition.getActive()
+        );
+        ensureDisplayOrderAvailable(request, definition.getId());
+
+        definition.setDisplayOrder(displayOrder);
+        definition.setUpdatedBy(resolveActor(actor));
+        ReportContentDefinitionEntity saved = definitionRepository.save(definition);
+        auditService.logAuditEvent(null, AuditActions.REORDER, resolveActor(actor), "Reordered report content definition " + saved.getContentCode());
+        return saved;
+    }
+
+    @Override
     public ReportContentVersionEntity createInitialVersion(
         Long definitionId,
         ReportContentVersionRequest request,
@@ -498,18 +554,33 @@ public class ReportContentGovernanceServiceImpl implements ReportContentGovernan
     private void ensureDisplayOrderAvailable(ReportContentDefinitionRequest request, Long currentId) {
         boolean exists;
         if (request.contentScope() == ReportContentScope.GLOBAL) {
-            exists = definitionRepository.existsByReportSection_IdAndContentScopeAndDisplayOrder(
-                request.reportSectionId(),
-                request.contentScope(),
-                request.displayOrder()
-            );
+            exists = currentId == null
+                ? definitionRepository.existsByReportSection_IdAndContentScopeAndDisplayOrder(
+                    request.reportSectionId(),
+                    request.contentScope(),
+                    request.displayOrder()
+                )
+                : definitionRepository.existsByReportSection_IdAndContentScopeAndDisplayOrderAndIdNot(
+                    request.reportSectionId(),
+                    request.contentScope(),
+                    request.displayOrder(),
+                    currentId
+                );
         } else {
-            exists = definitionRepository.existsByReportSection_IdAndContentScopeAndCertificateType_IdAndDisplayOrder(
-                request.reportSectionId(),
-                request.contentScope(),
-                request.certificateTypeId(),
-                request.displayOrder()
-            );
+            exists = currentId == null
+                ? definitionRepository.existsByReportSection_IdAndContentScopeAndCertificateType_IdAndDisplayOrder(
+                    request.reportSectionId(),
+                    request.contentScope(),
+                    request.certificateTypeId(),
+                    request.displayOrder()
+                )
+                : definitionRepository.existsByReportSection_IdAndContentScopeAndCertificateType_IdAndDisplayOrderAndIdNot(
+                    request.reportSectionId(),
+                    request.contentScope(),
+                    request.certificateTypeId(),
+                    request.displayOrder(),
+                    currentId
+                );
         }
         if (exists) {
             throw new ReportContentConflictException("Display order must be deterministic within the governed scope.");

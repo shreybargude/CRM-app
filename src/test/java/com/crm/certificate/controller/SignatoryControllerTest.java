@@ -2,6 +2,7 @@ package com.crm.certificate.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -43,7 +44,7 @@ class SignatoryControllerTest {
     @WithMockUser(roles = "ADMIN")
     void saveRedirects() throws Exception {
         given(service.save(any(SignatoryProfileForm.class), any())).willReturn(SignatoryProfileForm.builder().id(1L).build());
-        mockMvc.perform(post("/admin/signatories")
+        mockMvc.perform(post("/admin/signatories").with(csrf())
                 .param("name", "Jane Doe")
                 .param("title", "Lead Signatory")
                 .param("qualification", "PhD")
@@ -57,7 +58,7 @@ class SignatoryControllerTest {
     void uploadRedirects() throws Exception {
         given(service.uploadSignature(any(Long.class), any(SignatoryProfileForm.class), any())).willReturn(SignatoryProfileForm.builder().id(1L).build());
         MockMultipartFile file = new MockMultipartFile("signatureFile", "signature.png", "image/png", new byte[] {1});
-        mockMvc.perform(multipart("/admin/signatories/1/upload").file(file))
+        mockMvc.perform(multipart("/admin/signatories/1/upload").file(file).with(csrf()))
             .andExpect(status().is3xxRedirection())
             .andExpect(view().name("redirect:/admin/signatories/1"));
     }
@@ -65,7 +66,7 @@ class SignatoryControllerTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     void saveValidationFails() throws Exception {
-        mockMvc.perform(post("/admin/signatories"))
+        mockMvc.perform(post("/admin/signatories").with(csrf()))
             .andExpect(status().isOk())
             .andExpect(view().name("admin-signatory-form"));
     }

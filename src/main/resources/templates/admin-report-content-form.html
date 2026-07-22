@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin-layout :: shell(${reportContentForm.definitionId == null ? 'Create Report Content' : 'Edit Report Content'}, 'report-content', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="page-hero p-4 p-lg-5 mb-4">
+            <p class="text-uppercase small fw-semibold text-primary mb-2">Report content governance</p>
+            <h1 class="display-6 fw-bold mb-3" th:text="${reportContentForm.definitionId == null ? 'Create report content' : 'Edit report content'}">Report content</h1>
+            <p class="lead mb-0 text-secondary">
+                Maintain governed content metadata, version lifecycle state, and ordered blocks without leaving the administration workspace.
+            </p>
+        </div>
+
+        <form th:action="@{${formAction}}" th:object="${reportContentForm}" method="post">
+            <div th:if="${#fields.hasGlobalErrors()}" class="alert alert-danger shadow-sm">
+                <div class="fw-semibold mb-2">Please resolve the following issues:</div>
+                <ul class="mb-0">
+                    <li th:each="err : ${#fields.globalErrors()}" th:text="${err.defaultMessage}">Validation error</li>
+                </ul>
+            </div>
+
+            <input type="hidden" th:field="*{definitionId}">
+            <input type="hidden" th:field="*{versionId}">
+            <input type="hidden" th:field="*{versionNumber}">
+
+            <div class="card card-section mb-4">
+                <div class="card-header bg-white border-0 p-4 pb-0">
+                    <h2 class="h4 fw-bold mb-1">Definition metadata</h2>
+                    <p class="text-muted mb-0">These fields govern visibility, routing, and runtime ordering.</p>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Content code</label>
+                            <input class="form-control" th:field="*{contentCode}">
+                            <div class="text-danger small mt-1" th:errors="*{contentCode}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Content name</label>
+                            <input class="form-control" th:field="*{contentName}">
+                            <div class="text-danger small mt-1" th:errors="*{contentName}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Content scope</label>
+                            <select class="form-select" th:field="*{contentScope}">
+                                <option value="">Select scope</option>
+                                <option th:each="scope : ${contentScopes}" th:value="${scope}" th:text="${scope}"></option>
+                            </select>
+                            <div class="text-danger small mt-1" th:errors="*{contentScope}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Certificate type</label>
+                            <select class="form-select" th:field="*{certificateTypeId}">
+                                <option value="">Global content</option>
+                                <option th:each="certificateType : ${certificateTypes}"
+                                        th:value="${certificateType.id}"
+                                        th:text="${certificateType.typeCode + ' - ' + certificateType.typeName}"></option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Report section</label>
+                            <select class="form-select" th:field="*{reportSectionId}">
+                                <option value="">Select section</option>
+                                <option th:each="section : ${reportSections}"
+                                        th:value="${section.id}"
+                                        th:text="${section.sectionCode + ' - ' + section.sectionName}"></option>
+                            </select>
+                            <div class="text-danger small mt-1" th:errors="*{reportSectionId}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Section requirement</label>
+                            <select class="form-select" th:field="*{sectionRequirement}">
+                                <option value="">Select requirement</option>
+                                <option th:each="requirement : ${sectionRequirements}" th:value="${requirement}" th:text="${requirement}"></option>
+                            </select>
+                            <div class="text-danger small mt-1" th:errors="*{sectionRequirement}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Render type</label>
+                            <select class="form-select" th:field="*{renderType}">
+                                <option value="">Select render type</option>
+                                <option th:each="renderType : ${renderTypes}" th:value="${renderType}" th:text="${renderType}"></option>
+                            </select>
+                            <div class="text-danger small mt-1" th:errors="*{renderType}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Display order</label>
+                            <input class="form-control" type="number" min="1" th:field="*{displayOrder}">
+                            <div class="text-danger small mt-1" th:errors="*{displayOrder}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label d-block">Visible</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" th:field="*{visible}">
+                                <label class="form-check-label">Show in the governed catalogue</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label d-block">Enabled</label>
+                            <div class="form-check form-switch mt-2">
+                                <input class="form-check-input" type="checkbox" th:field="*{active}">
+                                <label class="form-check-label">Allow runtime resolution</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-section mb-4">
+                <div class="card-header bg-white border-0 p-4 pb-0">
+                    <h2 class="h4 fw-bold mb-1">Version metadata</h2>
+                    <p class="text-muted mb-0">Version status controls the lifecycle path before activation.</p>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Content format</label>
+                            <select class="form-select" th:field="*{contentFormat}">
+                                <option value="">Select format</option>
+                                <option th:each="format : ${contentFormats}" th:value="${format}" th:text="${format}"></option>
+                            </select>
+                            <div class="text-danger small mt-1" th:errors="*{contentFormat}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Version status</label>
+                            <select class="form-select" th:field="*{status}">
+                                <option th:each="status : ${workflowStatuses}" th:value="${status}" th:text="${status}"></option>
+                            </select>
+                            <div class="text-danger small mt-1" th:errors="*{status}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Version number</label>
+                            <input class="form-control" type="number" th:field="*{versionNumber}" readonly>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Effective from</label>
+                            <input class="form-control" type="date" th:field="*{effectiveFrom}">
+                            <div class="text-danger small mt-1" th:errors="*{effectiveFrom}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Effective to</label>
+                            <input class="form-control" type="date" th:field="*{effectiveTo}">
+                            <div class="text-danger small mt-1" th:errors="*{effectiveTo}"></div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Title</label>
+                            <input class="form-control" th:field="*{title}">
+                            <div class="text-danger small mt-1" th:errors="*{title}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Summary</label>
+                            <textarea class="form-control" rows="3" th:field="*{summary}"></textarea>
+                            <div class="text-danger small mt-1" th:errors="*{summary}"></div>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Rich text content</label>
+                            <textarea class="form-control" rows="5" th:field="*{richTextContent}"></textarea>
+                            <div class="text-danger small mt-1" th:errors="*{richTextContent}"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card card-section mb-4">
+                <div class="card-header bg-white border-0 p-4 pb-0">
+                    <h2 class="h4 fw-bold mb-1">Ordered blocks</h2>
+                    <p class="text-muted mb-0">Leave unused rows blank; the governance service ignores empty rows when saving.</p>
+                </div>
+                <div class="card-body p-4">
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead>
+                            <tr>
+                                <th style="width: 12rem;">Block type</th>
+                                <th style="width: 7rem;">Order</th>
+                                <th>Text content</th>
+                                <th style="width: 7rem;">Level</th>
+                                <th style="width: 8rem;">Visible</th>
+                                <th>Image path</th>
+                                <th>Content type</th>
+                                <th>Alt text</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="block, rowStat : *{blocks}">
+                                <td>
+                                    <select class="form-select form-select-sm" th:field="*{blocks[__${rowStat.index}__].blockType}">
+                                        <option value="">Select</option>
+                                        <option th:each="blockType : ${blockTypes}" th:value="${blockType}" th:text="${blockType}"></option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <input class="form-control form-control-sm" type="number" min="1" th:field="*{blocks[__${rowStat.index}__].sequence}">
+                                </td>
+                                <td>
+                                    <textarea class="form-control form-control-sm" rows="3" th:field="*{blocks[__${rowStat.index}__].textContent}"></textarea>
+                                </td>
+                                <td>
+                                    <input class="form-control form-control-sm" type="number" min="1" th:field="*{blocks[__${rowStat.index}__].bulletLevel}">
+                                </td>
+                                <td class="text-center">
+                                    <input class="form-check-input mt-2" type="checkbox" th:field="*{blocks[__${rowStat.index}__].visible}">
+                                </td>
+                                <td>
+                                    <input class="form-control form-control-sm" th:field="*{blocks[__${rowStat.index}__].imagePath}">
+                                </td>
+                                <td>
+                                    <input class="form-control form-control-sm" th:field="*{blocks[__${rowStat.index}__].contentType}">
+                                </td>
+                                <td>
+                                    <input class="form-control form-control-sm" th:field="*{blocks[__${rowStat.index}__].altText}">
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+                <button class="btn btn-brand" type="submit">Save</button>
+                <a class="btn btn-outline-secondary" th:href="@{/admin/report-content}">Cancel</a>
+            </div>
+        </form>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
+</html>

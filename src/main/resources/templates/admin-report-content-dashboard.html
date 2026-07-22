@@ -9,18 +9,21 @@
                     <p class="text-uppercase small fw-semibold text-primary mb-2">Report content governance</p>
                     <h1 class="display-6 fw-bold mb-3">Report Content Dashboard</h1>
                     <p class="lead mb-0 text-secondary">
-                        Track phase-one readiness, review recent audit activity, and move between the administration workspace and the certificate workspace.
+                        Track phase-three content governance, review recent audit activity, and manage the governed report-content catalogue.
                     </p>
                 </div>
                 <div class="col-lg-4 text-lg-end">
                     <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
                         <a class="btn btn-brand btn-lg" th:href="@{/admin}">Administration Dashboard</a>
-                        <a class="btn btn-outline-primary btn-lg" href="#summary">Summary</a>
-                        <a class="btn btn-outline-secondary btn-lg" href="#activity">Activity</a>
+                        <a class="btn btn-outline-primary btn-lg" th:href="@{/admin/report-content}">Refresh</a>
+                        <a class="btn btn-outline-success btn-lg" th:href="@{/admin/report-content/create}">Create</a>
                     </div>
                 </div>
             </div>
         </div>
+
+        <div th:if="${successMessage}" class="alert alert-success shadow-sm" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="alert alert-danger shadow-sm" th:text="${errorMessage}"></div>
 
         <div id="summary" class="row g-3 g-xl-4 mb-4">
             <div class="col-md-6 col-xl-4 col-xxl-3" th:each="card : ${dashboard.summaryCards}">
@@ -33,12 +36,171 @@
             </div>
         </div>
 
+        <div class="card card-section mb-4">
+            <div class="card-header bg-white border-0 p-4 pb-0">
+                <h2 class="h4 fw-bold mb-1">Content filters</h2>
+                <p class="text-muted mb-0">Search and filter governed report content without leaving the dashboard.</p>
+            </div>
+            <div class="card-body p-4">
+                <form class="row g-3" th:action="@{/admin/report-content}" method="get">
+                    <div class="col-md-3">
+                        <label class="form-label">Search</label>
+                        <input class="form-control" name="query" th:value="${search.query}" placeholder="Code, name, section, type">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Content code</label>
+                        <input class="form-control" name="contentCode" th:value="${search.contentCode}" placeholder="Content code">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Content name</label>
+                        <input class="form-control" name="contentName" th:value="${search.contentName}" placeholder="Content name">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Certificate type</label>
+                        <select class="form-select" name="certificateTypeId">
+                            <option value="">All certificate types</option>
+                            <option th:each="certificateType : ${certificateTypes}"
+                                    th:value="${certificateType.id}"
+                                    th:selected="${search.certificateTypeId != null and search.certificateTypeId == certificateType.id}"
+                                    th:text="${certificateType.typeCode + ' - ' + certificateType.typeName}">Certificate type</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Report section</label>
+                        <select class="form-select" name="reportSectionId">
+                            <option value="">All sections</option>
+                            <option th:each="section : ${reportSections}"
+                                    th:value="${section.id}"
+                                    th:selected="${search.reportSectionId != null and search.reportSectionId == section.id}"
+                                    th:text="${section.sectionCode + ' - ' + section.sectionName}">Section</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Content scope</label>
+                        <select class="form-select" name="contentScope">
+                            <option value="">All scopes</option>
+                            <option th:each="scope : ${contentScopes}"
+                                    th:value="${scope}"
+                                    th:selected="${search.contentScope != null and search.contentScope == scope}"
+                                    th:text="${scope}">Scope</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Status</label>
+                        <select class="form-select" name="status">
+                            <option value="">All statuses</option>
+                            <option th:each="status : ${statuses}"
+                                    th:value="${status}"
+                                    th:selected="${search.status != null and search.status == status}"
+                                    th:text="${status}">Status</option>
+                        </select>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label">Version</label>
+                        <input class="form-control" type="number" min="1" name="versionNumber" th:value="${search.versionNumber}">
+                    </div>
+                    <div class="col-12 d-flex flex-wrap gap-2">
+                        <button class="btn btn-brand" type="submit">Search</button>
+                        <a class="btn btn-outline-secondary" th:href="@{/admin/report-content}">Clear</a>
+                        <a class="btn btn-outline-success ms-auto" th:href="@{/admin/report-content/create}">Create Content</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card card-section mb-4">
+            <div class="card-header bg-white border-0 p-4 pb-0">
+                <h2 class="h4 fw-bold mb-1">Report content catalogue</h2>
+                <p class="text-muted mb-0">Definitions are ordered by section, display order, and version so the runtime contract stays deterministic.</p>
+            </div>
+            <div class="card-body p-4">
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>Section</th>
+                            <th>Scope</th>
+                            <th>Version</th>
+                            <th>Status</th>
+                            <th>Effective dates</th>
+                            <th>Order</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="item : ${contentItems}">
+                            <td>
+                                <div class="fw-semibold" th:text="${item.contentCode}">CONTENT_CODE</div>
+                                <div class="text-muted small" th:text="${item.certificateTypeCode != null ? item.certificateTypeCode : 'Global'}">Scope</div>
+                            </td>
+                            <td th:text="${item.contentName}">Content name</td>
+                            <td>
+                                <div class="fw-semibold" th:text="${item.sectionCode}">Section</div>
+                                <div class="text-muted small" th:text="${item.sectionName}">Section name</div>
+                            </td>
+                            <td>
+                                <span class="badge text-bg-light" th:text="${item.contentScope}">Scope</span>
+                                <div class="text-muted small mt-2" th:text="${item.sectionRequirement}">Requirement</div>
+                            </td>
+                            <td>
+                                <div class="fw-semibold" th:text="${item.versionNumber}">1</div>
+                                <div class="text-muted small" th:text="${item.contentFormat}">STRUCTURED</div>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="${item.statusBadgeClass()}" th:text="${item.status}">DRAFT</span>
+                                <div class="text-muted small mt-2">
+                                    <span th:text="${item.active ? 'Enabled' : 'Disabled'}">Enabled</span>
+                                    <span class="mx-1">&middot;</span>
+                                    <span th:text="${item.visible ? 'Visible' : 'Hidden'}">Visible</span>
+                                </div>
+                            </td>
+                            <td>
+                                <div class="small" th:text="${item.effectiveFrom != null ? #temporals.format(item.effectiveFrom, 'dd MMM yyyy') : 'Any date'}">01 Jan 2026</div>
+                                <div class="small text-muted" th:text="${item.effectiveTo != null ? #temporals.format(item.effectiveTo, 'dd MMM yyyy') : 'Open-ended'}">Open-ended</div>
+                            </td>
+                            <td>
+                                <form class="d-flex align-items-center gap-2" th:action="@{/admin/report-content/reorder}" method="post">
+                                    <input type="hidden" name="definitionId" th:value="${item.definitionId}">
+                                    <input class="form-control form-control-sm" style="max-width: 5rem;" type="number" min="1" name="displayOrder" th:value="${item.displayOrder}">
+                                    <button class="btn btn-sm btn-outline-primary" type="submit">Save</button>
+                                </form>
+                            </td>
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+                                    <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/report-content/{id}(id=${item.definitionId},versionNumber=${item.versionNumber})}">View</a>
+                                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/admin/report-content/{id}/edit(id=${item.definitionId},versionNumber=${item.versionNumber})}" th:if="${item.editable}">Edit</a>
+                                    <a class="btn btn-sm btn-outline-info" th:href="@{/admin/report-content/{id}/preview(id=${item.definitionId},versionNumber=${item.versionNumber})}">Preview</a>
+                                    <a class="btn btn-sm btn-outline-dark" th:href="@{/admin/report-content/{id}/versions(id=${item.definitionId})}">History</a>
+                                    <form th:if="${item.activatable}" th:action="@{/admin/report-content/{id}/activate(id=${item.definitionId})}" method="post" class="d-inline">
+                                        <input type="hidden" name="versionNumber" th:value="${item.versionNumber}">
+                                        <button class="btn btn-sm btn-outline-success" type="submit">Activate</button>
+                                    </form>
+                                    <form th:if="${item.deactivatable}" th:action="@{/admin/report-content/{id}/deactivate(id=${item.definitionId})}" method="post" class="d-inline">
+                                        <input type="hidden" name="versionNumber" th:value="${item.versionNumber}">
+                                        <button class="btn btn-sm btn-outline-danger" type="submit">Deactivate</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(contentItems)}">
+                            <td colspan="9">
+                                <div class="alert alert-light border mb-0">No report content matches the current filters.</div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
         <div class="row g-4">
             <div class="col-xl-7" id="activity">
                 <div class="card card-section h-100">
                     <div class="card-header bg-white border-0 p-4 pb-0">
                         <h2 class="h4 fw-bold mb-1">Recent report-content activity</h2>
-                        <p class="text-muted mb-0">The dashboard reads from the existing audit source until governed content is introduced in later phases.</p>
+                        <p class="text-muted mb-0">The dashboard reads from the existing audit source until runtime composition is wired into PDF generation in a later phase.</p>
                     </div>
                     <div class="card-body p-4">
                         <div class="vstack gap-3" th:if="${!#lists.isEmpty(dashboard.recentActivity)}">
@@ -67,7 +229,7 @@
                 <div class="card card-section h-100">
                     <div class="card-header bg-white border-0 p-4 pb-0">
                         <h2 class="h4 fw-bold mb-1">Quick actions</h2>
-                        <p class="text-muted mb-0">Use the shared navigation entry points while Phase 1 remains scaffolded.</p>
+                        <p class="text-muted mb-0">Use the shared navigation entry points while the governed content catalogue is being expanded.</p>
                     </div>
                     <div class="card-body p-4">
                         <div th:replace="~{admin-actions :: actionList(${dashboard.quickActions})}"></div>

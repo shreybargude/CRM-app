@@ -31,6 +31,8 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -275,6 +277,22 @@ class ReportContentResolutionServiceImplTest {
     void resolvePreviewContentReturnsHistoricalVersionWithoutMutation() {
         ReportContentDefinitionEntity definition = definition(101L, ReportContentScope.GLOBAL, null, section(20L, "PURPOSE"), 1);
         ReportContentVersionEntity previewVersion = version(201L, definition, 4, ReportContentStatus.ARCHIVED);
+
+        given(versionRepository.findByReportContentDefinition_IdAndVersionNumber(101L, 4)).willReturn(Optional.of(previewVersion));
+
+        ReportContentResolutionService service = service();
+        Optional<ReportContentVersionEntity> resolved = service.resolvePreviewContent(101L, 4);
+
+        assertThat(resolved).containsSame(previewVersion);
+        verify(versionRepository, never()).save(any());
+        verifyNoInteractions(definitionRepository);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = ReportContentStatus.class, names = {"DRAFT", "REVIEW", "APPROVED", "ACTIVE", "SUPERSEDED", "ARCHIVED"})
+    void resolvePreviewContentReturnsRequestedLifecycleVersionWithoutMutation(ReportContentStatus status) {
+        ReportContentDefinitionEntity definition = definition(101L, ReportContentScope.GLOBAL, null, section(20L, "PURPOSE"), 1);
+        ReportContentVersionEntity previewVersion = version(201L, definition, 4, status);
 
         given(versionRepository.findByReportContentDefinition_IdAndVersionNumber(101L, 4)).willReturn(Optional.of(previewVersion));
 

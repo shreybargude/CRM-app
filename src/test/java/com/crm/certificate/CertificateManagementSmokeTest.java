@@ -9,6 +9,9 @@ import com.jayway.jsonpath.JsonPath;
 import java.net.URI;
 import java.time.LocalDate;
 import java.util.UUID;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -52,6 +55,9 @@ class CertificateManagementSmokeTest {
         LocalDate issueDate = LocalDate.now().minusDays(1);
         String certificateNumber = "SMOKE-" + UUID.randomUUID();
         String serialNumber = "SERIAL-" + UUID.randomUUID();
+        ResponseEntity<String> createFormResponse = authedRestTemplate.getForEntity(url("/certificates/create"), String.class);
+        String csrfToken = extractCsrfToken(createFormResponse.getBody());
+        String sessionCookie = extractSessionCookie(createFormResponse.getHeaders());
 
         ResponseEntity<String> rootResponse = authedRestTemplate.getForEntity(url("/"), String.class);
         if (rootResponse.getStatusCode().is3xxRedirection()) {
@@ -69,7 +75,7 @@ class CertificateManagementSmokeTest {
         ResponseEntity<String> createResponse = authedRestTemplate.exchange(
             url("/certificates"),
             HttpMethod.POST,
-            new HttpEntity<>(buildCreateForm(template.getId(), certificateNumber, serialNumber, issueDate), formHeaders()),
+            new HttpEntity<>(buildCreateForm(template.getId(), certificateNumber, serialNumber, issueDate, csrfToken), formHeaders(sessionCookie)),
             String.class
         );
         assertThat(createResponse.getStatusCode().is2xxSuccessful() || createResponse.getStatusCode().is3xxRedirection())
@@ -93,7 +99,7 @@ class CertificateManagementSmokeTest {
         ResponseEntity<String> updateResponse = authedRestTemplate.exchange(
             url("/certificates/{id}/edit", certificateId),
             HttpMethod.POST,
-            new HttpEntity<>(buildUpdateForm(issueDate, true), formHeaders()),
+            new HttpEntity<>(buildUpdateForm(issueDate, true, csrfToken), formHeaders(sessionCookie)),
             String.class
         );
         assertThat(updateResponse.getStatusCode().is2xxSuccessful() || updateResponse.getStatusCode().is3xxRedirection())
@@ -131,7 +137,8 @@ class CertificateManagementSmokeTest {
         Long templateId,
         String certificateNumber,
         String serialNumber,
-        LocalDate issueDate
+        LocalDate issueDate,
+        String csrfToken
     ) {
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
         form.add("certificateNumber", certificateNumber);
@@ -145,10 +152,11 @@ class CertificateManagementSmokeTest {
         form.add("authorizedSignatoryTitle", "Laboratory Head");
         form.add("authorizedSignatorySignaturePath", "/signatures/ada.png");
         form.add("templateId", templateId.toString());
+        form.add("_csrf", csrfToken);
         return form;
     }
 
-    private MultiValueMap<String, String> buildUpdateForm(LocalDate issueDate, boolean approved) {
+    private MultiValueMap<String, String> buildUpdateForm(LocalDate issueDate, boolean approved, String csrfToken) {
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
         form.add("issueDate", issueDate.plusDays(1).toString());
         form.add("assignedValue", "12.750000");
@@ -160,13 +168,40 @@ class CertificateManagementSmokeTest {
         form.add("authorizedSignatorySignaturePath", "/signatures/ada.png");
         form.add("status", approved ? "APPROVED" : "DRAFT");
         form.add("isActive", "true");
+        form.add("_csrf", csrfToken);
         return form;
     }
 
-    private HttpHeaders formHeaders() {
+    private HttpHeaders formHeaders(String sessionCookie) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_FORM_URLENCODED);
+        if (sessionCookie != null) {
+            headers.add(HttpHeaders.COOKIE, sessionCookie);
+        }
         return headers;
+    }
+
+    private String extractCsrfToken(String body) {
+        if (body == null) {
+            throw new AssertionError("Expected create form to render a CSRF token");
+        }
+        Matcher matcher = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"").matcher(body);
+        if (!matcher.find()) {
+            throw new AssertionError("Expected create form to render a CSRF token");
+        }
+        return matcher.group(1);
+    }
+
+    private String extractSessionCookie(HttpHeaders headers) {
+        List<String> cookies = headers.get(HttpHeaders.SET_COOKIE);
+        if (cookies == null) {
+            return null;
+        }
+        return cookies.stream()
+            .filter(cookie -> cookie.startsWith("JSESSIONID="))
+            .map(cookie -> cookie.contains(";") ? cookie.substring(0, cookie.indexOf(';')) : cookie)
+            .findFirst()
+            .orElse(null);
     }
 
     private String url(String path, Object... uriVariables) {

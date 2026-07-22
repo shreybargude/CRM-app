@@ -71,10 +71,16 @@ public class ReportContentDashboardServiceImpl implements ReportContentDashboard
                 "btn-brand"
             ),
             new AdminQuickAction(
-                "Report Content Dashboard",
-                "Open the Feature 005 workspace",
+                "Report Content Workspace",
+                "Open the Feature 005 dashboard and content list",
                 "/admin/report-content",
                 "btn-outline-primary"
+            ),
+            new AdminQuickAction(
+                "Create Report Content",
+                "Open the governed content form",
+                "/admin/report-content/create",
+                "btn-outline-success"
             ),
             new AdminQuickAction(
                 "Certificate Workspace",

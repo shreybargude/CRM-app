@@ -6,7 +6,11 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.lenient;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.clearInvocations;
 
+import com.crm.certificate.admin.entity.CertificateTypeEntity;
+import com.crm.certificate.admin.entity.ReportSectionDefinitionEntity;
 import com.crm.certificate.entity.Certificate;
 import com.crm.certificate.entity.CertificateFile;
 import com.crm.certificate.entity.CertificateStatus;
@@ -19,10 +23,27 @@ import com.crm.certificate.report.metadata.ReportMasterDataProperties;
 import com.crm.certificate.report.resolver.BrandingResolver;
 import com.crm.certificate.report.resolver.MasterDataResolver;
 import com.crm.certificate.report.resolver.TemplateResolver;
+import com.crm.certificate.admin.repository.CertificateTypeRepository;
+import com.crm.certificate.admin.repository.ReportSectionDefinitionRepository;
 import com.crm.certificate.admin.service.BrandingAssetResolver;
 import com.crm.certificate.admin.service.OrganizationProfileService;
+import com.crm.certificate.reportcontent.entity.ReportContentDefinitionEntity;
+import com.crm.certificate.reportcontent.entity.ReportContentVersionEntity;
+import com.crm.certificate.reportcontent.enums.ReportContentFormat;
+import com.crm.certificate.reportcontent.enums.ReportContentScope;
+import com.crm.certificate.reportcontent.enums.ReportContentStatus;
+import com.crm.certificate.reportcontent.enums.ReportRenderType;
+import com.crm.certificate.reportcontent.enums.SectionRequirement;
+import com.crm.certificate.reportcontent.model.ComposedReportSection;
+import com.crm.certificate.reportcontent.model.RenderedReportBlock;
+import com.crm.certificate.reportcontent.model.RenderedReportSection;
+import com.crm.certificate.reportcontent.model.ReportContentView;
 import com.crm.certificate.repository.CertificateFileRepository;
 import com.crm.certificate.repository.CertificateRepository;
+import com.crm.certificate.reportcontent.repository.ReportContentDefinitionRepository;
+import com.crm.certificate.reportcontent.service.RendererSelectionService;
+import com.crm.certificate.reportcontent.service.ReportContentResolutionService;
+import com.crm.certificate.reportcontent.service.SectionCompositionService;
 import com.crm.certificate.service.AuditService;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -49,9 +70,11 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Sort;
 import org.springframework.util.StringUtils;
 import static org.mockito.Mockito.mock;
 import static org.mockito.BDDMockito.given;
+import static org.mockito.ArgumentMatchers.anyString;
 
 @ExtendWith(MockitoExtension.class)
 class ReportServiceImplTest {
@@ -65,15 +88,45 @@ class ReportServiceImplTest {
     @Mock
     private AuditService auditService;
 
-    @Test
-    void generateAndSavePdfCompletesUnderFiveSecondsAndAuditsGeneration() {
-        ReportServiceImpl service = new ReportServiceImpl(
+    @Mock
+    private CertificateTypeRepository certificateTypeRepository;
+
+    @Mock
+    private ReportSectionDefinitionRepository reportSectionDefinitionRepository;
+
+    @Mock
+    private ReportContentDefinitionRepository reportContentDefinitionRepository;
+
+    @Mock
+    private ReportContentResolutionService reportContentResolutionService;
+
+    @Mock
+    private SectionCompositionService sectionCompositionService;
+
+    @Mock
+    private RendererSelectionService rendererSelectionService;
+
+    private ReportServiceImpl reportService() {
+        lenient().when(reportSectionDefinitionRepository.findAll(any(Sort.class))).thenReturn(List.of());
+        lenient().when(certificateTypeRepository.findByTypeCodeIgnoreCase(anyString())).thenReturn(Optional.empty());
+        return new ReportServiceImpl(
             certificateRepository,
             certificateFileRepository,
             auditService,
             reportContextBuilder(),
-            brandingResolver()
+            brandingResolver(),
+            certificateTypeRepository,
+            reportSectionDefinitionRepository,
+            reportContentDefinitionRepository,
+            reportContentResolutionService,
+            sectionCompositionService,
+            rendererSelectionService
         );
+    }
+
+    @Test
+    void generateAndSavePdfCompletesUnderFiveSecondsAndAuditsGeneration() {
+        ReportServiceImpl service = reportService();
         Certificate certificate = sampleCertificate();
         given(certificateFileRepository.findByCertificateIdOrderByVersionDesc(1L)).willReturn(List.of());
         byte[] pdfBytes = service.generateCertificatePdf(certificate);
@@ -112,13 +165,7 @@ class ReportServiceImplTest {
 
     @Test
     void buildParametersExposeBrandingQrRevisionAndSectionMetadata() throws Exception {
-        ReportServiceImpl service = new ReportServiceImpl(
-            certificateRepository,
-            certificateFileRepository,
-            auditService,
-            reportContextBuilder(),
-            brandingResolver()
-        );
+        ReportServiceImpl service = reportService();
         Certificate certificate = sampleCertificate();
         CertificateReportContext context = reportContextBuilder().build(certificate);
         CertificateFile existingVersion = CertificateFile.builder()
@@ -143,13 +190,7 @@ class ReportServiceImplTest {
 
     @Test
     void buildParametersRoutesCertificateTypesAndSupportsInitialIssueRevision() throws Exception {
-        ReportServiceImpl service = new ReportServiceImpl(
-            certificateRepository,
-            certificateFileRepository,
-            auditService,
-            reportContextBuilder(),
-            brandingResolver()
-        );
+        ReportServiceImpl service = reportService();
         Certificate certificate = sampleCertificate();
         certificate.setCertificateTemplate(CertificateTemplate.builder()
             .id(2L)
@@ -169,13 +210,7 @@ class ReportServiceImplTest {
 
     @Test
     void getPdfFileReturnsRequestedVersionAndVersionHistoryIsOrdered() {
-        ReportServiceImpl service = new ReportServiceImpl(
-            certificateRepository,
-            certificateFileRepository,
-            auditService,
-            reportContextBuilder(),
-            brandingResolver()
-        );
+        ReportServiceImpl service = reportService();
         Certificate certificate = sampleCertificate();
         CertificateFile versionTwo = sampleCertificateFile(certificate, 2, "DMT-HV1-2026-001-v2.pdf");
         CertificateFile versionOne = sampleCertificateFile(certificate, 1, "DMT-HV1-2026-001-v1.pdf");
@@ -194,13 +229,7 @@ class ReportServiceImplTest {
 
     @Test
     void generateCertificatePdfCompletesWithinPracticalThreshold() {
-        ReportServiceImpl service = new ReportServiceImpl(
-            certificateRepository,
-            certificateFileRepository,
-            auditService,
-            reportContextBuilder(),
-            brandingResolver()
-        );
+        ReportServiceImpl service = reportService();
         given(certificateFileRepository.findByCertificateIdOrderByVersionDesc(1L)).willReturn(List.of());
 
         byte[] pdfBytes = assertTimeoutPreemptively(Duration.ofSeconds(5), () -> service.generateCertificatePdf(sampleCertificate()));
@@ -210,13 +239,7 @@ class ReportServiceImplTest {
 
     @Test
     void renderedCertificatePdfContainsBrandingSectionsQrAndRepeatabilityContent() throws Exception {
-        ReportServiceImpl service = new ReportServiceImpl(
-            certificateRepository,
-            certificateFileRepository,
-            auditService,
-            reportContextBuilder(),
-            brandingResolver()
-        );
+        ReportServiceImpl service = reportService();
         Certificate certificate = sampleCertificate();
         CertificateFile existingVersion = CertificateFile.builder()
             .id(11L)
@@ -250,7 +273,7 @@ class ReportServiceImplTest {
         assertThat(renderedText).contains("Center");
         assertThat(renderedText).contains("12.5");
         assertThat(renderedText).contains("540");
-        assertThat(renderedText).contains("Report Sections");
+        assertThat(renderedText).doesNotContain("Report Sections");
         assertThat(renderedText).contains("Certificate Header");
         assertThat(renderedText).contains("Certificate Identity");
         assertThat(renderedText).contains("Certificate Summary");
@@ -278,6 +301,130 @@ class ReportServiceImplTest {
         assertThat(renderedText).contains("Authorized Signatory");
         assertThat(renderedText).contains("Footer");
         assertThat(countImages(print)).isGreaterThan(0);
+    }
+
+    @Test
+    void reportContentPipelineFeedsRenderedSectionContentIntoTheGeneratedPdf() throws Exception {
+        ReportServiceImpl service = reportService();
+        Certificate certificate = sampleCertificate();
+        CertificateTypeEntity certificateType = CertificateTypeEntity.builder()
+            .id(10L)
+            .typeCode("HV1")
+            .typeName("Rockwell HV1")
+            .displayOrder(1)
+            .active(true)
+            .build();
+        ReportSectionDefinitionEntity reportSection = ReportSectionDefinitionEntity.builder()
+            .id(20L)
+            .sectionCode("PURPOSE")
+            .sectionName("Purpose")
+            .displayOrder(1)
+            .enabled(true)
+            .requiredFlag(true)
+            .visible(true)
+            .active(true)
+            .build();
+        ReportContentDefinitionEntity reportContentDefinition = ReportContentDefinitionEntity.builder()
+            .id(100L)
+            .contentCode("PURPOSE_BLOCK")
+            .contentName("Purpose block")
+            .contentScope(ReportContentScope.GLOBAL)
+            .reportSection(reportSection)
+            .sectionRequirement(SectionRequirement.REQUIRED)
+            .renderType(ReportRenderType.PARAGRAPH)
+            .visible(true)
+            .displayOrder(1)
+            .active(true)
+            .versions(new java.util.ArrayList<>())
+            .build();
+        ReportContentVersionEntity reportContentVersion = ReportContentVersionEntity.builder()
+            .id(200L)
+            .reportContentDefinition(reportContentDefinition)
+            .versionNumber(1)
+            .status(ReportContentStatus.ACTIVE)
+            .contentFormat(ReportContentFormat.STRUCTURED)
+            .title("Purpose")
+            .summary("Purpose summary")
+            .richTextContent("<p>Runtime pipeline content</p>")
+            .effectiveFrom(LocalDate.of(2026, 1, 1))
+            .effectiveTo(LocalDate.of(2026, 12, 31))
+            .build();
+        reportContentDefinition.getVersions().add(reportContentVersion);
+        ReportContentView resolvedView = ReportContentView.from(reportContentVersion);
+        ComposedReportSection composedSection = new ComposedReportSection(
+            reportSection.getId(),
+            reportSection.getSectionCode(),
+            reportSection.getSectionName(),
+            SectionRequirement.REQUIRED,
+            ReportRenderType.PARAGRAPH,
+            reportSection.getDisplayOrder(),
+            Boolean.TRUE,
+            List.of(resolvedView),
+            List.of()
+        );
+        RenderedReportSection renderedSection = new RenderedReportSection(
+            reportSection.getId(),
+            reportSection.getSectionCode(),
+            reportSection.getSectionName(),
+            SectionRequirement.REQUIRED,
+            ReportRenderType.PARAGRAPH,
+            reportSection.getDisplayOrder(),
+            Boolean.TRUE,
+            List.of(new RenderedReportBlock(1L, com.crm.certificate.reportcontent.enums.ReportContentBlockType.PARAGRAPH, 1, "Runtime pipeline content", null, true, null, null, null))
+        );
+
+        given(reportSectionDefinitionRepository.findAll(any(Sort.class))).willReturn(List.of(reportSection));
+        given(certificateTypeRepository.findByTypeCodeIgnoreCase("HV1")).willReturn(Optional.of(certificateType));
+        given(reportContentDefinitionRepository.findByContentScopeAndCertificateType_IdAndReportSection_IdAndActiveTrueOrderByDisplayOrderAscIdAsc(
+            ReportContentScope.CERTIFICATE_TYPE,
+            certificateType.getId(),
+            reportSection.getId()
+        )).willReturn(List.of());
+        given(reportContentDefinitionRepository.findByContentScopeAndReportSection_IdAndActiveTrueOrderByDisplayOrderAscIdAsc(
+            ReportContentScope.GLOBAL,
+            reportSection.getId()
+        )).willReturn(List.of(reportContentDefinition));
+        given(certificateFileRepository.findByCertificateIdOrderByVersionDesc(1L)).willReturn(List.of());
+        given(reportContentResolutionService.resolveActiveContent("HV1", "PURPOSE")).willReturn(List.of(reportContentVersion));
+        given(sectionCompositionService.composeSections(List.of(resolvedView))).willReturn(List.of(composedSection));
+        given(sectionCompositionService.suppressEmptyOptionalSections(List.of(composedSection))).willReturn(List.of(composedSection));
+        given(rendererSelectionService.render(ReportRenderType.PARAGRAPH, composedSection)).willReturn(renderedSection);
+
+        byte[] pdfBytes = service.generateCertificatePdf(certificate);
+        JasperPrint print = renderReport(service, certificate, 1L);
+        String renderedText = flattenText(print);
+
+        assertThat(pdfBytes).isNotEmpty();
+        assertThat(new String(pdfBytes, StandardCharsets.ISO_8859_1)).startsWith("%PDF");
+        assertThat(renderedText).contains("Runtime pipeline content");
+    }
+
+    @Test
+    void archivedPdfBytesRemainStableAfterContentPipelineChanges() throws Exception {
+        ReportServiceImpl service = reportService();
+        Certificate certificate = sampleCertificate();
+        CertificateFile savedFile = sampleCertificateFile(certificate, 1, "DMT-HV1-2026-001-v1.pdf");
+        byte[][] archivedBytesHolder = new byte[1][];
+        given(certificateRepository.findById(1L)).willReturn(Optional.of(certificate));
+        given(certificateFileRepository.findFirstByCertificate_IdOrderByFileVersionDesc(1L)).willReturn(Optional.empty());
+        given(certificateFileRepository.findByCertificateIdOrderByVersionDesc(1L)).willReturn(List.of());
+        given(certificateFileRepository.save(any(CertificateFile.class))).willAnswer(invocation -> {
+            CertificateFile file = invocation.getArgument(0);
+            file.setId(50L);
+            archivedBytesHolder[0] = file.getFileBlob();
+            return file;
+        });
+        given(reportSectionDefinitionRepository.findAll(any(Sort.class))).willReturn(List.of());
+
+        service.generateAndSavePdf(1L);
+        clearInvocations(reportContentResolutionService, sectionCompositionService, rendererSelectionService);
+
+        savedFile.setFileBlob(archivedBytesHolder[0]);
+        given(certificateFileRepository.findByCertificateIdAndVersion(1L, 1)).willReturn(Optional.of(savedFile));
+        byte[] archivedBytes = service.getPdfFile(1L, 1).orElseThrow();
+
+        assertThat(archivedBytes).containsExactly(archivedBytesHolder[0]);
+        verifyNoInteractions(reportContentResolutionService, sectionCompositionService, rendererSelectionService);
     }
 
     private Certificate sampleCertificate() {

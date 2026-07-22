@@ -3,6 +3,7 @@ package com.crm.certificate.controller;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
@@ -57,7 +58,7 @@ class OrganizationProfileControllerTest {
     void saveShowsValidationErrorsWhenRequiredFieldsMissing() throws Exception {
         given(organizationProfileService.getCurrentProfileView()).willReturn(Optional.empty());
 
-        mockMvc.perform(post("/admin/organization-profile")
+        mockMvc.perform(post("/admin/organization-profile").with(csrf())
                 .param("laboratoryName", "")
                 .param("addressLine1", "")
                 .param("city", "")
@@ -78,7 +79,7 @@ class OrganizationProfileControllerTest {
         given(organizationProfileService.saveProfile(any(OrganizationProfileForm.class), any(String.class)))
             .willReturn(sampleView());
 
-        mockMvc.perform(post("/admin/organization-profile")
+        mockMvc.perform(post("/admin/organization-profile").with(csrf())
                 .param("laboratoryName", "CRM Laboratory Services")
                 .param("addressLine1", "123 Lab Street")
                 .param("city", "Mumbai")
@@ -99,7 +100,7 @@ class OrganizationProfileControllerTest {
     void deactivateRedirectsAfterSuccess() throws Exception {
         given(organizationProfileService.deactivateProfile(7L, "admin")).willReturn(sampleView());
 
-        mockMvc.perform(post("/admin/organization-profile/7/deactivate"))
+        mockMvc.perform(post("/admin/organization-profile/7/deactivate").with(csrf()))
             .andExpect(status().is3xxRedirection())
             .andExpect(view().name("redirect:/admin/organization-profile"))
             .andExpect(flash().attributeExists("successMessage"));

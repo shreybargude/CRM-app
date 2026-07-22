@@ -3,6 +3,7 @@ package com.crm.certificate.controller;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.verify;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
@@ -55,7 +56,7 @@ class CertificateTypeControllerTest {
     void saveRedirectsAfterSuccess() throws Exception {
         given(certificateTypeService.saveCertificateType(any(), any())).willReturn(sampleView());
 
-        mockMvc.perform(post("/admin/certificate-types")
+        mockMvc.perform(post("/admin/certificate-types").with(csrf())
                 .param("typeCode", "HV1")
                 .param("typeName", "HV1")
                 .param("displayOrder", "1")

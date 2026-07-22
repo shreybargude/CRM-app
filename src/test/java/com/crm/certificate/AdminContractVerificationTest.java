@@ -3,6 +3,7 @@ package com.crm.certificate;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
@@ -139,6 +140,13 @@ class AdminContractVerificationTest {
         mockMvc.perform(get("/admin/watermarks"))
             .andExpect(status().isOk())
             .andExpect(view().name("admin-watermarks"));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void adminMutationsRemainCsrfProtected() throws Exception {
+        mockMvc.perform(post("/admin/organization-profile").param("laboratoryName", "CRM Laboratory Services"))
+            .andExpect(status().isForbidden());
     }
 
     private AdminDashboardViewModel sampleDashboard() {

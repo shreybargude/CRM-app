@@ -203,6 +203,7 @@ class SectionCompositionServiceImplTest {
             ReportContentScope.CERTIFICATE_TYPE,
             10L,
             "HV1",
+            "Hardness HV1",
             sectionId,
             sectionCode,
             sectionName,
@@ -219,6 +220,8 @@ class SectionCompositionServiceImplTest {
             richTextContent,
             LocalDate.of(2026, 1, 1),
             LocalDate.of(2026, 12, 31),
+            "admin",
+            "admin",
             blocks
         );
     }

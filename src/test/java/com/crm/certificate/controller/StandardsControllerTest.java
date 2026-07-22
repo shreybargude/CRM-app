@@ -2,6 +2,7 @@ package com.crm.certificate.controller;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -41,7 +42,7 @@ class StandardsControllerTest {
     @WithMockUser(roles = "ADMIN")
     void saveRedirects() throws Exception {
         given(service.save(any(StandardReferenceForm.class), any())).willReturn(StandardReferenceForm.builder().id(1L).build());
-        mockMvc.perform(post("/admin/standards")
+        mockMvc.perform(post("/admin/standards").with(csrf())
                 .param("standardCode", "ISO 6506")
                 .param("revision", "2026")
                 .param("standardTitle", "Hardness")
@@ -54,7 +55,7 @@ class StandardsControllerTest {
     @Test
     @WithMockUser(roles = "ADMIN")
     void saveValidationFails() throws Exception {
-        mockMvc.perform(post("/admin/standards"))
+        mockMvc.perform(post("/admin/standards").with(csrf()))
             .andExpect(status().isOk())
             .andExpect(view().name("admin-standard-form"));
     }
