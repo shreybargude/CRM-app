@@ -77,6 +77,8 @@ public class SecurityConfig {
                     AntPathRequestMatcher.antMatcher(HttpMethod.GET, "/certificates/*/files/*/print")
                 )
                 .hasAnyRole("OPERATOR", "ADMIN")
+                .requestMatchers(AntPathRequestMatcher.antMatcher("/certificates/manual/**"))
+                .hasAnyRole("OPERATOR", "ADMIN")
                 .requestMatchers(AntPathRequestMatcher.antMatcher(HttpMethod.POST, "/certificates/*/archive"))
                 .hasAnyRole("ADMIN")
                 .requestMatchers(AntPathRequestMatcher.antMatcher("/verify/**"))

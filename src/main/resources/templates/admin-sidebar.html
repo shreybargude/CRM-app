@@ -8,7 +8,7 @@
             Dashboard
         </a>
         <a class="nav-link" th:href="@{/admin/report-content}" th:classappend="${activeSection == 'report-content'} ? ' active' : ''">
-            Report Content
+            Certificate Content
         </a>
         <a class="nav-link" th:href="@{/admin/organization-profile}" th:classappend="${activeSection == 'organization-profile'} ? ' active' : ''">
             Organization Profile
@@ -31,20 +31,20 @@
         <a class="nav-link" th:href="@{/admin/accreditation}" th:classappend="${activeSection == 'accreditation'} ? ' active' : ''">
             Accreditation
         </a>
-        <a class="nav-link" th:href="@{/dashboard}" th:classappend="${activeSection == 'operations'} ? ' active' : ''">
-            Certificate Operations
+        <a class="nav-link" th:href="@{/certificates/manual}" th:classappend="${activeSection == 'operations'} ? ' active' : ''">
+            Create Professional Certificate
         </a>
         <a class="nav-link" th:href="@{/certificates}" th:classappend="${activeSection == 'certificates'} ? ' active' : ''">
-            Certificates
+            Certificate Library
         </a>
         <a class="nav-link" th:href="@{/verification}" th:classappend="${activeSection == 'verification'} ? ' active' : ''">
-            Verification
+            Verify Certificate
         </a>
     </nav>
     <div class="mt-4 p-3 rounded-4 bg-light border">
         <div class="small text-muted text-uppercase fw-semibold mb-2">Foundation</div>
         <div class="small text-secondary">
-            Administration screens will surface master-data controls in later phases while preserving the operational certificate workspace.
+            Configuration is shared with the professional certificate workflow and existing certificate records.
         </div>
     </div>
 </aside>

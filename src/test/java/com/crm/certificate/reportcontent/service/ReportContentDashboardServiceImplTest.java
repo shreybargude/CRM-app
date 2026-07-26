@@ -43,7 +43,7 @@ class ReportContentDashboardServiceImplTest {
                 "4"
             );
         assertThat(dashboard.quickActions()).extracting("href")
-            .containsExactly("/admin", "/admin/report-content", "/admin/report-content/create", "/dashboard");
+            .containsExactly("/admin", "/admin/report-content", "/admin/report-content/create", "/certificates/manual");
         assertThat(dashboard.recentActivity()).containsExactlyElementsOf(recentActivity);
 
         verify(auditService).getRecentAuditEvents(8);

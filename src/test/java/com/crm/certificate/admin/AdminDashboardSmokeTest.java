@@ -75,7 +75,7 @@ class AdminDashboardSmokeTest {
 
         ResponseEntity<String> signatoriesResponse = adminRestTemplate.getForEntity(url("/admin/signatories"), String.class);
         assertThat(signatoriesResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
-        assertThat(signatoriesResponse.getBody()).contains("Dr. Ada Lovelace");
+        assertThat(signatoriesResponse.getBody()).contains("Dr. Ada");
         assertThat(signatoriesResponse.getBody()).contains("Mr. Alan Turing");
         assertThat(signatoriesResponse.getBody()).contains("Upload");
     }

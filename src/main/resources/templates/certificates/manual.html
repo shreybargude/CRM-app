@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/layout :: shell('HRBW Manual Workspace', 'manual-workspace', ~{::main}, ~{::scripts})}">
+      th:replace="~{layout/layout :: shell('Professional Certificate Workspace', 'manual-workspace', ~{::main}, ~{::scripts})}">
 <th:block th:fragment="main">
     <section class="page-shell">
+        <div th:replace="~{fragments/certificate-breadcrumbs :: breadcrumbs('Professional Certificate Workspace')}"></div>
         <div class="page-hero p-4 p-lg-5 mb-4">
             <div class="row align-items-center g-4">
                 <div class="col-lg-8">
-                    <p class="text-uppercase small fw-semibold text-primary mb-2">Feature 006 manual workspace</p>
-                    <h1 class="display-6 fw-bold mb-3">Professional HRBW certificate baseline</h1>
+                    <p class="text-uppercase small fw-semibold text-primary mb-2">Professional certificate generation</p>
+                    <h1 class="display-6 fw-bold mb-3">Professional Certificate Workspace</h1>
                     <p class="lead mb-0 text-secondary">
                         Prepare a customer-facing Rockwell HRBW certificate using governed content, master data reuse, and a manual review flow.
                     </p>
@@ -15,9 +16,17 @@
                 <div class="col-lg-4 text-lg-end">
                     <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
                         <button type="submit" form="manualCertificateForm" class="btn btn-brand btn-lg">Review certificate</button>
-                        <button type="submit" form="manualCertificateForm" class="btn btn-outline-info btn-lg" formaction="/certificates/manual/preview">Preview PDF</button>
-                        <button type="submit" form="manualCertificateForm" class="btn btn-outline-success btn-lg" formaction="/certificates/manual/generate">Generate PDF</button>
-                        <button type="submit" form="manualCertificateForm" class="btn btn-outline-primary btn-lg" formaction="/certificates/manual/drafts">Save draft</button>
+                        <button type="submit" form="manualCertificateForm" class="btn btn-outline-info btn-lg"
+                                th:formaction="@{/certificates/manual/preview}" formtarget="_blank">Preview PDF</button>
+                        <button type="submit" form="manualCertificateForm" class="btn btn-outline-success btn-lg"
+                                th:formaction="@{/certificates/manual/generate-and-open}">Generate &amp; Open</button>
+                        <button type="submit" form="manualCertificateForm" class="btn btn-outline-primary btn-lg"
+                                th:formaction="@{/certificates/manual/drafts}"
+                                th:text="${selectedDraftId != null ? 'Update draft' : 'Save draft'}">Save draft</button>
+                    </div>
+                    <div class="d-flex flex-wrap gap-2 justify-content-lg-end mt-3">
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/certificates}">Certificate Library</a>
+                        <a class="btn btn-sm btn-outline-secondary" th:href="@{/dashboard}">Dashboard</a>
                     </div>
                 </div>
             </div>
@@ -25,6 +34,12 @@
 
         <div class="alert alert-success border" th:if="${successMessage}" th:text="${successMessage}">Success</div>
         <div class="alert alert-danger border" th:if="${errorMessage}" th:text="${errorMessage}">Error</div>
+        <div class="alert alert-danger border" th:if="${validationViolations != null and !#lists.isEmpty(validationViolations)}">
+            <div class="fw-semibold mb-2">Resolve these items before previewing or generating:</div>
+            <ul class="mb-0">
+                <li th:each="violation : ${validationViolations}" th:text="${violation}">Validation item</li>
+            </ul>
+        </div>
 
         <div class="row g-4">
             <div class="col-xl-8">
@@ -278,7 +293,7 @@
             </div>
 
             <div class="col-xl-4">
-                <div class="card card-section mb-4">
+                <div id="drafts" class="card card-section mb-4">
                     <div class="card-header bg-white border-0 p-4 pb-0">
                         <h2 class="h4 fw-bold mb-1">Drafts</h2>
                         <p class="text-muted mb-0">Saved workspace drafts appear here.</p>
@@ -294,7 +309,7 @@
                                     <span class="badge text-bg-light align-self-start" th:text="${draft.updatedBy}">operator</span>
                                 </div>
                                 <div class="d-flex flex-wrap gap-2 mt-3">
-                                    <a class="btn btn-sm btn-outline-primary" th:href="@{/certificates/manual/{draftId}(draftId=${draft.draftId})}">Open</a>
+                                    <a class="btn btn-sm btn-outline-primary" th:href="@{/certificates/manual/{draftId}(draftId=${draft.draftId})}">Resume Draft</a>
                                     <form th:action="@{/certificates/manual/drafts/{draftId}/review(draftId=${draft.draftId})}" method="post">
                                         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
                                         <button type="submit" class="btn btn-sm btn-outline-secondary">Review</button>
@@ -337,41 +352,32 @@
                                 <div class="text-muted text-uppercase" th:text="${message.severity}">Severity</div>
                             </div>
                         </div>
-                    </div>
-                </div>
-
-                <div class="card card-section mb-4" th:if="${reviewModel != null}">
-                    <div class="card-header bg-white border-0 p-4 pb-0">
-                        <h2 class="h4 fw-bold mb-1">Report context</h2>
-                        <p class="text-muted mb-0">The assembled report context is ready for future report generation.</p>
-                    </div>
-                    <div class="card-body p-4">
-                        <div class="small">
-                            <div class="mb-2"><span class="text-muted">Certificate:</span> <span th:text="${reviewModel.reportContext.summary.certificateNumber}">CRM-HRBW-001</span></div>
-                            <div class="mb-2"><span class="text-muted">Serial:</span> <span th:text="${reviewModel.reportContext.summary.serialNumber}">HRBW-001</span></div>
-                            <div class="mb-2"><span class="text-muted">Template:</span> <span th:text="${reviewModel.reportContext.summary.templateCode}">HRBW</span></div>
-                            <div class="mb-2"><span class="text-muted">Assigned value:</span> <span th:text="${reviewModel.reportContext.summary.assignedValue}">90.0</span></div>
-                            <div class="mb-2"><span class="text-muted">Uncertainty:</span> <span th:text="${reviewModel.reportContext.summary.uncertainty}">0.5</span></div>
-                            <div><span class="text-muted">Signatory:</span> <span th:text="${reviewModel.reportContext.signatoryInformation.name}">Dr. Ada</span></div>
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <a class="btn btn-outline-secondary" href="#manualCertificateForm">Continue Editing</a>
+                            <button type="submit" form="manualCertificateForm" class="btn btn-outline-info"
+                                    th:formaction="@{/certificates/manual/preview}" formtarget="_blank">Preview PDF</button>
+                            <button type="submit" form="manualCertificateForm" class="btn btn-brand"
+                                    th:formaction="@{/certificates/manual/generate-and-open}"
+                                    th:disabled="${!reviewModel.reviewResult.complete}">Generate &amp; Open Certificate</button>
                         </div>
                     </div>
                 </div>
 
-                <div class="card card-section" th:if="${reviewModel != null}">
+                <div class="card card-section mb-4">
                     <div class="card-header bg-white border-0 p-4 pb-0">
-                        <h2 class="h4 fw-bold mb-1">Rendered sections</h2>
-                        <p class="text-muted mb-0">Renderer output is composed through the existing section pipeline.</p>
+                        <h2 class="h4 fw-bold mb-1">Configuration help</h2>
+                        <p class="text-muted mb-0">Professional certificates require active organization, signatory, standards, template, and certificate-content configuration.</p>
                     </div>
                     <div class="card-body p-4">
-                        <div class="vstack gap-3">
-                            <div class="border rounded-3 p-3" th:each="section : ${reviewModel.renderedSections}">
-                                <div class="d-flex justify-content-between gap-3 mb-2">
-                                    <div class="fw-semibold" th:text="${section.sectionName}">Section</div>
-                                    <span class="badge text-bg-light" th:text="${section.renderType}">PARAGRAPH</span>
-                                </div>
-                                <div class="small text-muted mb-2" th:text="${section.sectionCode}">SECTION_CODE</div>
-                                <div class="small" th:each="block : ${section.blocks}" th:text="${block.textContent}">Block text</div>
-                            </div>
+                        <div class="d-flex flex-wrap gap-2" th:if="${isAdmin}">
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/organization-profile}">Organization</a>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/signatories}">Signatories</a>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/standards}">Standards</a>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/templates}">Templates</a>
+                            <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/report-content}">Certificate Content</a>
+                        </div>
+                        <div class="alert alert-light border mb-0" th:if="${!isAdmin}">
+                            Contact an administrator if preview or generation reports missing governed configuration.
                         </div>
                     </div>
                 </div>

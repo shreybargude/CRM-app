@@ -8,7 +8,7 @@ public class HomeController {
 
     @GetMapping("/")
     public String root() {
-        return "redirect:/certificates";
+        return "redirect:/dashboard";
     }
 }
 

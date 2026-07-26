@@ -12,6 +12,7 @@ import com.crm.certificate.exception.CertificateNotFoundException;
 import com.crm.certificate.exception.DuplicateCertificateException;
 import com.crm.certificate.exception.InvalidCertificateException;
 import com.crm.certificate.exception.TemplateNotFoundException;
+import com.crm.certificate.manual.service.ManualCertificateDraftService;
 import com.crm.certificate.repository.CertificateTemplateRepository;
 import com.crm.certificate.service.AuditActions;
 import com.crm.certificate.service.AuditService;
@@ -49,17 +50,20 @@ public class CertificateController {
     private final CertificateTemplateRepository certificateTemplateRepository;
     private final ReportService reportService;
     private final AuditService auditService;
+    private final ManualCertificateDraftService manualCertificateDraftService;
 
     public CertificateController(
         CertificateService certificateService,
         CertificateTemplateRepository certificateTemplateRepository,
         ReportService reportService,
-        AuditService auditService
+        AuditService auditService,
+        ManualCertificateDraftService manualCertificateDraftService
     ) {
         this.certificateService = certificateService;
         this.certificateTemplateRepository = certificateTemplateRepository;
         this.reportService = reportService;
         this.auditService = auditService;
+        this.manualCertificateDraftService = manualCertificateDraftService;
     }
 
     @GetMapping
@@ -280,12 +284,24 @@ public class CertificateController {
         }
     }
 
+    @PostMapping("/{id}/archive")
+    public String archiveCertificate(
+        @PathVariable Long id,
+        Principal principal,
+        RedirectAttributes redirectAttributes
+    ) {
+        certificateService.archiveCertificate(id, resolveActor(principal));
+        redirectAttributes.addFlashAttribute("successMessage", "Certificate archived successfully.");
+        return "redirect:/certificates/" + id;
+    }
+
     private void populateSharedFormModel(Model model) {
         model.addAttribute("templates", certificateTemplateRepository.findAllOrderByTemplateCode());
         model.addAttribute("statuses", CertificateStatus.values());
     }
 
     private void populateListModel(Model model, Page<CertificateResponse> certificatePage) {
+        var manualDrafts = manualCertificateDraftService.listDrafts();
         model.addAttribute("certificatePage", certificatePage);
         model.addAttribute("certificates", certificatePage.getContent());
         model.addAttribute("page", certificatePage.getNumber());
@@ -294,6 +310,8 @@ public class CertificateController {
         model.addAttribute("hasNextPage", certificatePage.hasNext());
         model.addAttribute("totalPages", certificatePage.getTotalPages());
         model.addAttribute("totalElements", certificatePage.getTotalElements());
+        model.addAttribute("manualDraftCount", manualDrafts.size());
+        model.addAttribute("manualDrafts", manualDrafts);
         populateSharedFormModel(model);
     }
 

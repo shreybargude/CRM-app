@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 import com.crm.certificate.config.SecurityConfig;
+import com.crm.certificate.exception.InvalidCertificateException;
 import com.crm.certificate.manual.dto.ManualCertificateForm;
 import com.crm.certificate.manual.dto.PhysicalSpecificationRowForm;
 import com.crm.certificate.manual.dto.RepeatabilityRowForm;
@@ -135,6 +136,51 @@ class ManualCertificateControllerTest {
             .andExpect(header().string("Content-Type", "application/pdf"))
             .andExpect(header().string("Content-Disposition", org.hamcrest.Matchers.containsString("attachment")))
             .andExpect(header().string("X-Manual-Pdf-Version", "2"));
+    }
+
+    @Test
+    void generateAndOpenRedirectsToGeneratedCertificate() throws Exception {
+        given(reviewService.createDefaultForm()).willReturn(sampleForm());
+        given(draftService.listDrafts()).willReturn(List.of(sampleDraft()));
+        given(pdfService.generate(any(ManualCertificateForm.class), eq("operator")))
+            .willReturn(samplePdfArtifact("generated.pdf", 2));
+
+        mockMvc.perform(post("/certificates/manual/generate-and-open").with(csrf())
+                .param("certificateNumber", "CRM-HRBW-001")
+                .param("serialNumber", "HRBW-001")
+                .param("scale", "Rockwell HRBW"))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(view().name("redirect:/certificates/42"));
+    }
+
+    @Test
+    void invalidPreviewReturnsNavigableWorkspaceWithViolations() throws Exception {
+        given(reviewService.createDefaultForm()).willReturn(sampleForm());
+        given(draftService.listDrafts()).willReturn(List.of(sampleDraft()));
+        given(pdfService.preview(any(ManualCertificateForm.class), eq("operator")))
+            .willThrow(new InvalidCertificateException(
+                "Manual draft cannot be rendered because governed master data is inactive or missing.",
+                List.of("signatory: Active authorized signatory is required")
+            ));
+
+        mockMvc.perform(post("/certificates/manual/preview").with(csrf())
+                .param("certificateNumber", "CRM-HRBW-001")
+                .param("serialNumber", "HRBW-001")
+                .param("scale", "Rockwell HRBW"))
+            .andExpect(status().isBadRequest())
+            .andExpect(view().name("certificates/manual"))
+            .andExpect(model().attributeExists("manualCertificateForm", "validationViolations", "errorMessage"))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                .string(org.hamcrest.Matchers.containsString("Active authorized signatory is required")))
+            .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.content()
+                .string(org.hamcrest.Matchers.containsString("Contact an administrator")));
+    }
+
+    @Test
+    @WithMockUser(username = "viewer", roles = {"VIEWER"})
+    void viewerCannotAccessManualWorkspace() throws Exception {
+        mockMvc.perform(get("/certificates/manual"))
+            .andExpect(status().isForbidden());
     }
 
     @Test

@@ -1,15 +1,19 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/layout :: shell('Create Certificate', 'create', ~{::main}, ~{::scripts})}">
+      th:replace="~{layout/layout :: shell('Legacy Certificate Form', 'create', ~{::main}, ~{::scripts})}">
 <th:block th:fragment="main">
     <section class="page-shell">
+        <div th:replace="~{fragments/certificate-breadcrumbs :: breadcrumbs('Legacy Certificate Form')}"></div>
         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
             <div>
-                <p class="text-uppercase small fw-semibold text-primary mb-2">Certificate workflow</p>
-                <h1 class="h2 fw-bold mb-1">Create certificate</h1>
-                <p class="text-muted mb-0">Use the structured form below to enter certificate data with fewer mistakes.</p>
+                <p class="text-uppercase small fw-semibold text-primary mb-2">Backward-compatible entry</p>
+                <h1 class="h2 fw-bold mb-1">Legacy Certificate Form</h1>
+                <p class="text-muted mb-0">Use this form for existing legacy certificate records. New HRBW certificates should use the professional workspace.</p>
             </div>
-            <a class="btn btn-outline-secondary" th:href="@{/certificates}">Back to List</a>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-brand" th:href="@{/certificates/manual}">Create Professional Certificate</a>
+                <a class="btn btn-outline-secondary" th:href="@{/certificates}">Back to Library</a>
+            </div>
         </div>
 
         <div th:replace="~{fragments/validation-fragments :: alert(${errorMessage}, 'danger')}"></div>

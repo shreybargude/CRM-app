@@ -48,7 +48,7 @@ public class ReportContentDashboardServiceImpl implements ReportContentDashboard
             new AdminDashboardCard(
                 "Access model",
                 "ADMIN",
-                "Protected /admin/report-content access",
+                "Protected certificate-content administration",
                 "Restricted",
                 "text-bg-warning"
             ),
@@ -71,21 +71,21 @@ public class ReportContentDashboardServiceImpl implements ReportContentDashboard
                 "btn-brand"
             ),
             new AdminQuickAction(
-                "Report Content Workspace",
-                "Open the Feature 005 dashboard and content list",
+                "Certificate Content",
+                "Open the governed certificate content library",
                 "/admin/report-content",
                 "btn-outline-primary"
             ),
             new AdminQuickAction(
-                "Create Report Content",
-                "Open the governed content form",
+                "Create Certificate Content",
+                "Create governed wording for the professional certificate",
                 "/admin/report-content/create",
                 "btn-outline-success"
             ),
             new AdminQuickAction(
-                "Certificate Workspace",
-                "Move back to operational certificate workflows",
-                "/dashboard",
+                "Professional Certificate Workspace",
+                "Return to professional certificate generation",
+                "/certificates/manual",
                 "btn-outline-secondary"
             )
         );

@@ -104,9 +104,9 @@ class ReportContentDashboardControllerTest {
             .andExpect(status().isOk())
             .andExpect(view().name("admin-report-content-dashboard"))
             .andExpect(model().attributeExists("dashboard", "contentItems", "search", "certificateTypes", "reportSections"))
-            .andExpect(content().string(containsString("Report Content Dashboard")))
-            .andExpect(content().string(containsString("Report content catalogue")))
-            .andExpect(content().string(containsString("Recent report-content activity")))
+            .andExpect(content().string(containsString("Certificate Content")))
+            .andExpect(content().string(containsString("Certificate Content Library")))
+            .andExpect(content().string(containsString("Recent certificate content activity")))
             .andExpect(content().string(containsString("Quick actions")));
 
         verify(auditService).logAuditEvent(isNull(), eq("VIEW"), eq("admin"), anyString());

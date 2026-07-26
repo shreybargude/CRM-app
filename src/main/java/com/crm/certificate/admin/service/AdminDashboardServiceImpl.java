@@ -198,7 +198,7 @@ public class AdminDashboardServiceImpl implements AdminDashboardService {
         return List.of(
             new AdminQuickAction("Configuration Summary", "Jump to the master-data health overview", "#summary", "btn-outline-primary"),
             new AdminQuickAction("Recent Activity", "Review the latest audit events", "#activity", "btn-outline-secondary"),
-            new AdminQuickAction("Report Content", "Open the Feature 005 workspace", "/admin/report-content", "btn-brand"),
+            new AdminQuickAction("Certificate Content", "Manage governed certificate wording and versions", "/admin/report-content", "btn-brand"),
             new AdminQuickAction("Organization Profile", "Manage laboratory identity and contact details", "/admin/organization-profile", "btn-brand"),
             new AdminQuickAction("Branding Assets", "Manage report-facing brand assets", "/admin/branding-assets", "btn-brand"),
             new AdminQuickAction("Certificate Types", "Manage certificate type governance", "/admin/certificate-types", "btn-brand"),

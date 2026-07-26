@@ -14,10 +14,9 @@
                 </div>
                 <div class="col-lg-4 text-lg-end">
                     <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
-                        <a class="btn btn-brand btn-lg" th:href="@{/certificates/create}">Create Certificate</a>
-                        <a class="btn btn-outline-primary btn-lg" th:href="@{/certificates/manual}">Manual Workspace</a>
-                        <a class="btn btn-outline-primary btn-lg" th:href="@{/certificates}">Search Certificate</a>
-                        <a class="btn btn-outline-secondary btn-lg" th:href="@{/certificates}">Generate Reports</a>
+                        <a class="btn btn-brand btn-lg" th:href="@{/certificates/manual}">Create Professional Certificate</a>
+                        <a class="btn btn-outline-primary btn-lg" th:href="@{/certificates/manual#drafts}">Resume Draft</a>
+                        <a class="btn btn-outline-secondary btn-lg" th:href="@{/certificates}">Certificate Library</a>
                     </div>
                 </div>
             </div>
@@ -58,6 +57,15 @@
                     <div class="metric-value mb-2" th:text="${archivedCertificates}">0</div>
                     <span class="badge text-bg-secondary">Archived</span>
                 </div>
+            </div>
+            <div class="col-md-6 col-xl-3">
+                <a class="text-decoration-none text-reset" th:href="@{/certificates/manual#drafts}">
+                    <div class="metric-card h-100 p-4">
+                        <div class="metric-label mb-2">Professional Drafts</div>
+                        <div class="metric-value mb-2" th:text="${manualDraftCount}">0</div>
+                        <span class="badge text-bg-warning">Resume work</span>
+                    </div>
+                </a>
             </div>
         </div>
 
@@ -112,6 +120,32 @@
                             </a>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-section mt-4" th:if="${!#lists.isEmpty(manualDrafts)}">
+            <div class="card-header bg-white border-0 p-4 pb-0 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                <div>
+                    <h2 class="h4 fw-bold mb-1">Continue professional certificates</h2>
+                    <p class="text-muted mb-0">Resume one of the most recently updated drafts.</p>
+                </div>
+                <a class="btn btn-outline-primary" th:href="@{/certificates/manual#drafts}">View all drafts</a>
+            </div>
+            <div class="card-body p-4">
+                <div class="list-group list-group-flush">
+                    <a class="list-group-item list-group-item-action px-0 d-flex justify-content-between align-items-center gap-3"
+                       th:each="draft : ${manualDrafts}"
+                       th:href="@{/certificates/manual/{draftId}(draftId=${draft.draftId})}">
+                        <div>
+                            <div class="fw-semibold"
+                                 th:text="${draft.form.certificateNumber != null and !#strings.isEmpty(draft.form.certificateNumber) ? draft.form.certificateNumber : draft.draftId}">
+                                Draft certificate
+                            </div>
+                            <div class="small text-muted" th:text="'Updated ' + ${draft.updatedAt}">Updated</div>
+                        </div>
+                        <span class="btn btn-sm btn-outline-primary">Resume</span>
+                    </a>
                 </div>
             </div>
         </div>

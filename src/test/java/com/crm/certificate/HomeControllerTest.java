@@ -19,10 +19,10 @@ class HomeControllerTest {
     private MockMvc mockMvc;
 
     @Test
-    void rootRedirectsToCertificatesList() throws Exception {
+    void rootRedirectsToDashboard() throws Exception {
         mockMvc.perform(get("/"))
             .andExpect(status().is3xxRedirection())
-            .andExpect(view().name("redirect:/certificates"));
+            .andExpect(view().name("redirect:/dashboard"));
     }
 }
 

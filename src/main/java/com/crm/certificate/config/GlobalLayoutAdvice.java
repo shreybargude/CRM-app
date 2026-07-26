@@ -2,6 +2,7 @@ package com.crm.certificate.config;
 
 import java.security.Principal;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
@@ -17,6 +18,13 @@ public class GlobalLayoutAdvice {
     @ModelAttribute("currentUser")
     public String currentUser(Principal principal) {
         return principal == null ? "Guest" : principal.getName();
+    }
+
+    @ModelAttribute("isAdmin")
+    public boolean isAdmin(Authentication authentication) {
+        return authentication != null
+            && authentication.getAuthorities().stream()
+                .anyMatch(authority -> "ROLE_ADMIN".equals(authority.getAuthority()));
     }
 
     @ModelAttribute("applicationName")

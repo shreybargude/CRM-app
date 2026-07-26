@@ -2,24 +2,31 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <body>
 <aside th:fragment="sidebar(activeSection)" class="app-sidebar">
+    <div class="small text-uppercase text-muted fw-semibold mb-3">Certificates</div>
     <nav class="nav flex-column gap-2">
         <a class="nav-link" th:href="@{/dashboard}" th:classappend="${activeSection == 'dashboard'} ? ' active' : ''">
             Dashboard
         </a>
         <a class="nav-link" th:href="@{/certificates}" th:classappend="${activeSection == 'certificates'} ? ' active' : ''">
-            Certificates
-        </a>
-        <a class="nav-link" th:href="@{/certificates/create}" th:classappend="${activeSection == 'create'} ? ' active' : ''">
-            Create Certificate
+            Certificate Library
         </a>
         <a class="nav-link" th:href="@{/certificates/manual}" th:classappend="${activeSection == 'manual-workspace'} ? ' active' : ''">
-            Manual Workspace
+            Create Professional Certificate
         </a>
-        <a class="nav-link" th:href="@{/certificates}" th:classappend="${activeSection == 'search'} ? ' active' : ''">
-            Search Certificates
+        <a class="nav-link" th:href="@{/certificates/manual#drafts}">
+            Resume Draft
         </a>
+        <a class="nav-link" th:href="@{/certificates/create}" th:classappend="${activeSection == 'create'} ? ' active' : ''">
+            Legacy Certificate Form
+        </a>
+    </nav>
+    <div class="small text-uppercase text-muted fw-semibold mt-4 mb-3">System</div>
+    <nav class="nav flex-column gap-2">
         <a class="nav-link" th:href="@{/verification}" th:classappend="${activeSection == 'verification'} ? ' active' : ''">
-            Verification
+            Verify Certificate
+        </a>
+        <a class="nav-link" th:if="${isAdmin}" th:href="@{/admin}" th:classappend="${activeSection == 'administration'} ? ' active' : ''">
+            Certificate Configuration
         </a>
     </nav>
 </aside>

@@ -7,6 +7,7 @@ import com.crm.certificate.manual.model.ManualCertificateReviewModel;
 import com.crm.certificate.manual.service.ManualCertificateDraftService;
 import com.crm.certificate.manual.service.ManualCertificatePdfService;
 import com.crm.certificate.manual.service.ManualCertificateReviewService;
+import com.crm.certificate.exception.InvalidCertificateException;
 import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 import java.util.List;
@@ -14,6 +15,7 @@ import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +24,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.web.servlet.ModelAndView;
+import org.springframework.util.StringUtils;
 
 @Controller
 @RequestMapping("/certificates/manual")
@@ -126,21 +130,56 @@ public class ManualCertificateController {
     }
 
     @PostMapping("/preview")
-    public ResponseEntity<byte[]> preview(
+    public Object preview(
         @ModelAttribute("manualCertificateForm") ManualCertificateForm form,
-        Principal principal
+        Principal principal,
+        Model model
     ) {
-        ManualCertificatePdfArtifact artifact = pdfService.preview(form, resolveActor(principal));
-        return buildPdfResponse(artifact, false);
+        try {
+            ManualCertificatePdfArtifact artifact = pdfService.preview(form, resolveActor(principal));
+            return buildPdfResponse(artifact, false);
+        } catch (InvalidCertificateException ex) {
+            return renderValidationFailure(form, ex, model);
+        }
     }
 
     @PostMapping("/generate")
-    public ResponseEntity<byte[]> generate(
+    public Object generate(
         @ModelAttribute("manualCertificateForm") ManualCertificateForm form,
-        Principal principal
+        Principal principal,
+        Model model
     ) {
-        ManualCertificatePdfArtifact artifact = pdfService.generate(form, resolveActor(principal));
-        return buildPdfResponse(artifact, true);
+        try {
+            ManualCertificatePdfArtifact artifact = pdfService.generate(form, resolveActor(principal));
+            return buildPdfResponse(artifact, true);
+        } catch (InvalidCertificateException ex) {
+            return renderValidationFailure(form, ex, model);
+        }
+    }
+
+    @PostMapping("/generate-and-open")
+    public Object generateAndOpen(
+        @ModelAttribute("manualCertificateForm") ManualCertificateForm form,
+        Principal principal,
+        Model model,
+        RedirectAttributes redirectAttributes
+    ) {
+        try {
+            ManualCertificatePdfArtifact artifact = pdfService.generate(form, resolveActor(principal));
+            if (artifact.certificateId() == null) {
+                throw new InvalidCertificateException(
+                    "Generated certificate could not be opened.",
+                    List.of("certificateId: Generated certificate identity is unavailable")
+                );
+            }
+            redirectAttributes.addFlashAttribute(
+                "successMessage",
+                "Professional certificate generated and archived successfully."
+            );
+            return "redirect:/certificates/" + artifact.certificateId();
+        } catch (InvalidCertificateException ex) {
+            return renderValidationFailure(form, ex, model);
+        }
     }
 
     @ModelAttribute("manualCertificateForm")
@@ -158,6 +197,23 @@ public class ManualCertificateController {
         model.addAttribute("drafts", draftService.listDrafts());
         model.addAttribute("reviewModel", reviewModel);
         model.addAttribute("activeSection", "manual-workspace");
+        if (form != null && StringUtils.hasText(form.getDraftId())) {
+            model.addAttribute("selectedDraftId", form.getDraftId());
+        }
+    }
+
+    private ModelAndView renderValidationFailure(
+        ManualCertificateForm form,
+        InvalidCertificateException exception,
+        Model model
+    ) {
+        populateWorkspaceModel(model, form, null);
+        model.addAttribute("errorMessage", exception.getMessage());
+        model.addAttribute("validationViolations", exception.getViolations());
+        ModelAndView modelAndView = new ModelAndView("certificates/manual");
+        modelAndView.addAllObjects(model.asMap());
+        modelAndView.setStatus(HttpStatus.BAD_REQUEST);
+        return modelAndView;
     }
 
     private ResponseEntity<byte[]> buildPdfResponse(ManualCertificatePdfArtifact artifact, boolean attachment) {

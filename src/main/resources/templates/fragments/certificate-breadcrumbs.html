@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="breadcrumbs(currentLabel)" aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a th:href="@{/dashboard}">Dashboard</a></li>
+        <li class="breadcrumb-item" th:if="${currentLabel != null}">
+            <a th:href="@{/certificates}">Certificate Library</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page"
+            th:text="${currentLabel != null ? currentLabel : 'Certificate Library'}">
+            Certificate Library
+        </li>
+    </ol>
+</nav>
+</body>
+</html>

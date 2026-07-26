@@ -3,6 +3,7 @@
       th:replace="~{layout/layout :: shell('Certificate Details', 'certificates', ~{::main}, ~{::scripts})}">
 <th:block th:fragment="main">
     <section class="page-shell">
+        <div th:replace="~{fragments/certificate-breadcrumbs :: breadcrumbs(${certificate.certificateNumber})}"></div>
         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
             <div>
                 <p class="text-uppercase small fw-semibold text-primary mb-2">Certificate detail view</p>
@@ -14,8 +15,17 @@
                 <a class="btn btn-outline-success" th:href="@{/certificates/{id}/pdf/download(id=${certificate.id})}" target="_blank" rel="noopener">Download PDF</a>
                 <a class="btn btn-outline-success" th:href="@{/certificates/{id}/pdf/print(id=${certificate.id})}" target="_blank" rel="noopener">Print PDF</a>
                 <a class="btn btn-outline-primary" th:href="@{/certificates/{id}/edit(id=${certificate.id})}">Edit Certificate</a>
+                <a class="btn btn-outline-dark" th:href="@{/certificates/{id}/files(id=${certificate.id})}">PDF History</a>
+                <a class="btn btn-outline-secondary" th:href="@{/certificates}">Back to Library</a>
+                <form th:if="${isAdmin and certificate.certificateStatus != 'ARCHIVED'}"
+                      th:action="@{/certificates/{id}/archive(id=${certificate.id})}" method="post" class="d-inline">
+                    <button class="btn btn-outline-danger" type="submit">Archive Certificate</button>
+                </form>
             </div>
         </div>
+
+        <div th:replace="~{fragments/validation-fragments :: alert(${successMessage}, 'success')}"></div>
+        <div th:replace="~{fragments/validation-fragments :: alert(${errorMessage}, 'danger')}"></div>
 
         <div class="row g-3 mb-4">
             <div class="col-md-6 col-xl-3">
@@ -180,6 +190,15 @@
                         </tbody>
                     </table>
                 </div>
+            </div>
+        </div>
+        <div class="card card-section mt-4" th:if="${#lists.isEmpty(certificate.files)}">
+            <div class="card-body p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+                <div>
+                    <h2 class="h5 fw-bold mb-1">No archived PDF versions yet</h2>
+                    <p class="text-muted mb-0">Preview or generate the certificate to create its first PDF version.</p>
+                </div>
+                <a class="btn btn-outline-primary" th:href="@{/certificates/{id}/pdf(id=${certificate.id})}" target="_blank" rel="noopener">Generate First PDF</a>
             </div>
         </div>
     </section>

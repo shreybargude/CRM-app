@@ -14,6 +14,7 @@ These agents are intended to improve the connected MVP experience across Feature
 - Use `@ux-consistency-designer` for UI polish and consistency review.
 - Use `@mvp-functional-gap-analyst` for MVP completeness and connectivity analysis.
 - Use `@mvp-release-gatekeeper` for final release verification.
+- Use `@product-integration-guardian` when you want a single product-level integration lens across Features 001-006.
 
 ## Handoff Syntax
 
@@ -23,6 +24,15 @@ These agents are intended to improve the connected MVP experience across Feature
   - `handoff to @mvp-functional-gap-analyst for gap classification`
 - The next response should continue in the requested support agent role.
 - Handoffs are advisory and sequential; they do not create autonomous background agents.
+- After the support pass, the original agent or orchestrator should re-run the review if the issue is still open.
+
+## Iteration Protocol
+
+- Invoke one agent first.
+- Let that agent request support from another agent when the issue needs a different lens.
+- Return the findings to the original agent or orchestrator.
+- Re-review after the fix or clarification.
+- Repeat the loop until the issue is objectively resolved or blocked by an external constraint.
 
 ## Collaboration Rules
 
@@ -31,6 +41,7 @@ These agents are intended to improve the connected MVP experience across Feature
 - The Runtime Explorer and Defect Fixer may request Product Experience or UX support when a defect appears to be a navigation or design problem.
 - The MVP Release Gatekeeper remains independent and only receives findings for final decision-making.
 - Agent support must stay within the approved MVP scope.
+- Agents do not run in the background on their own; they are re-invoked as part of the review-fix-review loop.
 
 ## Agent Inventory
 

@@ -26,6 +26,7 @@ import com.crm.certificate.dto.RepeatabilityMeasurementResponse;
 import com.crm.certificate.entity.AuditEvent;
 import com.crm.certificate.entity.CertificateTemplate;
 import com.crm.certificate.repository.CertificateTemplateRepository;
+import com.crm.certificate.manual.service.ManualCertificateDraftService;
 import com.crm.certificate.config.SecurityConfig;
 import com.crm.certificate.service.AuditService;
 import com.crm.certificate.service.CertificateService;
@@ -68,16 +69,27 @@ class CertificateControllerTest {
     @MockBean
     private AuditService auditService;
 
+    @MockBean
+    private ManualCertificateDraftService manualCertificateDraftService;
+
     @Test
     void listCertificatesRendersListView() throws Exception {
         given(certificateService.searchCertificatesPage(any(CertificateSearchRequest.class)))
             .willReturn(new PageImpl<>(List.of(sampleResponse(1L)), PageRequest.of(0, 20), 1));
         given(certificateTemplateRepository.findAllOrderByTemplateCode()).willReturn(List.of(sampleTemplate()));
+        given(manualCertificateDraftService.listDrafts()).willReturn(List.of());
 
         mockMvc.perform(get("/certificates"))
             .andExpect(status().isOk())
             .andExpect(view().name("certificates/list"))
-            .andExpect(model().attributeExists("certificates", "certificatePage", "templates", "statuses"));
+            .andExpect(model().attributeExists(
+                "certificates",
+                "certificatePage",
+                "templates",
+                "statuses",
+                "manualDraftCount",
+                "manualDrafts"
+            ));
     }
 
     @Test
@@ -343,6 +355,25 @@ class CertificateControllerTest {
             .andExpect(flash().attributeExists("successMessage"));
 
         verify(certificateService).updateCertificate(eq(1L), any(CertificateUpdateRequest.class), eq("operator"));
+    }
+
+    @Test
+    @WithMockUser(username = "admin", roles = {"ADMIN"})
+    void adminCanArchiveCertificateFromUiRoute() throws Exception {
+        given(certificateService.archiveCertificate(1L, "admin")).willReturn(sampleResponse(1L));
+
+        mockMvc.perform(post("/certificates/1/archive").with(csrf()))
+            .andExpect(status().is3xxRedirection())
+            .andExpect(view().name("redirect:/certificates/1"))
+            .andExpect(flash().attribute("successMessage", "Certificate archived successfully."));
+
+        verify(certificateService).archiveCertificate(1L, "admin");
+    }
+
+    @Test
+    void operatorCannotArchiveCertificate() throws Exception {
+        mockMvc.perform(post("/certificates/1/archive").with(csrf()))
+            .andExpect(status().isForbidden());
     }
 
     private CertificateResponse sampleResponse(Long id) {

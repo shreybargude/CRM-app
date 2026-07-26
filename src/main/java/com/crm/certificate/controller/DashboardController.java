@@ -2,6 +2,8 @@ package com.crm.certificate.controller;
 
 import com.crm.certificate.entity.AuditEvent;
 import com.crm.certificate.entity.CertificateStatus;
+import com.crm.certificate.manual.model.ManualCertificateDraft;
+import com.crm.certificate.manual.service.ManualCertificateDraftService;
 import com.crm.certificate.service.AuditActions;
 import com.crm.certificate.service.AuditService;
 import com.crm.certificate.service.CertificateService;
@@ -19,10 +21,16 @@ public class DashboardController {
 
     private final CertificateService certificateService;
     private final AuditService auditService;
+    private final ManualCertificateDraftService manualCertificateDraftService;
 
-    public DashboardController(CertificateService certificateService, AuditService auditService) {
+    public DashboardController(
+        CertificateService certificateService,
+        AuditService auditService,
+        ManualCertificateDraftService manualCertificateDraftService
+    ) {
         this.certificateService = certificateService;
         this.auditService = auditService;
+        this.manualCertificateDraftService = manualCertificateDraftService;
     }
 
     @GetMapping
@@ -36,6 +44,7 @@ public class DashboardController {
             .sum();
 
         List<AuditEvent> recentActivity = auditService.getRecentAuditEvents(8);
+        List<ManualCertificateDraft> manualDrafts = manualCertificateDraftService.listDrafts();
 
         model.addAttribute("totalCertificates", totalCertificates);
         model.addAttribute("draftCertificates", draftCertificates);
@@ -43,11 +52,13 @@ public class DashboardController {
         model.addAttribute("pdfGeneratedCertificates", pdfGeneratedCertificates);
         model.addAttribute("archivedCertificates", archivedCertificates);
         model.addAttribute("recentActivity", recentActivity);
+        model.addAttribute("manualDraftCount", manualDrafts.size());
+        model.addAttribute("manualDrafts", manualDrafts.stream().limit(3).toList());
         model.addAttribute("quickActions", List.of(
-            new QuickAction("Create Certificate", "/certificates/create", "Start a new certificate record"),
-            new QuickAction("Manual Workspace", "/certificates/manual", "Open the HRBW manual certificate baseline"),
-            new QuickAction("Search Certificate", "/certificates", "Find and review existing certificates"),
-            new QuickAction("Generate Reports", "/certificates", "Open the certificate workspace")
+            new QuickAction("Create Professional Certificate", "/certificates/manual", "Start the complete HRBW certificate workflow"),
+            new QuickAction("Resume Draft", "/certificates/manual#drafts", "Continue a saved professional certificate"),
+            new QuickAction("Certificate Library", "/certificates", "Review generated certificates, files, and archive status"),
+            new QuickAction("Legacy Certificate Form", "/certificates/create", "Use the backward-compatible certificate entry form")
         ));
 
         auditService.logAuditEvent(null, AuditActions.VIEW, resolveActor(principal), "Viewed dashboard");

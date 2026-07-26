@@ -13,6 +13,7 @@ import com.crm.certificate.entity.AuditEvent;
 import com.crm.certificate.entity.Certificate;
 import com.crm.certificate.entity.CertificateStatus;
 import com.crm.certificate.config.SecurityConfig;
+import com.crm.certificate.manual.service.ManualCertificateDraftService;
 import com.crm.certificate.service.AuditService;
 import com.crm.certificate.service.CertificateService;
 import java.time.LocalDateTime;
@@ -40,6 +41,9 @@ class DashboardControllerTest {
     @MockBean
     private AuditService auditService;
 
+    @MockBean
+    private ManualCertificateDraftService manualCertificateDraftService;
+
     @Test
     void dashboardRendersMetricsAndRecentActivity() throws Exception {
         given(certificateService.countByStatus(CertificateStatus.DRAFT)).willReturn(2L);
@@ -47,6 +51,7 @@ class DashboardControllerTest {
         given(certificateService.countByStatus(CertificateStatus.PDF_GENERATED)).willReturn(4L);
         given(certificateService.countByStatus(CertificateStatus.ARCHIVED)).willReturn(1L);
         given(auditService.getRecentAuditEvents(8)).willReturn(List.of(sampleAuditEvent()));
+        given(manualCertificateDraftService.listDrafts()).willReturn(List.of());
 
         mockMvc.perform(get("/dashboard"))
             .andExpect(status().isOk())
@@ -57,6 +62,8 @@ class DashboardControllerTest {
                 "approvedCertificates",
                 "pdfGeneratedCertificates",
                 "archivedCertificates",
+                "manualDraftCount",
+                "manualDrafts",
                 "recentActivity",
                 "quickActions"
             ));

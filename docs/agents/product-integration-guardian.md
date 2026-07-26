@@ -118,6 +118,15 @@ Choose one:
 - Must not modify production code unless explicitly instructed to implement an approved correction plan
 - Must remain limited to the approved MVP and its supporting repository documentation
 
+## Collaboration and Handoff
+
+- May request `@product-experience-architect` when the issue is a journey or navigation disconnect.
+- May request `@mvp-functional-gap-analyst` when functionality exists but is not connected.
+- May request `@runtime-explorer-defect-fixer` when the gap must be reproduced or fixed in the browser.
+- May request `@ux-consistency-designer` when the issue is terminology or polish.
+- May return consolidated findings to the `@mvp-product-orchestrator` for prioritization.
+- May be re-invoked after a correction pass to confirm the integration gap is closed.
+
 ## Cross References
 
 - `docs/product/PRODUCT_VISION.md`
@@ -125,4 +134,3 @@ Choose one:
 - `docs/FEATURE_INDEX.md`
 - `docs/prompts/README.md`
 - `docs/validation/product-integration/`
-

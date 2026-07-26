@@ -1,20 +1,21 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{admin-layout :: shell('Report Content Dashboard', 'report-content', ~{::main}, ~{::scripts})}">
+      th:replace="~{admin-layout :: shell('Certificate Content', 'report-content', ~{::main}, ~{::scripts})}">
 <th:block th:fragment="main">
     <section class="page-shell">
         <div class="page-hero p-4 p-lg-5 mb-4">
             <div class="row align-items-center g-4">
                 <div class="col-lg-8">
-                    <p class="text-uppercase small fw-semibold text-primary mb-2">Report content governance</p>
-                    <h1 class="display-6 fw-bold mb-3">Report Content Dashboard</h1>
+                    <p class="text-uppercase small fw-semibold text-primary mb-2">Certificate content governance</p>
+                    <h1 class="display-6 fw-bold mb-3">Certificate Content</h1>
                     <p class="lead mb-0 text-secondary">
-                        Track phase-three content governance, review recent audit activity, and manage the governed report-content catalogue.
+                        Manage governed certificate wording, versions, ordering, and recent content activity.
                     </p>
                 </div>
                 <div class="col-lg-4 text-lg-end">
                     <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
                         <a class="btn btn-brand btn-lg" th:href="@{/admin}">Administration Dashboard</a>
+                        <a class="btn btn-outline-secondary btn-lg" th:href="@{/certificates/manual}">Professional Workspace</a>
                         <a class="btn btn-outline-primary btn-lg" th:href="@{/admin/report-content}">Refresh</a>
                         <a class="btn btn-outline-success btn-lg" th:href="@{/admin/report-content/create}">Create</a>
                     </div>
@@ -39,7 +40,7 @@
         <div class="card card-section mb-4">
             <div class="card-header bg-white border-0 p-4 pb-0">
                 <h2 class="h4 fw-bold mb-1">Content filters</h2>
-                <p class="text-muted mb-0">Search and filter governed report content without leaving the dashboard.</p>
+                <p class="text-muted mb-0">Search and filter governed certificate content without leaving the dashboard.</p>
             </div>
             <div class="card-body p-4">
                 <form class="row g-3" th:action="@{/admin/report-content}" method="get">
@@ -102,7 +103,7 @@
                     <div class="col-12 d-flex flex-wrap gap-2">
                         <button class="btn btn-brand" type="submit">Search</button>
                         <a class="btn btn-outline-secondary" th:href="@{/admin/report-content}">Clear</a>
-                        <a class="btn btn-outline-success ms-auto" th:href="@{/admin/report-content/create}">Create Content</a>
+                        <a class="btn btn-outline-success ms-auto" th:href="@{/admin/report-content/create}">Create Certificate Content</a>
                     </div>
                 </form>
             </div>
@@ -110,7 +111,7 @@
 
         <div class="card card-section mb-4">
             <div class="card-header bg-white border-0 p-4 pb-0">
-                <h2 class="h4 fw-bold mb-1">Report content catalogue</h2>
+                <h2 class="h4 fw-bold mb-1">Certificate Content Library</h2>
                 <p class="text-muted mb-0">Definitions are ordered by section, display order, and version so the runtime contract stays deterministic.</p>
             </div>
             <div class="card-body p-4">
@@ -186,7 +187,7 @@
                         </tr>
                         <tr th:if="${#lists.isEmpty(contentItems)}">
                             <td colspan="9">
-                                <div class="alert alert-light border mb-0">No report content matches the current filters.</div>
+                                <div class="alert alert-light border mb-0">No certificate content matches the current filters.</div>
                             </td>
                         </tr>
                         </tbody>
@@ -199,8 +200,8 @@
             <div class="col-xl-7" id="activity">
                 <div class="card card-section h-100">
                     <div class="card-header bg-white border-0 p-4 pb-0">
-                        <h2 class="h4 fw-bold mb-1">Recent report-content activity</h2>
-                        <p class="text-muted mb-0">The dashboard reads from the existing audit source until runtime composition is wired into PDF generation in a later phase.</p>
+                        <h2 class="h4 fw-bold mb-1">Recent certificate content activity</h2>
+                        <p class="text-muted mb-0">Recent governed certificate-content changes from the existing audit source.</p>
                     </div>
                     <div class="card-body p-4">
                         <div class="vstack gap-3" th:if="${!#lists.isEmpty(dashboard.recentActivity)}">
@@ -214,13 +215,13 @@
                                             <span th:text="${#temporals.format(event.timestamp, 'dd MMM yyyy, HH:mm')}">30 Jun 2026</span>
                                         </div>
                                     </div>
-                                    <span class="badge text-bg-light align-self-start" th:text="${event.certificate != null ? event.certificate.certificateNumber : 'Report Content'}">REPORT</span>
+                                    <span class="badge text-bg-light align-self-start" th:text="${event.certificate != null ? event.certificate.certificateNumber : 'Certificate Content'}">CONTENT</span>
                                 </div>
                                 <div class="small text-secondary mt-2" th:text="${event.details}">Activity detail</div>
                             </div>
                         </div>
                         <div class="alert alert-light border mb-0" th:if="${#lists.isEmpty(dashboard.recentActivity)}">
-                            No report-content audit activity is available yet.
+                            No certificate content audit activity is available yet.
                         </div>
                     </div>
                 </div>
@@ -229,7 +230,7 @@
                 <div class="card card-section h-100">
                     <div class="card-header bg-white border-0 p-4 pb-0">
                         <h2 class="h4 fw-bold mb-1">Quick actions</h2>
-                        <p class="text-muted mb-0">Use the shared navigation entry points while the governed content catalogue is being expanded.</p>
+                        <p class="text-muted mb-0">Create content, review configuration, or return to professional certificate generation.</p>
                     </div>
                     <div class="card-body p-4">
                         <div th:replace="~{admin-actions :: actionList(${dashboard.quickActions})}"></div>

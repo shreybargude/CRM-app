@@ -3,20 +3,54 @@
       th:replace="~{layout/layout :: shell('Certificates', 'certificates', ~{::main}, ~{::scripts})}">
 <th:block th:fragment="main">
     <section class="page-shell">
+        <div th:replace="~{fragments/certificate-breadcrumbs :: breadcrumbs(null)}"></div>
         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
             <div>
-                <p class="text-uppercase small fw-semibold text-primary mb-2">Certificate workspace</p>
-                <h1 class="h2 fw-bold mb-1">Certificate list</h1>
-                <p class="text-muted mb-0">Search, sort, and manage certificate records from one screen.</p>
+                <p class="text-uppercase small fw-semibold text-primary mb-2">Certificate management</p>
+                <h1 class="h2 fw-bold mb-1">Certificate Library</h1>
+                <p class="text-muted mb-0">Resume professional drafts or manage generated certificate records and files.</p>
             </div>
             <div class="d-flex flex-wrap gap-2">
-                <a class="btn btn-brand" th:href="@{/certificates/create}">Create Certificate</a>
+                <a class="btn btn-brand" th:href="@{/certificates/manual}">Create Professional Certificate</a>
+                <a class="btn btn-outline-primary" th:href="@{/certificates/manual#drafts}">Resume Draft</a>
+                <a class="btn btn-outline-secondary" th:href="@{/certificates/create}">Legacy Form</a>
                 <a class="btn btn-outline-primary" th:href="@{/dashboard}">Dashboard</a>
             </div>
         </div>
 
         <div th:replace="~{fragments/validation-fragments :: alert(${errorMessage}, 'danger')}"></div>
         <div th:replace="~{fragments/validation-fragments :: alert(${successMessage}, 'success')}"></div>
+
+        <div id="drafts" class="card card-section mb-4">
+            <div class="card-header bg-white border-0 p-4 pb-0 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2">
+                <div>
+                    <h2 class="h4 fw-bold mb-1">Professional certificate drafts</h2>
+                    <p class="text-muted mb-0">
+                        <span th:text="${manualDraftCount}">0</span>
+                        saved draft(s) are available to resume.
+                    </p>
+                </div>
+                <a class="btn btn-outline-primary" th:href="@{/certificates/manual#drafts}">Open Draft Workspace</a>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3" th:if="${!#lists.isEmpty(manualDrafts)}">
+                    <div class="col-md-6 col-xl-4" th:each="draft : ${manualDrafts}">
+                        <div class="border rounded-4 p-3 h-100">
+                            <div class="fw-semibold"
+                                 th:text="${draft.form.certificateNumber != null and !#strings.isEmpty(draft.form.certificateNumber) ? draft.form.certificateNumber : draft.draftId}">
+                                Draft certificate
+                            </div>
+                            <div class="small text-muted mb-3" th:text="'Updated ' + ${draft.updatedAt}">Updated</div>
+                            <a class="btn btn-sm btn-outline-primary"
+                               th:href="@{/certificates/manual/{draftId}(draftId=${draft.draftId})}">Resume Draft</a>
+                        </div>
+                    </div>
+                </div>
+                <div class="alert alert-light border mb-0" th:if="${#lists.isEmpty(manualDrafts)}">
+                    No professional drafts are waiting. Start a new professional certificate when ready.
+                </div>
+            </div>
+        </div>
 
         <div class="card card-section mb-4">
             <div class="card-body p-4">
@@ -122,10 +156,14 @@
                                 <div class="btn-group btn-group-sm flex-wrap" role="group">
                                     <a class="btn btn-outline-secondary" th:href="@{/certificates/{id}(id=${certificate.id})}">View</a>
                                     <a class="btn btn-outline-primary" th:href="@{/certificates/{id}/edit(id=${certificate.id})}">Edit</a>
-                                    <a class="btn btn-outline-success" th:href="@{/certificates/{id}/pdf(id=${certificate.id})}" target="_blank" rel="noopener">Generate PDF</a>
-                                    <a class="btn btn-outline-success" th:href="@{/certificates/{id}/pdf/download(id=${certificate.id})}" target="_blank" rel="noopener">Download PDF</a>
-                                    <a class="btn btn-outline-success" th:href="@{/certificates/{id}/pdf/print(id=${certificate.id})}" target="_blank" rel="noopener">Print PDF</a>
+                                    <a class="btn btn-outline-success" th:href="@{/certificates/{id}/pdf(id=${certificate.id})}" target="_blank" rel="noopener">Preview PDF</a>
+                                    <a class="btn btn-outline-success" th:href="@{/certificates/{id}/pdf/download(id=${certificate.id})}" target="_blank" rel="noopener">Download</a>
+                                    <a class="btn btn-outline-success" th:href="@{/certificates/{id}/pdf/print(id=${certificate.id})}" target="_blank" rel="noopener">Print</a>
                                     <a class="btn btn-outline-dark" th:href="@{/verify/{certificateNumber}(certificateNumber=${certificate.certificateNumber})}" target="_blank" rel="noopener">Verify</a>
+                                    <form th:if="${isAdmin and certificate.certificateStatus != 'ARCHIVED'}"
+                                          th:action="@{/certificates/{id}/archive(id=${certificate.id})}" method="post" class="d-inline">
+                                        <button class="btn btn-outline-danger" type="submit">Archive</button>
+                                    </form>
                                 </div>
                             </td>
                         </tr>

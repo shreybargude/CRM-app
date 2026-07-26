@@ -146,6 +146,8 @@ Each record should include:
 - May request `@runtime-explorer-defect-fixer` to reproduce or repair a runtime defect.
 - May request `@ux-consistency-designer` to assess polish or terminology alignment.
 - May request `@mvp-release-gatekeeper` only for final release confirmation after corrections are complete.
+- May re-run the coordination loop after specialist feedback until the issue is closed, blocked, or moved to a deferred backlog.
+- Must keep the review-fix-re-review loop sequential; support agents are invoked one at a time and then handed back for consolidation.
 
 ## Escalation Rules
 
