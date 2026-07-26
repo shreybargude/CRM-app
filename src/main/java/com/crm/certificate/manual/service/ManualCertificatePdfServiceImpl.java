@@ -135,7 +135,8 @@ public class ManualCertificatePdfServiceImpl implements ManualCertificatePdfServ
     }
 
     private ManualCertificateReviewModel reviewAndValidate(ManualCertificateForm form, String actor) {
-        ManualCertificateReviewModel reviewModel = reviewService.review(form, resolveActor(actor));
+        ManualCertificateForm effectiveForm = normalizeDemoDates(form);
+        ManualCertificateReviewModel reviewModel = reviewService.review(effectiveForm, resolveActor(actor));
         if (reviewModel.reviewResult() == null || !reviewModel.reviewResult().complete()) {
             throw new InvalidCertificateException("Manual draft is incomplete.", toViolations(reviewModel));
         }
@@ -158,6 +159,22 @@ public class ManualCertificatePdfServiceImpl implements ManualCertificatePdfServ
         }
         validateGovernedMasterData(reviewModel);
         return reviewModel;
+    }
+
+    private ManualCertificateForm normalizeDemoDates(ManualCertificateForm form) {
+        ManualCertificateForm effectiveForm = form == null ? reviewService.createDefaultForm() : form.copy();
+        boolean missingIssueDate = effectiveForm.getIssueDate() == null;
+        boolean missingManufactureDate = effectiveForm.getManufactureDate() == null;
+        if (missingIssueDate || missingManufactureDate) {
+            ManualCertificateForm defaults = reviewService.createDefaultForm();
+            if (missingIssueDate) {
+                effectiveForm.setIssueDate(defaults.getIssueDate());
+            }
+            if (missingManufactureDate) {
+                effectiveForm.setManufactureDate(defaults.getManufactureDate());
+            }
+        }
+        return effectiveForm;
     }
 
     private boolean isReadyForPdf(ManualCertificateReviewModel reviewModel) {

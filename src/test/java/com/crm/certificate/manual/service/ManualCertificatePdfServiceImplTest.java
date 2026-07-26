@@ -57,6 +57,7 @@ import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
@@ -146,6 +147,37 @@ class ManualCertificatePdfServiceImplTest {
         verify(certificateRepository, never()).save(any());
         verify(certificateFileRepository, never()).save(any());
         verify(auditService, never()).logAuditEvent(anyLong(), anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void previewBackfillsMissingIdentityDatesFromDemoDefaults() {
+        ManualCertificateReviewModel reviewModel = sampleReviewModelWithMissingDates();
+        given(reviewService.review(any(ManualCertificateForm.class), anyString())).willReturn(reviewModel);
+        given(reviewService.createDefaultForm()).willReturn(sampleReviewModel().form());
+        given(certificateTemplateRepository.findByTemplateCode("HRBW")).willReturn(Optional.of(sampleTemplate()));
+        lenient().when(brandingResolver.resolveAssets()).thenReturn(new java.util.EnumMap<>(com.crm.certificate.admin.entity.BrandingAssetType.class));
+        ReportServiceImpl reportService = reportService();
+        ManualCertificatePdfServiceImpl service = new ManualCertificatePdfServiceImpl(
+            reviewService,
+            certificateRepository,
+            certificateFileRepository,
+            certificateTemplateRepository,
+            organizationProfileService,
+            signatoryProfileService,
+            reportService,
+            auditService
+        );
+
+        given(organizationProfileService.getActiveProfileView()).willReturn(Optional.of(sampleOrganizationProfileView()));
+        given(signatoryProfileService.getActiveProfileView("Dr. Ada")).willReturn(Optional.of(sampleSignatoryProfileForm()));
+
+        service.preview(reviewModel.form(), "operator");
+
+        ArgumentCaptor<ManualCertificateForm> formCaptor = ArgumentCaptor.forClass(ManualCertificateForm.class);
+        verify(reviewService).review(formCaptor.capture(), org.mockito.ArgumentMatchers.eq("operator"));
+        assertThat(formCaptor.getValue().getIssueDate()).isNotNull();
+        assertThat(formCaptor.getValue().getManufactureDate()).isNotNull();
+        verify(reviewService).createDefaultForm();
     }
 
     @Test
@@ -406,6 +438,21 @@ class ManualCertificatePdfServiceImplTest {
             reviewModelContext.context(),
             List.of(),
             List.of()
+        );
+    }
+
+    private ManualCertificateReviewModel sampleReviewModelWithMissingDates() {
+        ManualCertificateReviewModel model = sampleReviewModel();
+        ManualCertificateForm form = model.form().toBuilder()
+            .issueDate(null)
+            .manufactureDate(null)
+            .build();
+        return new ManualCertificateReviewModel(
+            form,
+            model.reviewResult(),
+            model.reportContext(),
+            model.composedSections(),
+            model.renderedSections()
         );
     }
 
