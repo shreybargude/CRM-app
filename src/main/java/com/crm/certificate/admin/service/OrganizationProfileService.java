@@ -9,6 +9,8 @@ public interface OrganizationProfileService {
 
     Optional<OrganizationProfileView> getCurrentProfileView();
 
+    Optional<OrganizationProfileView> getActiveProfileView();
+
     OrganizationProfileView saveProfile(OrganizationProfileForm form, String actor);
 
     OrganizationProfileView deactivateProfile(Long id, String actor);

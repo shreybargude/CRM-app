@@ -33,6 +33,13 @@ public class OrganizationProfileServiceImpl implements OrganizationProfileServic
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Optional<OrganizationProfileView> getActiveProfileView() {
+        return repository.findFirstByActiveTrueOrderByUpdatedAtDesc()
+            .map(this::toView);
+    }
+
+    @Override
     public OrganizationProfileView saveProfile(OrganizationProfileForm form, String actor) {
         OrganizationProfileEntity entity = form.getId() == null
             ? new OrganizationProfileEntity()

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/layout :: shell('HRBW Manual Workspace', 'manual-workspace', ~{::main}, ~{::scripts})}">
+<th:block th:fragment="main">
+    <section class="page-shell">
+        <div class="page-hero p-4 p-lg-5 mb-4">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <p class="text-uppercase small fw-semibold text-primary mb-2">Feature 006 manual workspace</p>
+                    <h1 class="display-6 fw-bold mb-3">Professional HRBW certificate baseline</h1>
+                    <p class="lead mb-0 text-secondary">
+                        Prepare a customer-facing Rockwell HRBW certificate using governed content, master data reuse, and a manual review flow.
+                    </p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <div class="d-flex flex-wrap gap-2 justify-content-lg-end">
+                        <button type="submit" form="manualCertificateForm" class="btn btn-brand btn-lg">Review certificate</button>
+                        <button type="submit" form="manualCertificateForm" class="btn btn-outline-info btn-lg" formaction="/certificates/manual/preview">Preview PDF</button>
+                        <button type="submit" form="manualCertificateForm" class="btn btn-outline-success btn-lg" formaction="/certificates/manual/generate">Generate PDF</button>
+                        <button type="submit" form="manualCertificateForm" class="btn btn-outline-primary btn-lg" formaction="/certificates/manual/drafts">Save draft</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="alert alert-success border" th:if="${successMessage}" th:text="${successMessage}">Success</div>
+        <div class="alert alert-danger border" th:if="${errorMessage}" th:text="${errorMessage}">Error</div>
+
+        <div class="row g-4">
+            <div class="col-xl-8">
+                <form id="manualCertificateForm" th:action="@{/certificates/manual/review}" th:object="${manualCertificateForm}" method="post" class="vstack gap-4">
+                    <input type="hidden" th:field="*{draftId}">
+
+                    <div class="card card-section">
+                        <div class="card-header bg-white border-0 p-4 pb-0">
+                            <h2 class="h4 fw-bold mb-1">Certificate identity</h2>
+                            <p class="text-muted mb-0">Define the certificate identity and material details.</p>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Certificate number</label>
+                                    <input class="form-control" th:field="*{certificateNumber}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Serial number</label>
+                                    <input class="form-control" th:field="*{serialNumber}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Issue date</label>
+                                    <input type="date" class="form-control" th:field="*{issueDate}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Certificate type code</label>
+                                    <input class="form-control" th:field="*{certificateTypeCode}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Scale</label>
+                                    <input class="form-control" th:field="*{scale}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Validity</label>
+                                    <input class="form-control" th:field="*{validity}">
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label">Material description</label>
+                                    <input class="form-control" th:field="*{materialDescription}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Manufacture date</label>
+                                    <input type="date" class="form-control" th:field="*{manufactureDate}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Block dimensions</label>
+                                    <input class="form-control" th:field="*{blockDimensions}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">RMP / manufacturer</label>
+                                    <input class="form-control" th:field="*{manufacturerDetails}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card card-section">
+                        <div class="card-header bg-white border-0 p-4 pb-0">
+                            <h2 class="h4 fw-bold mb-1">Scientific narrative</h2>
+                            <p class="text-muted mb-0">Capture governed wording for the customer-facing certificate body.</p>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label">Purpose</label>
+                                    <textarea class="form-control" rows="3" th:field="*{purposeText}"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Applications</label>
+                                    <textarea class="form-control" rows="3" th:field="*{applicationsText}"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Measurement method</label>
+                                    <textarea class="form-control" rows="3" th:field="*{measurementMethodText}"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Characterization</label>
+                                    <textarea class="form-control" rows="3" th:field="*{characterizationText}"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Uncertainty explanation</label>
+                                    <textarea class="form-control" rows="3" th:field="*{uncertaintyExplanation}"></textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Uncertainty equation</label>
+                                    <input class="form-control" th:field="*{uncertaintyEquationText}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Traceability</label>
+                                    <input class="form-control" th:field="*{traceabilityText}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Manufacturing</label>
+                                    <textarea class="form-control" rows="3" th:field="*{manufacturingText}"></textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Instructions for use</label>
+                                    <textarea class="form-control" rows="3" th:field="*{instructionsText}"></textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Marking</label>
+                                    <textarea class="form-control" rows="3" th:field="*{markingText}"></textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Storage</label>
+                                    <textarea class="form-control" rows="3" th:field="*{storageText}"></textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">General comments</label>
+                                    <textarea class="form-control" rows="3" th:field="*{generalCommentsText}"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card card-section">
+                        <div class="card-header bg-white border-0 p-4 pb-0">
+                            <h2 class="h4 fw-bold mb-1">Technical tables</h2>
+                            <p class="text-muted mb-0">Use HRBW-compatible table data only.</p>
+                        </div>
+                        <div class="card-body p-4">
+                            <h3 class="h6 fw-bold text-uppercase text-muted mb-3">Physical specifications</h3>
+                            <div class="table-responsive mb-4">
+                                <table class="table table-sm align-middle">
+                                    <thead>
+                                    <tr>
+                                        <th>Parameter</th>
+                                        <th>ASTM requirement</th>
+                                        <th>ISO/IS requirement</th>
+                                        <th>Actual observed value</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="row, stat : *{physicalSpecifications}">
+                                        <td><input class="form-control form-control-sm" th:field="*{physicalSpecifications[__${stat.index}__].parameter}"></td>
+                                        <td><input class="form-control form-control-sm" th:field="*{physicalSpecifications[__${stat.index}__].astmRequirement}"></td>
+                                        <td><input class="form-control form-control-sm" th:field="*{physicalSpecifications[__${stat.index}__].isoIsRequirement}"></td>
+                                        <td><input class="form-control form-control-sm" th:field="*{physicalSpecifications[__${stat.index}__].actualObservedValue}"></td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <h3 class="h6 fw-bold text-uppercase text-muted mb-3">Testing cycles</h3>
+                            <div class="table-responsive mb-4">
+                                <table class="table table-sm align-middle">
+                                    <thead>
+                                    <tr>
+                                        <th>Test cycle</th>
+                                        <th>Tolerance</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="row, stat : *{testingCycles}">
+                                        <td><input class="form-control form-control-sm" th:field="*{testingCycles[__${stat.index}__].testCycle}"></td>
+                                        <td><input class="form-control form-control-sm" th:field="*{testingCycles[__${stat.index}__].tolerance}"></td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <h3 class="h6 fw-bold text-uppercase text-muted mb-3">Repeatability measurements</h3>
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle">
+                                    <thead>
+                                    <tr>
+                                        <th>Location</th>
+                                        <th>Rockwell HRBW reading</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="row, stat : *{repeatabilityRows}">
+                                        <td><input class="form-control form-control-sm" th:field="*{repeatabilityRows[__${stat.index}__].location}"></td>
+                                        <td><input class="form-control form-control-sm" th:field="*{repeatabilityRows[__${stat.index}__].reading}"></td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card card-section">
+                        <div class="card-header bg-white border-0 p-4 pb-0">
+                            <h2 class="h4 fw-bold mb-1">Summary, organization, and signatory</h2>
+                            <p class="text-muted mb-0">Review the closing certificate content and organization metadata.</p>
+                        </div>
+                        <div class="card-body p-4">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label">Assigned value</label>
+                                    <input class="form-control" th:field="*{assignedValue}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Average value</label>
+                                    <input class="form-control" th:field="*{averageValue}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Range / repeatability</label>
+                                    <input class="form-control" th:field="*{rangeOrRepeatability}">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Uncertainty display text</label>
+                                    <input class="form-control" th:field="*{uncertaintyDisplayText}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Organization name</label>
+                                    <input class="form-control" th:field="*{organizationName}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Organization contacts</label>
+                                    <input class="form-control" th:field="*{organizationContacts}">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Organization address</label>
+                                    <textarea class="form-control" rows="2" th:field="*{organizationAddress}"></textarea>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Organization website</label>
+                                    <input class="form-control" th:field="*{organizationWebsite}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Organization email</label>
+                                    <input class="form-control" th:field="*{organizationEmail}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Accreditation body</label>
+                                    <input class="form-control" th:field="*{accreditationBody}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Accreditation number</label>
+                                    <input class="form-control" th:field="*{accreditationNumber}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Signatory name</label>
+                                    <input class="form-control" th:field="*{signatoryName}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Signatory title</label>
+                                    <input class="form-control" th:field="*{signatoryTitle}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Signatory qualification</label>
+                                    <input class="form-control" th:field="*{signatoryQualification}">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-xl-4">
+                <div class="card card-section mb-4">
+                    <div class="card-header bg-white border-0 p-4 pb-0">
+                        <h2 class="h4 fw-bold mb-1">Drafts</h2>
+                        <p class="text-muted mb-0">Saved workspace drafts appear here.</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="list-group list-group-flush" th:if="${!#lists.isEmpty(drafts)}">
+                            <div class="list-group-item px-0" th:each="draft : ${drafts}">
+                                <div class="d-flex justify-content-between gap-3">
+                                    <div>
+                                        <div class="fw-semibold" th:text="${draft.draftId}">DRAFT-001</div>
+                                        <div class="small text-muted" th:text="${draft.updatedAt}">Updated</div>
+                                    </div>
+                                    <span class="badge text-bg-light align-self-start" th:text="${draft.updatedBy}">operator</span>
+                                </div>
+                                <div class="d-flex flex-wrap gap-2 mt-3">
+                                    <a class="btn btn-sm btn-outline-primary" th:href="@{/certificates/manual/{draftId}(draftId=${draft.draftId})}">Open</a>
+                                    <form th:action="@{/certificates/manual/drafts/{draftId}/review(draftId=${draft.draftId})}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">Review</button>
+                                    </form>
+                                    <form th:action="@{/certificates/manual/drafts/{draftId}/delete(draftId=${draft.draftId})}" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="alert alert-light border mb-0" th:if="${#lists.isEmpty(drafts)}">
+                            No saved drafts yet.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-section mb-4" th:if="${reviewModel != null}">
+                    <div class="card-header bg-white border-0 p-4 pb-0">
+                        <h2 class="h4 fw-bold mb-1">Validation summary</h2>
+                        <p class="text-muted mb-0" th:text="${reviewModel.reviewResult.summary}">Summary</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="alert alert-success" th:if="${reviewModel.reviewResult.complete}">
+                            Validation passed.
+                        </div>
+                        <div class="alert alert-warning" th:if="${!reviewModel.reviewResult.complete}">
+                            Validation requires attention.
+                        </div>
+                        <div class="mb-3" th:if="${!#lists.isEmpty(reviewModel.reviewResult.missingSections)}">
+                            <div class="small text-uppercase text-muted fw-semibold mb-2">Missing sections</div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge text-bg-warning text-dark" th:each="missing : ${reviewModel.reviewResult.missingSections}" th:text="${missing}">Section</span>
+                            </div>
+                        </div>
+                        <div class="vstack gap-2" th:if="${!#lists.isEmpty(reviewModel.reviewResult.messages)}">
+                            <div class="border rounded-3 p-3 small" th:each="message : ${reviewModel.reviewResult.messages}">
+                                <div class="fw-semibold" th:text="${message.step + ' · ' + message.field}">Step</div>
+                                <div th:text="${message.message}">Message</div>
+                                <div class="text-muted text-uppercase" th:text="${message.severity}">Severity</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-section mb-4" th:if="${reviewModel != null}">
+                    <div class="card-header bg-white border-0 p-4 pb-0">
+                        <h2 class="h4 fw-bold mb-1">Report context</h2>
+                        <p class="text-muted mb-0">The assembled report context is ready for future report generation.</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="small">
+                            <div class="mb-2"><span class="text-muted">Certificate:</span> <span th:text="${reviewModel.reportContext.summary.certificateNumber}">CRM-HRBW-001</span></div>
+                            <div class="mb-2"><span class="text-muted">Serial:</span> <span th:text="${reviewModel.reportContext.summary.serialNumber}">HRBW-001</span></div>
+                            <div class="mb-2"><span class="text-muted">Template:</span> <span th:text="${reviewModel.reportContext.summary.templateCode}">HRBW</span></div>
+                            <div class="mb-2"><span class="text-muted">Assigned value:</span> <span th:text="${reviewModel.reportContext.summary.assignedValue}">90.0</span></div>
+                            <div class="mb-2"><span class="text-muted">Uncertainty:</span> <span th:text="${reviewModel.reportContext.summary.uncertainty}">0.5</span></div>
+                            <div><span class="text-muted">Signatory:</span> <span th:text="${reviewModel.reportContext.signatoryInformation.name}">Dr. Ada</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card card-section" th:if="${reviewModel != null}">
+                    <div class="card-header bg-white border-0 p-4 pb-0">
+                        <h2 class="h4 fw-bold mb-1">Rendered sections</h2>
+                        <p class="text-muted mb-0">Renderer output is composed through the existing section pipeline.</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="vstack gap-3">
+                            <div class="border rounded-3 p-3" th:each="section : ${reviewModel.renderedSections}">
+                                <div class="d-flex justify-content-between gap-3 mb-2">
+                                    <div class="fw-semibold" th:text="${section.sectionName}">Section</div>
+                                    <span class="badge text-bg-light" th:text="${section.renderType}">PARAGRAPH</span>
+                                </div>
+                                <div class="small text-muted mb-2" th:text="${section.sectionCode}">SECTION_CODE</div>
+                                <div class="small" th:each="block : ${section.blocks}" th:text="${block.textContent}">Block text</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</th:block>
+<th:block th:fragment="scripts"></th:block>
+</html>

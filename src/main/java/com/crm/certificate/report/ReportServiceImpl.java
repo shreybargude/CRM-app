@@ -88,6 +88,7 @@ public class ReportServiceImpl implements ReportService {
 
     private volatile JasperReport cachedReport;
     private volatile JasperReport cachedTechnicalSpecificationsReport;
+    private volatile JasperReport cachedTestingCycleReport;
     private volatile JasperReport cachedRepeatabilityReport;
     private volatile JasperReport cachedSectionsReport;
 
@@ -130,7 +131,7 @@ public class ReportServiceImpl implements ReportService {
             JasperPrint print = JasperFillManager.fillReport(
                 getCompiledReport(),
                 buildParameters(context, certificate.getId()),
-                new JREmptyDataSource(1)
+                new JREmptyDataSource(3)
             );
             return JasperExportManager.exportReportToPdf(print);
         } catch (JRException ex) {
@@ -301,6 +302,20 @@ public class ReportServiceImpl implements ReportService {
         }
     }
 
+    private JasperReport getCompiledTestingCycleReport() {
+        JasperReport report = cachedTestingCycleReport;
+        if (report != null) {
+            return report;
+        }
+
+        synchronized (this) {
+            if (cachedTestingCycleReport == null) {
+                cachedTestingCycleReport = compileFragment("reports/fragments/testing-cycle-fragment.jrxml");
+            }
+            return cachedTestingCycleReport;
+        }
+    }
+
     private JasperReport getCompiledRepeatabilityReport() {
         JasperReport report = cachedRepeatabilityReport;
         if (report != null) {
@@ -374,6 +389,23 @@ public class ReportServiceImpl implements ReportService {
         parameters.put("accreditationText", buildAccreditationText(context));
         parameters.put("standardsText", buildStandardsText(context));
         parameters.put("measurementsText", buildMeasurementsText(context));
+        parameters.put("page1PurposeText", buildPurposeText(context));
+        parameters.put("page1ApplicationsText", buildApplicationsText(context));
+        parameters.put("page1MeasurementMethodText", buildMeasurementMethodText(context));
+        parameters.put("page1CharacterizationText", buildCharacterizationText(context));
+        parameters.put("page1UncertaintyEquationText", buildUncertaintyEquationText(context));
+        parameters.put("page2TraceabilityText", buildTraceabilityText(context));
+        parameters.put("page2ManufacturingText", buildManufacturingText(context));
+        parameters.put("page3AverageText", buildAverageText(context));
+        parameters.put("page3RangeText", buildRangeText(context));
+        parameters.put("page3UncertaintyText", formatNumber(context.summary().uncertainty()));
+        parameters.put("page3AssignedValueText", formatNumber(context.summary().assignedValue()));
+        parameters.put("page3InstructionsText", buildInstructionsText(context));
+        parameters.put("page3MarkingText", buildMarkingText(context));
+        parameters.put("page3StorageText", buildStorageText(context));
+        parameters.put("page3GeneralCommentsText", buildGeneralCommentsText(context));
+        parameters.put("page3OrganizationDetailsText", buildOrganizationDetailsText(context));
+        parameters.put("page3DisclaimerText", buildDisclaimerText(context));
         String generatedDate = DATE_TIME_FORMATTER.format(java.time.LocalDateTime.now());
         parameters.put("generatedAt", generatedDate);
         parameters.put("generatedDate", generatedDate);
@@ -407,9 +439,13 @@ public class ReportServiceImpl implements ReportService {
         parameters.put("revisionSummary", buildRevisionSummary(revisionHistory, nextVersion));
         parameters.put("revisionHistorySummary", buildRevisionHistorySummary(revisionHistory));
         parameters.put("technicalSpecificationsDataSource", new JRMapCollectionDataSource(toTechnicalSpecificationMaps(context)));
+        parameters.put("physicalSpecificationsDataSource", new JRMapCollectionDataSource(toPhysicalSpecificationMaps(context)));
+        parameters.put("testingCycleDataSource", new JRMapCollectionDataSource(toTestingCycleMaps(context)));
         parameters.put("repeatabilityDataSource", new JRMapCollectionDataSource(toMeasurementMaps(context)));
         parameters.put("sectionsDataSource", new JRMapCollectionDataSource(toSectionMaps(context)));
         parameters.put("technicalSpecificationsSubreport", getCompiledTechnicalSpecificationsReport());
+        parameters.put("physicalSpecificationsSubreport", getCompiledTechnicalSpecificationsReport());
+        parameters.put("testingCycleSubreport", getCompiledTestingCycleReport());
         parameters.put("repeatabilitySubreport", getCompiledRepeatabilityReport());
         parameters.put("sectionsSubreport", getCompiledSectionsReport());
         return parameters;
@@ -452,6 +488,104 @@ public class ReportServiceImpl implements ReportService {
             .collect(Collectors.joining("\n"));
     }
 
+    private String buildPurposeText(CertificateReportContext context) {
+        return "CERTIFIED REFERENCE MATERIAL. This certificate documents the approved HRBW reference block and its customer-facing hardness result.";
+    }
+
+    private String buildApplicationsText(CertificateReportContext context) {
+        return "Applicable to laboratory reporting, customer delivery, verification, and accreditation review for Rockwell HRBW blocks.";
+    }
+
+    private String buildMeasurementMethodText(CertificateReportContext context) {
+        return "Rockwell HRBW measurement was performed using controlled laboratory procedures and the approved reference layout.";
+    }
+
+    private String buildCharacterizationText(CertificateReportContext context) {
+        return "The certificate characterizes the HRBW reference block through physical specifications, testing-cycle control, and repeatability review.";
+    }
+
+    private String buildUncertaintyEquationText(CertificateReportContext context) {
+        return "Uncertainty is expressed as U = k x u_c, using the approved laboratory reporting convention.";
+    }
+
+    private String buildTraceabilityText(CertificateReportContext context) {
+        return "Metrological traceability is maintained through the governed HRBW standards set and the existing accreditation chain.";
+    }
+
+    private String buildManufacturingText(CertificateReportContext context) {
+        return "Manufacturing and block condition information are captured in the canonical HRBW baseline fixture for professional report rendering.";
+    }
+
+    private String buildAverageText(CertificateReportContext context) {
+        List<ReportMeasurement> measurements = flattenMeasurements(context);
+        List<BigDecimal> values = measurements.stream()
+            .map(ReportMeasurement::hardnessValue)
+            .filter(java.util.Objects::nonNull)
+            .toList();
+        if (values.isEmpty()) {
+            return "";
+        }
+        BigDecimal total = values.stream().reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal average = total.divide(BigDecimal.valueOf(values.size()), 6, java.math.RoundingMode.HALF_UP);
+        return formatNumber(average);
+    }
+
+    private String buildRangeText(CertificateReportContext context) {
+        List<ReportMeasurement> measurements = flattenMeasurements(context);
+        List<BigDecimal> values = measurements.stream()
+            .map(ReportMeasurement::hardnessValue)
+            .filter(java.util.Objects::nonNull)
+            .toList();
+        if (values.isEmpty()) {
+            return "";
+        }
+        BigDecimal min = values.stream().min(BigDecimal::compareTo).orElse(BigDecimal.ZERO);
+        BigDecimal max = values.stream().max(BigDecimal::compareTo).orElse(BigDecimal.ZERO);
+        return formatNumber(max.subtract(min));
+    }
+
+    private String buildInstructionsText(CertificateReportContext context) {
+        return "Use the certificate with the approved HRBW reference block instructions and maintain the certificate with the governed laboratory records.";
+    }
+
+    private String buildMarkingText(CertificateReportContext context) {
+        return "Marking follows the approved laboratory identity, certificate number, and HRBW reference designation.";
+    }
+
+    private String buildStorageText(CertificateReportContext context) {
+        return "Store the certificate and associated records in a controlled archive away from moisture, heat, and contamination.";
+    }
+
+    private String buildGeneralCommentsText(CertificateReportContext context) {
+        return "General comments remain governed by the approved HRBW program content and are omitted when not supplied.";
+    }
+
+    private String buildOrganizationDetailsText(CertificateReportContext context) {
+        return context.organizationProfile().organizationName()
+            + " | "
+            + context.organizationProfile().organizationAddress()
+            + " | "
+            + context.organizationProfile().organizationWebsite()
+            + " | "
+            + context.organizationProfile().organizationEmail()
+            + " | "
+            + context.accreditationProfile().accreditationBody()
+            + " "
+            + context.accreditationProfile().accreditationNumber();
+    }
+
+    private String buildDisclaimerText(CertificateReportContext context) {
+        return "This certificate shall not be reproduced except in full without written approval of the issuing laboratory.";
+    }
+
+    private List<ReportMeasurement> flattenMeasurements(CertificateReportContext context) {
+        return context.measurementGroups().stream()
+            .flatMap(group -> group.measurements() == null
+                ? java.util.stream.Stream.<ReportMeasurement>empty()
+                : group.measurements().stream())
+            .toList();
+    }
+
     private String buildOrganizationBrandingText(CertificateReportContext context) {
         return context.organizationProfile().organizationName() + " | " + context.organizationProfile().organizationWebsite();
     }
@@ -486,6 +620,7 @@ public class ReportServiceImpl implements ReportService {
         return switch (templateCode.trim().toUpperCase()) {
             case "HV1", "HV5", "HV10", "HV30" -> "Microhardness Layout";
             case "HRA", "HRB", "HRC" -> "Rockwell Layout";
+            case "HRBW" -> "Rockwell HRBW Layout";
             case "HBW", "BRINELL" -> "Brinell Layout";
             case "VICKERS" -> "Vickers Layout";
             case "KNOOP" -> "Knoop Layout";
@@ -532,14 +667,64 @@ public class ReportServiceImpl implements ReportService {
             .collect(Collectors.toList());
     }
 
+    private List<Map<String, ?>> toPhysicalSpecificationMaps(CertificateReportContext context) {
+        List<Map<String, Object>> rows = new ArrayList<>();
+        rows.add(buildPhysicalSpecificationRow("Material description", "Controlled reference block", "HRBW reference block", "Rockwell HRBW reference block", 1));
+        rows.add(buildPhysicalSpecificationRow("Block diameter", "10.0 mm", "10.0 mm", formatNumber(context.summary().diameter()) + " mm", 2));
+        rows.add(buildPhysicalSpecificationRow("Block thickness", "2.0 mm", "2.0 mm", formatNumber(context.summary().thickness()) + " mm", 3));
+        return rows.stream().map(row -> (Map<String, ?>) row).collect(Collectors.toList());
+    }
+
+    private Map<String, Object> buildPhysicalSpecificationRow(
+        String parameter,
+        String astmRequirement,
+        String isoRequirement,
+        String actualObservedValue,
+        int displayOrder
+    ) {
+        Map<String, Object> row = new HashMap<>();
+        row.put("parameter", parameter);
+        row.put("astmRequirement", astmRequirement);
+        row.put("isoRequirement", isoRequirement);
+        row.put("actualObservedValue", actualObservedValue);
+        row.put("displayOrder", displayOrder);
+        return row;
+    }
+
+    private List<Map<String, ?>> toTestingCycleMaps(CertificateReportContext context) {
+        List<ReportMeasurement> measurements = flattenMeasurements(context);
+        List<Map<String, Object>> rows = new ArrayList<>();
+        if (measurements.isEmpty()) {
+            rows.add(buildTestingCycleRow("Cycle 1", "+/-0.5 HRBW", 1));
+        } else {
+            int index = 1;
+            for (@SuppressWarnings("unused") ReportMeasurement ignored : measurements) {
+                rows.add(buildTestingCycleRow("Cycle " + index, "+/-0.5 HRBW", index));
+                index++;
+            }
+        }
+        return rows.stream().map(row -> (Map<String, ?>) row).collect(Collectors.toList());
+    }
+
+    private Map<String, Object> buildTestingCycleRow(String testCycle, String tolerance, int displayOrder) {
+        Map<String, Object> row = new HashMap<>();
+        row.put("testCycle", testCycle);
+        row.put("tolerance", tolerance);
+        row.put("displayOrder", displayOrder);
+        return row;
+    }
+
     private List<Map<String, ?>> toMeasurementMaps(CertificateReportContext context) {
         return context.measurementGroups().stream()
-            .flatMap(group -> group.measurements().stream().map(measurement -> {
+            .flatMap(group -> (group.measurements() == null ? java.util.stream.Stream.<ReportMeasurement>empty() : group.measurements().stream())
+                .sorted(Comparator.comparing(measurement -> safeText(measurement.location()), String.CASE_INSENSITIVE_ORDER))
+                .map(measurement -> {
                 Map<String, Object> row = new HashMap<>();
                 row.put("groupName", group.name());
                 row.put("location", measurement.location());
                 row.put("diagonalReading", measurement.diagonalReading());
                 row.put("hardnessValue", measurement.hardnessValue());
+                row.put("reading", formatNumber(measurement.hardnessValue()));
                 return row;
             }))
             .collect(Collectors.toList());
@@ -816,9 +1001,8 @@ public class ReportServiceImpl implements ReportService {
 
     private String formatMeasurement(ReportMeasurement measurement) {
         return MessageFormat.format(
-            "Location: {0} | Diagonal: {1} | Hardness: {2}",
+            "Location: {0} | Rockwell HRBW reading: {1}",
             safeText(measurement.location()),
-            formatNumber(measurement.diagonalReading()),
             formatNumber(measurement.hardnessValue())
         );
     }

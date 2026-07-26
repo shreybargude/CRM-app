@@ -12,6 +12,9 @@
         <a class="nav-link" th:href="@{/certificates/create}" th:classappend="${activeSection == 'create'} ? ' active' : ''">
             Create Certificate
         </a>
+        <a class="nav-link" th:href="@{/certificates/manual}" th:classappend="${activeSection == 'manual-workspace'} ? ' active' : ''">
+            Manual Workspace
+        </a>
         <a class="nav-link" th:href="@{/certificates}" th:classappend="${activeSection == 'search'} ? ' active' : ''">
             Search Certificates
         </a>

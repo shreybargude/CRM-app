@@ -1,10 +1,10 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
               name="certificate-template-v2"
               pageWidth="595"
-              pageHeight="1080"
+              pageHeight="842"
               columnWidth="535"
               leftMargin="30"
               rightMargin="30"
@@ -62,9 +62,30 @@
     <parameter name="technicalSpecificationsSubreport" class="net.sf.jasperreports.engine.JasperReport"/>
     <parameter name="repeatabilitySubreport" class="net.sf.jasperreports.engine.JasperReport"/>
     <parameter name="sectionsSubreport" class="net.sf.jasperreports.engine.JasperReport"/>
+    <parameter name="physicalSpecificationsSubreport" class="net.sf.jasperreports.engine.JasperReport"/>
+    <parameter name="testingCycleSubreport" class="net.sf.jasperreports.engine.JasperReport"/>
     <parameter name="technicalSpecificationsDataSource" class="net.sf.jasperreports.engine.JRDataSource"/>
+    <parameter name="physicalSpecificationsDataSource" class="net.sf.jasperreports.engine.JRDataSource"/>
+    <parameter name="testingCycleDataSource" class="net.sf.jasperreports.engine.JRDataSource"/>
     <parameter name="repeatabilityDataSource" class="net.sf.jasperreports.engine.JRDataSource"/>
     <parameter name="sectionsDataSource" class="net.sf.jasperreports.engine.JRDataSource"/>
+    <parameter name="page1PurposeText" class="java.lang.String"/>
+    <parameter name="page1ApplicationsText" class="java.lang.String"/>
+    <parameter name="page1MeasurementMethodText" class="java.lang.String"/>
+    <parameter name="page1CharacterizationText" class="java.lang.String"/>
+    <parameter name="page1UncertaintyEquationText" class="java.lang.String"/>
+    <parameter name="page2TraceabilityText" class="java.lang.String"/>
+    <parameter name="page2ManufacturingText" class="java.lang.String"/>
+    <parameter name="page3AverageText" class="java.lang.String"/>
+    <parameter name="page3RangeText" class="java.lang.String"/>
+    <parameter name="page3UncertaintyText" class="java.lang.String"/>
+    <parameter name="page3AssignedValueText" class="java.lang.String"/>
+    <parameter name="page3InstructionsText" class="java.lang.String"/>
+    <parameter name="page3MarkingText" class="java.lang.String"/>
+    <parameter name="page3StorageText" class="java.lang.String"/>
+    <parameter name="page3GeneralCommentsText" class="java.lang.String"/>
+    <parameter name="page3OrganizationDetailsText" class="java.lang.String"/>
+    <parameter name="page3DisclaimerText" class="java.lang.String"/>
     <background>
         <band height="790">
             <textField isBlankWhenNull="true">
@@ -77,15 +98,12 @@
         </band>
     </background>
     <title>
-        <band height="168" splitType="Stretch">
+        <band height="156" splitType="Stretch">
             <frame>
-                <reportElement x="0" y="0" width="535" height="168" mode="Opaque" backcolor="#FFFFFF" uuid="0dba5fd5-0bbd-4ab7-a7d1-2c5dcb5a0c11"/>
+                <reportElement x="0" y="0" width="535" height="156" mode="Opaque" backcolor="#FFFFFF" uuid="0dba5fd5-0bbd-4ab7-a7d1-2c5dcb5a0c11"/>
                 <box>
                     <pen lineWidth="0.6" lineColor="#D7E4DE"/>
                 </box>
-                <line>
-                    <reportElement x="0" y="0" width="535" height="1" forecolor="#173E32" uuid="0dba5fd5-0bbd-4ab7-a7d1-2c5dcb5a0c12"/>
-                </line>
                 <image scaleImage="RetainShape" onErrorType="Blank">
                     <reportElement x="18" y="16" width="118" height="34" uuid="0dba5fd5-0bbd-4ab7-a7d1-2c5dcb5a0c13"/>
                     <imageExpression><![CDATA[$P{logoPath}]]></imageExpression>
@@ -122,513 +140,442 @@
                     </textElement>
                     <textFieldExpression><![CDATA[$P{organizationBrandingText}]]></textFieldExpression>
                 </textField>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="1" y="1" width="1" height="1" forecolor="#FFFFFF" uuid="0dba5fd5-0bbd-4ab7-a7d1-2c5dcb5a0c19"/>
-                    <textElement>
-                        <font size="1"/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{templateCode}]]></textFieldExpression>
-                </textField>
             </frame>
         </band>
     </title>
     <detail>
-        <band height="760" splitType="Stretch">
+        <band height="560" splitType="Stretch">
             <frame>
-                <reportElement x="0" y="0" width="535" height="162" mode="Opaque" backcolor="#F7FAF8" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef31"/>
+                <reportElement x="0" y="0" width="535" height="556" mode="Opaque" backcolor="#FFFFFF">
+                    <printWhenExpression><![CDATA[$V{REPORT_COUNT}.intValue() == 1]]></printWhenExpression>
+                </reportElement>
                 <box>
                     <pen lineWidth="0.5" lineColor="#D2E1DA"/>
                 </box>
                 <staticText>
-                    <reportElement x="16" y="12" width="240" height="16" style="SectionHeading" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef32"/>
-                    <textElement>
-                        <font/>
+                    <reportElement x="16" y="0" width="503" height="10" style="ReportTitle"/>
+                    <textElement textAlignment="Center">
+                        <font size="8"/>
                     </textElement>
-                    <text><![CDATA[Certificate Information]]></text>
+                    <text><![CDATA[CERTIFIED REFERENCE MATERIAL]]></text>
                 </staticText>
-                <staticText>
-                    <reportElement x="16" y="34" width="90" height="10" style="MetadataLabel" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef33"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Certificate No.]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="16" y="46" width="242" height="14" style="MetadataValue" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef34"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{certificateNumber}]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="277" y="34" width="90" height="10" style="MetadataLabel" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef35"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Serial No.]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="277" y="46" width="242" height="14" style="MetadataValue" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef36"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{serialNumber}]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="16" y="68" width="90" height="10" style="MetadataLabel" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef37"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Issue Date]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="16" y="80" width="242" height="14" style="MetadataValue" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef38"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{issueDate}]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="277" y="68" width="90" height="10" style="MetadataLabel" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef39"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Certificate Type]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="277" y="80" width="242" height="14" style="MetadataValue" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef40"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{certificateType}]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="16" y="102" width="90" height="10" style="MetadataLabel" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef41"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Revision]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="16" y="114" width="242" height="14" style="MetadataValue" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef42"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{revisionSummary}]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="277" y="102" width="90" height="10" style="MetadataLabel" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef43"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Status]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="277" y="114" width="242" height="14" style="MetadataValue" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef44"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{status}]]></textFieldExpression>
-                </textField>
                 <frame>
-                    <reportElement x="16" y="130" width="503" height="24" mode="Opaque" backcolor="#EDF4EF" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef45"/>
+                    <reportElement x="0" y="0" width="535" height="150" mode="Opaque" backcolor="#F7FAF8"/>
                     <box>
-                        <pen lineWidth="0.4" lineColor="#C2D3CA"/>
+                        <pen lineWidth="0.5" lineColor="#D2E1DA"/>
                     </box>
                     <staticText>
-                        <reportElement x="10" y="3" width="120" height="8" style="MetadataLabel" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef46"/>
+                        <reportElement x="16" y="12" width="240" height="16" style="SectionHeading"/>
                         <textElement>
                             <font/>
                         </textElement>
-                        <text><![CDATA[Assigned Value]]></text>
+                        <text><![CDATA[Certificate Information]]></text>
+                    </staticText>
+                    <staticText>
+                        <reportElement x="16" y="36" width="90" height="10" style="MetadataLabel"/>
+                        <textElement><font/></textElement>
+                        <text><![CDATA[Certificate No.]]></text>
                     </staticText>
                     <textField isBlankWhenNull="true">
-                        <reportElement x="10" y="11" width="120" height="10" style="MetadataValue" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef47"/>
-                        <textElement>
-                            <font/>
-                        </textElement>
-                        <textFieldExpression><![CDATA[$P{assignedValue}]]></textFieldExpression>
+                        <reportElement x="16" y="48" width="242" height="14" style="MetadataValue"/>
+                        <textElement><font/></textElement>
+                        <textFieldExpression><![CDATA[$P{certificateNumber}]]></textFieldExpression>
                     </textField>
                     <staticText>
-                        <reportElement x="135" y="3" width="120" height="8" style="MetadataLabel" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef48"/>
-                        <textElement>
-                            <font/>
-                        </textElement>
-                        <text><![CDATA[Expanded Uncertainty]]></text>
+                        <reportElement x="277" y="36" width="90" height="10" style="MetadataLabel"/>
+                        <textElement><font/></textElement>
+                        <text><![CDATA[Serial No.]]></text>
                     </staticText>
                     <textField isBlankWhenNull="true">
-                        <reportElement x="135" y="11" width="120" height="10" style="MetadataValue" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef49"/>
-                        <textElement>
-                            <font/>
-                        </textElement>
-                        <textFieldExpression><![CDATA[$P{uncertainty}]]></textFieldExpression>
+                        <reportElement x="277" y="48" width="242" height="14" style="MetadataValue"/>
+                        <textElement><font/></textElement>
+                        <textFieldExpression><![CDATA[$P{serialNumber}]]></textFieldExpression>
                     </textField>
                     <staticText>
-                        <reportElement x="260" y="3" width="115" height="8" style="MetadataLabel" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef50"/>
-                        <textElement>
-                            <font/>
-                        </textElement>
-                        <text><![CDATA[Coverage Factor]]></text>
+                        <reportElement x="16" y="70" width="90" height="10" style="MetadataLabel"/>
+                        <textElement><font/></textElement>
+                        <text><![CDATA[Issue Date]]></text>
                     </staticText>
                     <textField isBlankWhenNull="true">
-                        <reportElement x="260" y="11" width="115" height="10" style="MetadataValue" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef51"/>
-                        <textElement>
-                            <font/>
-                        </textElement>
-                        <textFieldExpression><![CDATA[""]]></textFieldExpression>
+                        <reportElement x="16" y="82" width="242" height="14" style="MetadataValue"/>
+                        <textElement><font/></textElement>
+                        <textFieldExpression><![CDATA[$P{issueDate}]]></textFieldExpression>
                     </textField>
                     <staticText>
-                        <reportElement x="385" y="3" width="108" height="8" style="MetadataLabel" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef52"/>
-                        <textElement>
-                            <font/>
-                        </textElement>
-                        <text><![CDATA[Confidence Level]]></text>
+                        <reportElement x="277" y="70" width="90" height="10" style="MetadataLabel"/>
+                        <textElement><font/></textElement>
+                        <text><![CDATA[Certificate Type]]></text>
                     </staticText>
                     <textField isBlankWhenNull="true">
-                        <reportElement x="385" y="11" width="108" height="10" style="MetadataValue" uuid="1a35f1e2-7f79-4f37-bb68-0b7b1df5ef53"/>
-                        <textElement>
-                            <font/>
-                        </textElement>
-                        <textFieldExpression><![CDATA[""]]></textFieldExpression>
+                        <reportElement x="277" y="82" width="242" height="14" style="MetadataValue"/>
+                        <textElement><font/></textElement>
+                        <textFieldExpression><![CDATA[$P{certificateType}]]></textFieldExpression>
+                    </textField>
+                    <staticText>
+                        <reportElement x="16" y="104" width="90" height="10" style="MetadataLabel"/>
+                        <textElement><font/></textElement>
+                        <text><![CDATA[Revision]]></text>
+                    </staticText>
+                    <textField isBlankWhenNull="true">
+                        <reportElement x="16" y="116" width="242" height="14" style="MetadataValue"/>
+                        <textElement><font/></textElement>
+                        <textFieldExpression><![CDATA[$P{revisionSummary}]]></textFieldExpression>
+                    </textField>
+                    <staticText>
+                        <reportElement x="277" y="104" width="90" height="10" style="MetadataLabel"/>
+                        <textElement><font/></textElement>
+                        <text><![CDATA[Status]]></text>
+                    </staticText>
+                    <textField isBlankWhenNull="true">
+                        <reportElement x="277" y="116" width="242" height="14" style="MetadataValue"/>
+                        <textElement><font/></textElement>
+                        <textFieldExpression><![CDATA[$P{status}]]></textFieldExpression>
                     </textField>
                 </frame>
-            </frame>
-
-            <frame>
-                <reportElement x="0" y="160" width="535" height="150" mode="Opaque" backcolor="#FFFFFF" uuid="2b45d2f3-8f8a-4c37-ab38-1c7b2e0fee31"/>
-                <box>
-                    <pen lineWidth="0.5" lineColor="#D2E1DA"/>
-                </box>
                 <frame>
-                    <reportElement x="16" y="12" width="503" height="34" mode="Opaque" backcolor="#FFFFFF" uuid="2b45d2f3-8f8a-4c37-ab38-1c7b2e0fee32"/>
+                    <reportElement x="0" y="164" width="535" height="158" mode="Opaque" backcolor="#FFFFFF"/>
                     <box>
                         <pen lineWidth="0.4" lineColor="#D7E4DE"/>
                     </box>
                     <staticText>
-                        <reportElement x="0" y="0" width="503" height="14" mode="Opaque" backcolor="#EEF3EF" style="SectionHeading" uuid="2b45d2f3-8f8a-4c37-ab38-1c7b2e0fee33"/>
-                        <textElement textAlignment="Left" verticalAlignment="Middle">
-                            <font/>
-                        </textElement>
+                        <reportElement x="16" y="10" width="503" height="14" style="SectionHeading"/>
+                        <textElement/>
                         <text><![CDATA[Purpose]]></text>
                     </staticText>
                     <textField isStretchWithOverflow="true" isBlankWhenNull="true">
-                        <reportElement x="10" y="18" width="483" height="12" style="BodyText" uuid="2b45d2f3-8f8a-4c37-ab38-1c7b2e0fee34"/>
-                        <textElement>
-                            <font/>
-                        </textElement>
-                        <textFieldExpression><![CDATA[$P{certificateTypeLayoutLabel}]]></textFieldExpression>
+                        <reportElement x="16" y="28" width="503" height="18" style="BodyText"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page1PurposeText}]]></textFieldExpression>
                     </textField>
-                </frame>
-                <frame>
-                    <reportElement x="16" y="52" width="503" height="34" mode="Opaque" backcolor="#FFFFFF" uuid="2b45d2f3-8f8a-4c37-ab38-1c7b2e0fee35"/>
-                    <box>
-                        <pen lineWidth="0.4" lineColor="#D7E4DE"/>
-                    </box>
                     <staticText>
-                        <reportElement x="0" y="0" width="503" height="14" mode="Opaque" backcolor="#EEF3EF" style="SectionHeading" uuid="2b45d2f3-8f8a-4c37-ab38-1c7b2e0fee36"/>
-                        <textElement textAlignment="Left" verticalAlignment="Middle">
-                            <font/>
-                        </textElement>
-                        <text><![CDATA[Application]]></text>
+                        <reportElement x="16" y="52" width="503" height="14" style="SectionHeading"/>
+                        <textElement/>
+                        <text><![CDATA[Applications]]></text>
                     </staticText>
                     <textField isStretchWithOverflow="true" isBlankWhenNull="true">
-                        <reportElement x="10" y="18" width="483" height="12" style="BodyText" uuid="2b45d2f3-8f8a-4c37-ab38-1c7b2e0fee37"/>
-                        <textElement>
-                            <font/>
-                        </textElement>
-                        <textFieldExpression><![CDATA[$P{standardsText}]]></textFieldExpression>
+                        <reportElement x="16" y="70" width="503" height="18" style="BodyText"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page1ApplicationsText}]]></textFieldExpression>
                     </textField>
-                </frame>
-                <frame>
-                    <reportElement x="16" y="92" width="503" height="48" mode="Opaque" backcolor="#FFFFFF" uuid="2b45d2f3-8f8a-4c37-ab38-1c7b2e0fee38"/>
-                    <box>
-                        <pen lineWidth="0.4" lineColor="#D7E4DE"/>
-                    </box>
                     <staticText>
-                        <reportElement x="0" y="0" width="503" height="14" mode="Opaque" backcolor="#EEF3EF" style="SectionHeading" uuid="2b45d2f3-8f8a-4c37-ab38-1c7b2e0fee39"/>
-                        <textElement textAlignment="Left" verticalAlignment="Middle">
-                            <font/>
-                        </textElement>
+                        <reportElement x="16" y="94" width="503" height="14" style="SectionHeading"/>
+                        <textElement/>
                         <text><![CDATA[Measurement Method]]></text>
                     </staticText>
                     <textField isStretchWithOverflow="true" isBlankWhenNull="true">
-                        <reportElement x="10" y="18" width="483" height="22" style="BodyText" uuid="2b45d2f3-8f8a-4c37-ab38-1c7b2e0fee3a"/>
-                        <textElement>
-                            <font/>
-                        </textElement>
+                        <reportElement x="16" y="112" width="503" height="18" style="BodyText"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page1MeasurementMethodText}]]></textFieldExpression>
+                    </textField>
+                </frame>
+                <frame>
+                    <reportElement x="0" y="330" width="535" height="210" mode="Opaque" backcolor="#FFFFFF"/>
+                    <box>
+                        <pen lineWidth="0.4" lineColor="#D7E4DE"/>
+                    </box>
+                    <staticText>
+                        <reportElement x="16" y="10" width="503" height="14" style="SectionHeading"/>
+                        <textElement/>
+                        <text><![CDATA[Characterization]]></text>
+                    </staticText>
+                    <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                        <reportElement x="16" y="28" width="503" height="26" style="BodyText"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page1CharacterizationText}]]></textFieldExpression>
+                    </textField>
+                    <staticText>
+                        <reportElement x="16" y="60" width="503" height="14" style="SectionHeading"/>
+                        <textElement/>
+                        <text><![CDATA[Uncertainty Equation]]></text>
+                    </staticText>
+                    <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                        <reportElement x="16" y="78" width="503" height="26" style="BodyText"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page1UncertaintyEquationText}]]></textFieldExpression>
+                    </textField>
+                    <staticText>
+                        <reportElement x="16" y="112" width="503" height="14" style="SectionHeading"/>
+                        <textElement/>
+                        <text><![CDATA[HRBW Baseline Note]]></text>
+                    </staticText>
+                    <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                        <reportElement x="16" y="130" width="503" height="58" style="BodyText"/>
+                        <textElement/>
                         <textFieldExpression><![CDATA[$P{measurementsText}]]></textFieldExpression>
                     </textField>
                 </frame>
             </frame>
 
             <frame>
-                <reportElement x="0" y="318" width="535" height="180" mode="Opaque" backcolor="#FFFFFF" uuid="44444444-4444-4444-4444-444444444441"/>
+                <reportElement x="0" y="0" width="535" height="556" mode="Opaque" backcolor="#FFFFFF">
+                    <printWhenExpression><![CDATA[$V{REPORT_COUNT}.intValue() == 2]]></printWhenExpression>
+                </reportElement>
                 <box>
                     <pen lineWidth="0.5" lineColor="#D2E1DA"/>
                 </box>
+                <frame>
+                    <reportElement x="0" y="0" width="535" height="84" mode="Opaque" backcolor="#F7FAF8"/>
+                    <box>
+                        <pen lineWidth="0.4" lineColor="#D7E4DE"/>
+                    </box>
+                    <staticText>
+                        <reportElement x="16" y="10" width="503" height="14" style="SectionHeading"/>
+                        <textElement/>
+                        <text><![CDATA[Metrological Traceability]]></text>
+                    </staticText>
+                    <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                        <reportElement x="16" y="28" width="503" height="38" style="BodyText"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page2TraceabilityText}]]></textFieldExpression>
+                    </textField>
+                </frame>
+                <frame>
+                    <reportElement x="0" y="92" width="535" height="70" mode="Opaque" backcolor="#FFFFFF"/>
+                    <box>
+                        <pen lineWidth="0.4" lineColor="#D7E4DE"/>
+                    </box>
+                    <staticText>
+                        <reportElement x="16" y="10" width="503" height="14" style="SectionHeading"/>
+                        <textElement/>
+                        <text><![CDATA[Manufacturing]]></text>
+                    </staticText>
+                    <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                        <reportElement x="16" y="28" width="503" height="24" style="BodyText"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page2ManufacturingText}]]></textFieldExpression>
+                    </textField>
+                </frame>
                 <staticText>
-                    <reportElement x="16" y="12" width="250" height="16" uuid="44444444-4444-4444-4444-444444444442"/>
-                    <textElement>
-                        <font size="11" isBold="true"/>
-                    </textElement>
-                    <text><![CDATA[Technical Specifications]]></text>
+                    <reportElement x="16" y="166" width="503" height="12" style="TableHeader"/>
+                    <textElement textAlignment="Center"/>
+                    <text><![CDATA[Parameter | ASTM requirement | ISO/IS requirement | Actual observed value]]></text>
                 </staticText>
                 <subreport>
-                    <reportElement x="16" y="34" width="503" height="108" uuid="44444444-4444-4444-4444-444444444443"/>
-                    <dataSourceExpression><![CDATA[$P{technicalSpecificationsDataSource}]]></dataSourceExpression>
-                    <subreportExpression><![CDATA[$P{technicalSpecificationsSubreport}]]></subreportExpression>
+                    <reportElement x="0" y="182" width="535" height="128"/>
+                    <dataSourceExpression><![CDATA[$P{physicalSpecificationsDataSource}]]></dataSourceExpression>
+                    <subreportExpression><![CDATA[$P{physicalSpecificationsSubreport}]]></subreportExpression>
                 </subreport>
                 <staticText>
-                    <reportElement x="16" y="148" width="250" height="16" uuid="44444444-4444-4444-4444-444444444444"/>
-                    <textElement>
-                        <font size="11" isBold="true"/>
-                    </textElement>
-                    <text><![CDATA[Report Content]]></text>
+                    <reportElement x="16" y="312" width="503" height="12" style="TableHeader"/>
+                    <textElement textAlignment="Center"/>
+                    <text><![CDATA[Test cycle | Tolerance]]></text>
                 </staticText>
                 <subreport>
-                    <reportElement x="16" y="168" width="503" height="8" uuid="44444444-4444-4444-4444-444444444445"/>
-                    <dataSourceExpression><![CDATA[$P{sectionsDataSource}]]></dataSourceExpression>
-                    <subreportExpression><![CDATA[$P{sectionsSubreport}]]></subreportExpression>
+                    <reportElement x="0" y="320" width="535" height="104"/>
+                    <dataSourceExpression><![CDATA[$P{testingCycleDataSource}]]></dataSourceExpression>
+                    <subreportExpression><![CDATA[$P{testingCycleSubreport}]]></subreportExpression>
                 </subreport>
-            </frame>
-
-            <frame>
-                <reportElement x="0" y="506" width="535" height="116" mode="Opaque" backcolor="#FFFFFF" uuid="55555555-5555-5555-5555-555555555551"/>
-                <box>
-                    <pen lineWidth="0.5" lineColor="#D2E1DA"/>
-                </box>
                 <staticText>
-                    <reportElement x="16" y="12" width="250" height="16" uuid="55555555-5555-5555-5555-555555555552"/>
-                    <textElement>
-                        <font size="11" isBold="true"/>
-                    </textElement>
-                    <text><![CDATA[Repeatability Measurements]]></text>
+                    <reportElement x="16" y="426" width="503" height="12" style="TableHeader"/>
+                    <textElement textAlignment="Center"/>
+                    <text><![CDATA[Location | Rockwell HRBW reading]]></text>
                 </staticText>
-                <textField isStretchWithOverflow="true">
-                    <reportElement x="16" y="32" width="503" height="20" uuid="55555555-5555-5555-5555-555555555554"/>
-                    <textElement>
-                        <font size="8" isItalic="true"/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{measurementsText}]]></textFieldExpression>
-                </textField>
                 <subreport>
-                    <reportElement x="16" y="56" width="503" height="58" uuid="55555555-5555-5555-5555-555555555553"/>
+                    <reportElement x="0" y="438" width="535" height="100"/>
                     <dataSourceExpression><![CDATA[$P{repeatabilityDataSource}]]></dataSourceExpression>
                     <subreportExpression><![CDATA[$P{repeatabilitySubreport}]]></subreportExpression>
                 </subreport>
             </frame>
 
             <frame>
-                <reportElement x="0" y="630" width="260" height="108" mode="Opaque" backcolor="#F8FBF9" uuid="66666666-6666-6666-6666-666666666671"/>
+                <reportElement x="0" y="0" width="535" height="556" mode="Opaque" backcolor="#FFFFFF">
+                    <printWhenExpression><![CDATA[$V{REPORT_COUNT}.intValue() == 3]]></printWhenExpression>
+                </reportElement>
                 <box>
                     <pen lineWidth="0.5" lineColor="#D2E1DA"/>
                 </box>
-                <staticText>
-                    <reportElement x="14" y="10" width="232" height="14" style="SectionHeading" uuid="66666666-6666-6666-6666-666666666672"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[CERTIFICATE VERIFICATION]]></text>
-                </staticText>
-                <image scaleImage="RetainShape" onErrorType="Blank">
-                    <reportElement x="14" y="30" width="72" height="72" uuid="66666666-6666-6666-6666-666666666673"/>
-                    <imageExpression><![CDATA[$P{qrCodeImage}]]></imageExpression>
-                </image>
-                <staticText>
-                    <reportElement x="94" y="30" width="152" height="10" style="MetadataLabel" uuid="66666666-6666-6666-6666-666666666674"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Certificate Number]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="94" y="40" width="152" height="12" style="MetadataValue" uuid="66666666-6666-6666-6666-666666666675"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{certificateNumber}]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="94" y="54" width="152" height="10" style="MetadataLabel" uuid="66666666-6666-6666-6666-666666666676"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Verification URL]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="94" y="64" width="152" height="12" style="Caption" uuid="66666666-6666-6666-6666-666666666677"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{verificationUrl}]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="94" y="76" width="72" height="10" style="MetadataLabel" uuid="66666666-6666-6666-6666-666666666678"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Revision]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="94" y="86" width="72" height="12" style="MetadataValue" uuid="66666666-6666-6666-6666-666666666679"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{revisionSummary}]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="174" y="76" width="72" height="10" style="MetadataLabel" uuid="66666666-6666-6666-6666-66666666667a"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Issue Date]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="174" y="86" width="72" height="12" style="MetadataValue" uuid="66666666-6666-6666-6666-66666666667b"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{issueDate}]]></textFieldExpression>
-                </textField>
-            </frame>
-
-            <frame>
-                <reportElement x="275" y="630" width="260" height="108" mode="Opaque" backcolor="#F8FBF9" uuid="77777777-7777-7777-7777-777777777781"/>
-                <box>
-                    <pen lineWidth="0.5" lineColor="#D2E1DA"/>
-                </box>
-                <staticText>
-                    <reportElement x="14" y="10" width="232" height="14" style="SectionHeading" uuid="77777777-7777-7777-7777-777777777782"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[AUTHORIZED SIGNATORY]]></text>
-                </staticText>
                 <frame>
-                    <reportElement x="14" y="30" width="74" height="62" mode="Opaque" backcolor="#FFFFFF" uuid="77777777-7777-7777-7777-777777777783"/>
+                    <reportElement x="0" y="0" width="535" height="92" mode="Opaque" backcolor="#F8FBF9"/>
                     <box>
-                        <pen lineWidth="0.4" lineColor="#BFCFC6"/>
+                        <pen lineWidth="0.4" lineColor="#D7E4DE"/>
                     </box>
+                    <staticText>
+                        <reportElement x="16" y="26" width="503" height="12" style="TableHeader"/>
+                        <textElement textAlignment="Center"/>
+                        <text><![CDATA[Average | Range / Repeatability | Uncertainty | Assigned Value]]></text>
+                    </staticText>
+                    <staticText>
+                        <reportElement x="16" y="10" width="503" height="14" style="SectionHeading"/>
+                        <textElement/>
+                        <text><![CDATA[Summary Values]]></text>
+                    </staticText>
+                    <staticText>
+                        <reportElement x="16" y="30" width="122" height="10" style="SummaryLabel"/>
+                        <textElement/>
+                        <text><![CDATA[Average]]></text>
+                    </staticText>
+                    <textField isBlankWhenNull="true">
+                        <reportElement x="16" y="40" width="122" height="16" style="SummaryValue"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page3AverageText}]]></textFieldExpression>
+                    </textField>
+                    <staticText>
+                        <reportElement x="148" y="30" width="122" height="10" style="SummaryLabel"/>
+                        <textElement/>
+                        <text><![CDATA[Range / Repeatability]]></text>
+                    </staticText>
+                    <textField isBlankWhenNull="true">
+                        <reportElement x="148" y="40" width="122" height="16" style="SummaryValue"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page3RangeText}]]></textFieldExpression>
+                    </textField>
+                    <staticText>
+                        <reportElement x="280" y="30" width="122" height="10" style="SummaryLabel"/>
+                        <textElement/>
+                        <text><![CDATA[Uncertainty]]></text>
+                    </staticText>
+                    <textField isBlankWhenNull="true">
+                        <reportElement x="280" y="40" width="122" height="16" style="SummaryValue"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page3UncertaintyText}]]></textFieldExpression>
+                    </textField>
+                    <staticText>
+                        <reportElement x="412" y="30" width="107" height="10" style="SummaryLabel"/>
+                        <textElement/>
+                        <text><![CDATA[Assigned Value]]></text>
+                    </staticText>
+                    <textField isBlankWhenNull="true">
+                        <reportElement x="412" y="40" width="107" height="16" style="SummaryValue"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page3AssignedValueText}]]></textFieldExpression>
+                    </textField>
+                </frame>
+                <frame>
+                    <reportElement x="0" y="102" width="535" height="132" mode="Opaque" backcolor="#FFFFFF"/>
+                    <box>
+                        <pen lineWidth="0.4" lineColor="#D7E4DE"/>
+                    </box>
+                    <staticText>
+                        <reportElement x="16" y="10" width="503" height="14" style="SectionHeading"/>
+                        <textElement/>
+                        <text><![CDATA[Instructions, Marking, and Storage]]></text>
+                    </staticText>
+                    <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                        <reportElement x="16" y="28" width="503" height="26" style="BodyText"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page3InstructionsText}]]></textFieldExpression>
+                    </textField>
+                    <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                        <reportElement x="16" y="58" width="503" height="20" style="BodyText"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page3MarkingText}]]></textFieldExpression>
+                    </textField>
+                    <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                        <reportElement x="16" y="82" width="503" height="20" style="BodyText"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page3StorageText}]]></textFieldExpression>
+                    </textField>
+                    <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                        <reportElement x="16" y="106" width="503" height="18" style="Caption"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page3GeneralCommentsText}]]></textFieldExpression>
+                    </textField>
+                </frame>
+                <frame>
+                    <reportElement x="0" y="242" width="535" height="92" mode="Opaque" backcolor="#F8FBF9"/>
+                    <box>
+                        <pen lineWidth="0.4" lineColor="#D7E4DE"/>
+                    </box>
+                    <staticText>
+                        <reportElement x="16" y="10" width="503" height="14" style="SectionHeading"/>
+                        <textElement/>
+                        <text><![CDATA[Organization Details]]></text>
+                    </staticText>
+                    <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                        <reportElement x="16" y="28" width="503" height="50" style="BodyText"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page3OrganizationDetailsText}]]></textFieldExpression>
+                    </textField>
+                </frame>
+                <frame>
+                    <reportElement x="0" y="342" width="535" height="146" mode="Opaque" backcolor="#FFFFFF"/>
+                    <box>
+                        <pen lineWidth="0.4" lineColor="#D7E4DE"/>
+                    </box>
+                    <staticText>
+                        <reportElement x="16" y="10" width="503" height="14" style="SectionHeading"/>
+                        <textElement/>
+                        <text><![CDATA[Certificate Verification]]></text>
+                    </staticText>
                     <image scaleImage="RetainShape" onErrorType="Blank">
-                        <reportElement x="8" y="6" width="58" height="36" uuid="77777777-7777-7777-7777-777777777784"/>
-                        <imageExpression><![CDATA[$P{signaturePath}]]></imageExpression>
+                        <reportElement x="16" y="30" width="72" height="72"/>
+                        <imageExpression><![CDATA[$P{qrCodeImage}]]></imageExpression>
                     </image>
                     <staticText>
-                        <reportElement x="8" y="42" width="58" height="10" style="Caption" uuid="77777777-7777-7777-7777-777777777785"/>
-                        <textElement textAlignment="Center">
-                            <font/>
-                        </textElement>
-                        <text><![CDATA[Signature Image]]></text>
+                        <reportElement x="98" y="30" width="160" height="10" style="MetadataLabel"/>
+                        <textElement/>
+                        <text><![CDATA[Certificate Number]]></text>
                     </staticText>
+                    <textField isBlankWhenNull="true">
+                        <reportElement x="98" y="40" width="160" height="12" style="MetadataValue"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{certificateNumber}]]></textFieldExpression>
+                    </textField>
+                    <staticText>
+                        <reportElement x="98" y="54" width="160" height="10" style="MetadataLabel"/>
+                        <textElement/>
+                        <text><![CDATA[Verification URL]]></text>
+                    </staticText>
+                    <textField isBlankWhenNull="true">
+                        <reportElement x="98" y="64" width="160" height="12" style="Caption"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{verificationUrl}]]></textFieldExpression>
+                    </textField>
+                    <staticText>
+                        <reportElement x="268" y="30" width="250" height="10" style="MetadataLabel"/>
+                        <textElement/>
+                        <text><![CDATA[AUTHORIZED SIGNATORY]]></text>
+                    </staticText>
+                    <image scaleImage="RetainShape" onErrorType="Blank">
+                        <reportElement x="268" y="42" width="64" height="36"/>
+                        <imageExpression><![CDATA[$P{signaturePath}]]></imageExpression>
+                    </image>
+                    <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                        <reportElement x="340" y="42" width="177" height="16" style="SignatoryText"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{signatoryName}]]></textFieldExpression>
+                    </textField>
+                    <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                        <reportElement x="340" y="60" width="177" height="16" style="SignatoryText"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{signatoryTitle}]]></textFieldExpression>
+                    </textField>
+                    <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                        <reportElement x="340" y="78" width="177" height="12" style="Caption"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{signatureDisplayText}]]></textFieldExpression>
+                    </textField>
+                    <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                        <reportElement x="268" y="96" width="249" height="28" style="Disclaimer"/>
+                        <textElement/>
+                        <textFieldExpression><![CDATA[$P{page3DisclaimerText}]]></textFieldExpression>
+                    </textField>
                 </frame>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="96" y="30" width="148" height="14" style="MetadataValue" uuid="77777777-7777-7777-7777-777777777786"/>
-                    <textElement>
-                        <font isBold="true"/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{signatoryName}]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="96" y="44" width="148" height="10" style="MetadataLabel" uuid="77777777-7777-7777-7777-777777777787"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Designation]]></text>
-                </staticText>
-                <textField isStretchWithOverflow="true" isBlankWhenNull="true">
-                    <reportElement x="96" y="54" width="148" height="16" style="BodyText" uuid="77777777-7777-7777-7777-777777777788"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{signatoryTitle}]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="96" y="72" width="72" height="10" style="MetadataLabel" uuid="77777777-7777-7777-7777-777777777789"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Approval Date]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="96" y="82" width="72" height="10" style="MetadataValue" uuid="77777777-7777-7777-7777-77777777778a"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{issueDate}]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="168" y="72" width="76" height="10" style="MetadataLabel" uuid="77777777-7777-7777-7777-77777777778b"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Laboratory Seal]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="168" y="82" width="76" height="10" style="Caption" uuid="77777777-7777-7777-7777-77777777778c"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{watermarkText}]]></textFieldExpression>
-                </textField>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="96" y="96" width="148" height="10" style="Caption" uuid="77777777-7777-7777-7777-77777777778d"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{signatoryApprovalStatus}]]></textFieldExpression>
-                </textField>
             </frame>
         </band>
     </detail>
     <pageFooter>
-        <band height="58">
-            <line>
-                <reportElement x="0" y="0" width="535" height="1" uuid="66666666-6666-6666-6666-666666666661"/>
-            </line>
-            <textField isStretchWithOverflow="true">
-                <reportElement x="0" y="8" width="168" height="40" style="Footer" uuid="66666666-6666-6666-6666-666666666662"/>
-                <textElement>
-                    <font/>
-                </textElement>
-                <textFieldExpression><![CDATA[
-$P{organizationName}
-    + ($P{organizationAddress} == null ? "" : "\n" + $P{organizationAddress})
-    + ($P{organizationWebsite} == null ? "" : "\nWebsite: " + $P{organizationWebsite})
-    + ($P{organizationEmail} == null ? "" : "\nEmail: " + $P{organizationEmail})
-    + "\nPhone: "
-                ]]></textFieldExpression>
+        <band height="22">
+            <textField isBlankWhenNull="true">
+                <reportElement x="0" y="0" width="250" height="12" style="Footer"/>
+                <textElement/>
+                <textFieldExpression><![CDATA[$P{organizationBrandingText}]]></textFieldExpression>
             </textField>
-            <textField isStretchWithOverflow="true">
-                <reportElement x="176" y="8" width="212" height="36" style="Footer" uuid="66666666-6666-6666-6666-666666666664"/>
-                <textElement textAlignment="Center">
-                    <font/>
-                </textElement>
-                <textFieldExpression><![CDATA["This certificate shall not be reproduced except in full without written approval of the issuing laboratory."]]></textFieldExpression>
-            </textField>
-            <textField evaluationTime="Now">
-                <reportElement x="394" y="8" width="141" height="12" style="Footer" uuid="66666666-6666-6666-6666-666666666663"/>
-                <textElement textAlignment="Right">
-                    <font/>
-                </textElement>
+            <textField evaluationTime="Now" isBlankWhenNull="true">
+                <reportElement x="390" y="0" width="50" height="12" style="PageNumber"/>
+                <textElement textAlignment="Right"/>
                 <textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER}]]></textFieldExpression>
             </textField>
-            <textField evaluationTime="Report">
-                <reportElement x="436" y="20" width="99" height="12" style="Footer" uuid="66666666-6666-6666-6666-666666666665"/>
-                <textElement textAlignment="Right">
-                    <font/>
-                </textElement>
-                <textFieldExpression><![CDATA["of " + $V{PAGE_NUMBER}]]></textFieldExpression>
-            </textField>
             <staticText>
-                <reportElement x="0" y="44" width="168" height="10" style="Caption" uuid="66666666-6666-6666-6666-666666666666"/>
-                <textElement>
-                    <font/>
-                </textElement>
-                <text><![CDATA[Phone: ]]></text>
+                <reportElement x="440" y="0" width="12" height="12" style="PageNumber"/>
+                <textElement textAlignment="Center"/>
+                <text><![CDATA[of]]></text>
             </staticText>
+            <textField evaluationTime="Report" isBlankWhenNull="true">
+                <reportElement x="454" y="0" width="22" height="12" style="PageNumber"/>
+                <textElement/>
+                <textFieldExpression><![CDATA[$V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
         </band>
     </pageFooter>
 </jasperReport>
-
-
-

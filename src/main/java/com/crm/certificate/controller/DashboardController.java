@@ -45,6 +45,7 @@ public class DashboardController {
         model.addAttribute("recentActivity", recentActivity);
         model.addAttribute("quickActions", List.of(
             new QuickAction("Create Certificate", "/certificates/create", "Start a new certificate record"),
+            new QuickAction("Manual Workspace", "/certificates/manual", "Open the HRBW manual certificate baseline"),
             new QuickAction("Search Certificate", "/certificates", "Find and review existing certificates"),
             new QuickAction("Generate Reports", "/certificates", "Open the certificate workspace")
         ));

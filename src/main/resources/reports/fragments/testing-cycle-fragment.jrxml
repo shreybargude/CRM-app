@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="testing-cycle-fragment"
+              pageWidth="503"
+              pageHeight="150"
+              columnWidth="503"
+              leftMargin="0"
+              rightMargin="0"
+              topMargin="0"
+              bottomMargin="0"
+              whenNoDataType="AllSectionsNoDetail"
+              uuid="66666666-6666-6666-6666-666666666661">
+    <template><![CDATA["reports/styles.jrtx"]]></template>
+    <field name="testCycle" class="java.lang.String"/>
+    <field name="tolerance" class="java.lang.String"/>
+    <field name="displayOrder" class="java.lang.Integer"/>
+    <columnHeader>
+        <band height="28">
+            <staticText>
+                <reportElement x="0" y="0" width="503" height="14" mode="Opaque" backcolor="#EEF3EF" style="SectionHeading" uuid="66666666-6666-6666-6666-666666666662"/>
+                <textElement verticalAlignment="Middle">
+                    <font/>
+                </textElement>
+                <text><![CDATA[TESTING CYCLE]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="0" y="18" width="350" height="10" mode="Opaque" backcolor="#DDE8E1" style="TableHeader" uuid="66666666-6666-6666-6666-666666666663"/>
+                <box><pen lineWidth="0.4" lineColor="#BFCFC6"/></box>
+                <textElement verticalAlignment="Middle">
+                    <font/>
+                </textElement>
+                <text><![CDATA[Test cycle]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="350" y="18" width="153" height="10" mode="Opaque" backcolor="#DDE8E1" style="TableHeader" uuid="66666666-6666-6666-6666-666666666664"/>
+                <box><pen lineWidth="0.4" lineColor="#BFCFC6"/></box>
+                <textElement verticalAlignment="Middle">
+                    <font/>
+                </textElement>
+                <text><![CDATA[Tolerance]]></text>
+            </staticText>
+        </band>
+    </columnHeader>
+    <detail>
+        <band height="20" splitType="Stretch">
+            <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                <reportElement x="0" y="0" width="350" height="18" mode="Opaque" backcolor="#FFFFFF" uuid="66666666-6666-6666-6666-666666666665"/>
+                <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
+                <textElement>
+                    <font size="8"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$F{testCycle}]]></textFieldExpression>
+            </textField>
+            <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                <reportElement x="350" y="0" width="153" height="18" mode="Opaque" backcolor="#FFFFFF" uuid="66666666-6666-6666-6666-666666666666"/>
+                <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
+                <textElement>
+                    <font size="8"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$F{tolerance}]]></textFieldExpression>
+            </textField>
+        </band>
+    </detail>
+    <noData>
+        <band height="24">
+            <staticText>
+                <reportElement x="0" y="0" width="503" height="20" uuid="66666666-6666-6666-6666-666666666667"/>
+                <textElement textAlignment="Center">
+                    <font size="8" isItalic="true"/>
+                </textElement>
+                <text><![CDATA[No testing cycle data available.]]></text>
+            </staticText>
+        </band>
+    </noData>
+</jasperReport>

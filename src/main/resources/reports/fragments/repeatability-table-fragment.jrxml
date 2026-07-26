@@ -1,10 +1,10 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
               name="repeatability-table-fragment"
               pageWidth="503"
-              pageHeight="160"
+              pageHeight="170"
               columnWidth="503"
               leftMargin="0"
               rightMargin="0"
@@ -12,24 +12,12 @@
               bottomMargin="0"
               whenNoDataType="AllSectionsNoDetail"
               uuid="88888888-8888-8888-8888-888888888881">
-    <style name="ReportTitle" fontSize="20" isBold="true" forecolor="#173E32"/>
-    <style name="ReportSubtitle" fontSize="9" forecolor="#4A5D54"/>
-    <style name="SectionHeading" fontSize="11" isBold="true" forecolor="#173E32"/>
-    <style name="BodyText" fontSize="9" forecolor="#24322E"/>
-    <style name="TableHeader" fontSize="8" isBold="true" forecolor="#FFFFFF" backcolor="#173E32"/>
-    <style name="TableCell" fontSize="8" forecolor="#24322E"/>
-    <style name="MetadataLabel" fontSize="8" isBold="true" forecolor="#173E32"/>
-    <style name="MetadataValue" fontSize="9" forecolor="#24322E"/>
-    <style name="Footer" fontSize="8" forecolor="#6A7A73"/>
-    <style name="Caption" fontSize="7" isItalic="true" forecolor="#6A7A73"/>
-    <parameter name="assignedValue" class="java.lang.String"/>
-    <parameter name="uncertainty" class="java.lang.String"/>
-    <field name="groupName" class="java.lang.String"/>
+    <template><![CDATA["reports/styles.jrtx"]]></template>
     <field name="location" class="java.lang.String"/>
-    <field name="diagonalReading" class="java.math.BigDecimal"/>
-    <field name="hardnessValue" class="java.math.BigDecimal"/>
+    <field name="reading" class="java.lang.String"/>
+    <field name="displayOrder" class="java.lang.Integer"/>
     <columnHeader>
-        <band height="32">
+        <band height="28">
             <staticText>
                 <reportElement x="0" y="0" width="503" height="14" mode="Opaque" backcolor="#EEF3EF" style="SectionHeading" uuid="88888888-8888-8888-8888-888888888881"/>
                 <textElement verticalAlignment="Middle">
@@ -38,7 +26,7 @@
                 <text><![CDATA[REPEATABILITY MEASUREMENTS]]></text>
             </staticText>
             <staticText>
-                <reportElement x="0" y="18" width="300" height="10" mode="Opaque" backcolor="#DDE8E1" style="TableHeader" uuid="88888888-8888-8888-8888-888888888882"/>
+                <reportElement x="0" y="18" width="270" height="10" mode="Opaque" backcolor="#DDE8E1" style="TableHeader" uuid="88888888-8888-8888-8888-888888888882"/>
                 <box><pen lineWidth="0.4" lineColor="#BFCFC6"/></box>
                 <textElement verticalAlignment="Middle">
                     <font/>
@@ -46,155 +34,35 @@
                 <text><![CDATA[Location]]></text>
             </staticText>
             <staticText>
-                <reportElement x="300" y="18" width="203" height="10" mode="Opaque" backcolor="#DDE8E1" style="TableHeader" uuid="88888888-8888-8888-8888-888888888883"/>
+                <reportElement x="270" y="18" width="233" height="10" mode="Opaque" backcolor="#DDE8E1" style="TableHeader" uuid="88888888-8888-8888-8888-888888888883"/>
                 <box><pen lineWidth="0.4" lineColor="#BFCFC6"/></box>
                 <textElement verticalAlignment="Middle">
                     <font/>
                 </textElement>
-                <text><![CDATA[Reading]]></text>
+                <text><![CDATA[Rockwell HRBW reading]]></text>
             </staticText>
         </band>
     </columnHeader>
     <detail>
         <band height="20" splitType="Stretch">
-            <textField>
-                <reportElement x="0" y="0" width="300" height="18" mode="Opaque" backcolor="#FFFFFF" uuid="88888888-8888-8888-8888-888888888885"/>
-                <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
-                <textElement verticalAlignment="Middle"><font size="8"/></textElement>
-                <textFieldExpression><![CDATA[$F{location}]]></textFieldExpression>
-            </textField>
-            <textField>
-                <reportElement x="300" y="0" width="203" height="18" mode="Opaque" backcolor="#FFFFFF" uuid="88888888-8888-8888-8888-888888888886"/>
+            <textField isStretchWithOverflow="true">
+                <reportElement x="0" y="0" width="270" height="18" mode="Opaque" backcolor="#FFFFFF" uuid="88888888-8888-8888-8888-888888888885"/>
                 <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
                 <textElement verticalAlignment="Middle">
                     <font size="8"/>
                 </textElement>
-                <textFieldExpression><![CDATA[
-$F{hardnessValue} == null && $F{diagonalReading} == null
-    ? ""
-    : ($F{hardnessValue} == null
-        ? $F{diagonalReading}.stripTrailingZeros().toPlainString()
-        : $F{hardnessValue}.stripTrailingZeros().toPlainString()
-            + ($F{diagonalReading} == null ? "" : " / " + $F{diagonalReading}.stripTrailingZeros().toPlainString()))
-                ]]></textFieldExpression>
+                <textFieldExpression><![CDATA[$F{location}]]></textFieldExpression>
+            </textField>
+            <textField isStretchWithOverflow="true">
+                <reportElement x="270" y="0" width="233" height="18" mode="Opaque" backcolor="#FFFFFF" uuid="88888888-8888-8888-8888-888888888886"/>
+                <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
+                <textElement verticalAlignment="Middle">
+                    <font size="8"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$F{reading}]]></textFieldExpression>
             </textField>
         </band>
     </detail>
-    <summary>
-        <band height="102">
-            <staticText>
-                <reportElement x="0" y="0" width="503" height="14" mode="Opaque" backcolor="#EEF3EF" style="SectionHeading" uuid="88888888-8888-8888-8888-888888888890"/>
-                <textElement verticalAlignment="Middle">
-                    <font/>
-                </textElement>
-                <text><![CDATA[STATISTICAL SUMMARY]]></text>
-            </staticText>
-            <frame>
-                <reportElement x="0" y="18" width="503" height="78" mode="Opaque" backcolor="#F8FBF9" uuid="88888888-8888-8888-8888-888888888891"/>
-                <box>
-                    <pen lineWidth="0.5" lineColor="#D2E1DA"/>
-                </box>
-                <staticText>
-                    <reportElement x="12" y="8" width="100" height="10" style="MetadataLabel" uuid="88888888-8888-8888-8888-888888888892"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Average]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="12" y="18" width="112" height="12" style="MetadataValue" uuid="88888888-8888-8888-8888-888888888893"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$F{hardnessValue}]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="132" y="8" width="100" height="10" style="MetadataLabel" uuid="88888888-8888-8888-8888-888888888894"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Assigned Value]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="132" y="18" width="112" height="12" style="MetadataValue" uuid="88888888-8888-8888-8888-888888888895"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{assignedValue}]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="252" y="8" width="100" height="10" style="MetadataLabel" uuid="88888888-8888-8888-8888-888888888896"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Range]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="252" y="18" width="112" height="12" style="MetadataValue" uuid="88888888-8888-8888-8888-888888888897"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$F{diagonalReading}]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="372" y="8" width="120" height="10" style="MetadataLabel" uuid="88888888-8888-8888-8888-888888888898"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Expanded Uncertainty]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="372" y="18" width="119" height="12" style="MetadataValue" uuid="88888888-8888-8888-8888-888888888899"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$P{uncertainty}]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="12" y="42" width="120" height="10" style="MetadataLabel" uuid="88888888-8888-8888-8888-88888888889a"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Coverage Factor]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="12" y="52" width="112" height="12" style="MetadataValue" uuid="88888888-8888-8888-8888-88888888889b"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[""]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="132" y="42" width="120" height="10" style="MetadataLabel" uuid="88888888-8888-8888-8888-88888888889c"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Confidence Level]]></text>
-                </staticText>
-                <textField isBlankWhenNull="true">
-                    <reportElement x="132" y="52" width="112" height="12" style="MetadataValue" uuid="88888888-8888-8888-8888-88888888889d"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[""]]></textFieldExpression>
-                </textField>
-                <staticText>
-                    <reportElement x="252" y="42" width="120" height="10" style="MetadataLabel" uuid="88888888-8888-8888-8888-88888888889e"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <text><![CDATA[Measurement Set]]></text>
-                </staticText>
-                <textField isStretchWithOverflow="true" isBlankWhenNull="true">
-                    <reportElement x="252" y="52" width="239" height="12" style="Caption" uuid="88888888-8888-8888-8888-88888888889f"/>
-                    <textElement>
-                        <font/>
-                    </textElement>
-                    <textFieldExpression><![CDATA[$F{groupName} == null ? "" : $F{groupName}]]></textFieldExpression>
-                </textField>
-            </frame>
-        </band>
-    </summary>
     <noData>
         <band height="24">
             <staticText>
@@ -207,6 +75,3 @@ $F{hardnessValue} == null && $F{diagonalReading} == null
         </band>
     </noData>
 </jasperReport>
-
-
-

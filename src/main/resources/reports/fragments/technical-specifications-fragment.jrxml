@@ -1,10 +1,10 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
               xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
               xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
               name="technical-specifications-fragment"
               pageWidth="503"
-              pageHeight="160"
+              pageHeight="210"
               columnWidth="503"
               leftMargin="0"
               rightMargin="0"
@@ -12,32 +12,23 @@
               bottomMargin="0"
               whenNoDataType="AllSectionsNoDetail"
               uuid="77777777-7777-7777-7777-777777777771">
-    <style name="ReportTitle" fontSize="20" isBold="true" forecolor="#173E32"/>
-    <style name="ReportSubtitle" fontSize="9" forecolor="#4A5D54"/>
-    <style name="SectionHeading" fontSize="11" isBold="true" forecolor="#173E32"/>
-    <style name="BodyText" fontSize="9" forecolor="#24322E"/>
-    <style name="TableHeader" fontSize="8" isBold="true" forecolor="#FFFFFF" backcolor="#173E32"/>
-    <style name="TableCell" fontSize="8" forecolor="#24322E"/>
-    <style name="MetadataLabel" fontSize="8" isBold="true" forecolor="#173E32"/>
-    <style name="MetadataValue" fontSize="9" forecolor="#24322E"/>
-    <style name="Footer" fontSize="8" forecolor="#6A7A73"/>
-    <style name="Caption" fontSize="7" isItalic="true" forecolor="#6A7A73"/>
-    <field name="name" class="java.lang.String"/>
-    <field name="value" class="java.lang.String"/>
-    <field name="unit" class="java.lang.String"/>
+    <template><![CDATA["reports/styles.jrtx"]]></template>
+    <field name="parameter" class="java.lang.String"/>
+    <field name="astmRequirement" class="java.lang.String"/>
+    <field name="isoRequirement" class="java.lang.String"/>
+    <field name="actualObservedValue" class="java.lang.String"/>
     <field name="displayOrder" class="java.lang.Integer"/>
-    <field name="visible" class="java.lang.Boolean"/>
     <columnHeader>
-        <band height="28">
+        <band height="30">
             <staticText>
                 <reportElement x="0" y="0" width="503" height="14" mode="Opaque" backcolor="#EEF3EF" style="SectionHeading" uuid="77777777-7777-7777-7777-777777777771"/>
                 <textElement verticalAlignment="Middle">
                     <font/>
                 </textElement>
-                <text><![CDATA[TECHNICAL SPECIFICATIONS]]></text>
+                <text><![CDATA[PHYSICAL SPECIFICATIONS]]></text>
             </staticText>
             <staticText>
-                <reportElement x="0" y="18" width="243" height="9" mode="Opaque" backcolor="#DDE8E1" style="TableHeader" uuid="77777777-7777-7777-7777-777777777772"/>
+                <reportElement x="0" y="18" width="140" height="10" mode="Opaque" backcolor="#DDE8E1" style="TableHeader" uuid="77777777-7777-7777-7777-777777777772"/>
                 <box><pen lineWidth="0.4" lineColor="#BFCFC6"/></box>
                 <textElement verticalAlignment="Middle">
                     <font/>
@@ -45,57 +36,76 @@
                 <text><![CDATA[Parameter]]></text>
             </staticText>
             <staticText>
-                <reportElement x="243" y="18" width="180" height="9" mode="Opaque" backcolor="#DDE8E1" style="TableHeader" uuid="77777777-7777-7777-7777-777777777773"/>
+                <reportElement x="140" y="18" width="120" height="10" mode="Opaque" backcolor="#DDE8E1" style="TableHeader" uuid="77777777-7777-7777-7777-777777777773"/>
                 <box><pen lineWidth="0.4" lineColor="#BFCFC6"/></box>
                 <textElement verticalAlignment="Middle">
                     <font/>
                 </textElement>
-                <text><![CDATA[Specification]]></text>
+                <text><![CDATA[ASTM requirement]]></text>
             </staticText>
             <staticText>
-                <reportElement x="423" y="18" width="80" height="9" mode="Opaque" backcolor="#DDE8E1" style="TableHeader" uuid="77777777-7777-7777-7777-777777777774"/>
+                <reportElement x="260" y="18" width="120" height="10" mode="Opaque" backcolor="#DDE8E1" style="TableHeader" uuid="77777777-7777-7777-7777-777777777774"/>
                 <box><pen lineWidth="0.4" lineColor="#BFCFC6"/></box>
                 <textElement verticalAlignment="Middle">
                     <font/>
                 </textElement>
-                <text><![CDATA[Unit]]></text>
+                <text><![CDATA[ISO/IS requirement]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="380" y="18" width="123" height="10" mode="Opaque" backcolor="#DDE8E1" style="TableHeader" uuid="77777777-7777-7777-7777-777777777775"/>
+                <box><pen lineWidth="0.4" lineColor="#BFCFC6"/></box>
+                <textElement verticalAlignment="Middle">
+                    <font/>
+                </textElement>
+                <text><![CDATA[Actual observed value]]></text>
             </staticText>
         </band>
     </columnHeader>
     <detail>
-        <band height="20">
-            <textField>
-                <reportElement x="0" y="0" width="243" height="18" mode="Opaque" backcolor="#FFFFFF" uuid="77777777-7777-7777-7777-777777777775"/>
+        <band height="20" splitType="Stretch">
+            <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                <reportElement x="0" y="0" width="140" height="18" mode="Opaque" backcolor="#FFFFFF" uuid="77777777-7777-7777-7777-777777777776"/>
                 <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
-                <textElement><font size="8"/></textElement>
-                <textFieldExpression><![CDATA[$F{name}]]></textFieldExpression>
+                <textElement>
+                    <font size="8"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$F{parameter}]]></textFieldExpression>
             </textField>
-            <textField>
-                <reportElement x="243" y="0" width="180" height="18" mode="Opaque" backcolor="#FFFFFF" uuid="77777777-7777-7777-7777-777777777776"/>
+            <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                <reportElement x="140" y="0" width="120" height="18" mode="Opaque" backcolor="#FFFFFF" uuid="77777777-7777-7777-7777-777777777777"/>
                 <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
-                <textElement><font size="8"/></textElement>
-                <textFieldExpression><![CDATA[$F{value}]]></textFieldExpression>
+                <textElement>
+                    <font size="8"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$F{astmRequirement}]]></textFieldExpression>
             </textField>
-            <textField>
-                <reportElement x="423" y="0" width="80" height="18" mode="Opaque" backcolor="#FFFFFF" uuid="77777777-7777-7777-7777-777777777777"/>
+            <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                <reportElement x="260" y="0" width="120" height="18" mode="Opaque" backcolor="#FFFFFF" uuid="77777777-7777-7777-7777-777777777778"/>
                 <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
-                <textElement><font size="8"/></textElement>
-                <textFieldExpression><![CDATA[$F{unit}]]></textFieldExpression>
+                <textElement>
+                    <font size="8"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$F{isoRequirement}]]></textFieldExpression>
+            </textField>
+            <textField isStretchWithOverflow="true" isBlankWhenNull="true">
+                <reportElement x="380" y="0" width="123" height="18" mode="Opaque" backcolor="#FFFFFF" uuid="77777777-7777-7777-7777-777777777779"/>
+                <box><pen lineWidth="0.3" lineColor="#D6E1DB"/></box>
+                <textElement>
+                    <font size="8"/>
+                </textElement>
+                <textFieldExpression><![CDATA[$F{actualObservedValue}]]></textFieldExpression>
             </textField>
         </band>
     </detail>
     <noData>
         <band height="24">
             <staticText>
-                <reportElement x="0" y="0" width="503" height="20" uuid="77777777-7777-7777-7777-777777777778"/>
+                <reportElement x="0" y="0" width="503" height="20" uuid="77777777-7777-7777-7777-777777777780"/>
                 <textElement textAlignment="Center">
                     <font size="8" isItalic="true"/>
                 </textElement>
-                <text><![CDATA[No technical specification data available.]]></text>
+                <text><![CDATA[No physical specification data available.]]></text>
             </staticText>
         </band>
     </noData>
 </jasperReport>
-
-
-
